@@ -254,23 +254,34 @@ domchk-version() {
 }
 
 domchk-help() {
-    local v="v1.5.2"
+    local v="v1.5.3"
     [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
     cat << HELPEOF
-🌐 M1K3-DomCheck $v – Befehlsübersicht
-Hinweis: AI GENERATED (Mit KI-Unterstützung erstellt)
-
-  domchk-de <name1[.de]> [name2 ...]       .de-Domains via DENIC RDAP prüfen (inkl. Umlauten)
-  domchk-all <domain1.tld> [domain2 ...]   Beliebige TLDs prüfen (.de, .com, .eu, .io, .ai, .bayern ...)
-  domchk-set <name1> [name2 ...]           Prüft .de, .com, .net, .org, .info, .eu, .bayern, .io, .ai
-  domchk-info <domain1.tld> [domain2 ...]  RDAP-Details (Status, Daten, Nameserver) anzeigen
-  domchk-combo "<w1,w2>" "<w3,w4>" "<tld>" [--all]  Wortlisten kombinieren & prüfen
-  domchk-th "<präfix>" "<suffix>" "<tld>" [--all]     Serienabfrage & Export
-  domchk-file <datei.txt> [--all]          Domain-Liste aus Datei prüfen & exportieren
-  domchk-gen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]  Kunstwörter generieren
-  domchk-version                           Installierte Toolkit-Version anzeigen
-  domchk-update [/pfad | --github]         Toolkit vom NAS/Ordner oder GitHub aktualisieren
-  domchk-help                              Diese Hilfe anzeigen
+🌐 M1K3-DomCheck ($v) – BEFEHLE (AI GENERATED)
+======================================================================
+1.  domchk-de <name1[.de]> [name2 ...]
+    Beispiel:  domchk-de meinefirma beispiel.de
+2.  domchk-all <domain1.tld> [domain2.tld ...]
+    Beispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai
+3.  domchk-set <name1> [name2 ...]
+    Beispiel:  domchk-set meinefirma
+4.  domchk-info <domain1.tld> [domain2 ...]
+    Beispiel:  domchk-info google.com denic.de
+5.  domchk-combo "<w1,w2>" "<w3,w4>" "<tld>" [--all]
+    Beispiel:  domchk-combo "smart,cloud,pro" "app,hub,lab" "de"
+6.  domchk-th "<präfix>" "<suffix>" "<tld>" [--all]
+    Beispiel:  domchk-th "{{a..z},{0..9}}" "th" "de"
+7.  domchk-file <datei.txt> [--all]
+    Beispiel:  domchk-file ~/Desktop/ideen.txt --all
+8.  domchk-gen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]
+    Beispiel:  domchk-gen 6 15 --hack de --real --check
+9.  domchk-version
+    Beispiel:  domchk-version
+10. domchk-update [/pfad | --github]
+    Beispiel:  domchk-update --github
+11. domchk-help
+    Beispiel:  domchk-help
+======================================================================
 HELPEOF
 }
 
