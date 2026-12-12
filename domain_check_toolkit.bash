@@ -322,40 +322,6 @@ for item in sys.argv[1:]:
 print("==============================================================================================")
 PYEOF
 }
-
-# Optionaler Live-Abruf von Porkbun Public Pricing API (ohne API-Key) für aktuelle USD-Marktpreise
-live = {}
-try:
-    req = urllib.request.Request("https://porkbun.com/api/json/v3/pricing/get", headers={"User-Agent": "M1K3-DomCheck"})
-    with urllib.request.urlopen(req, timeout=4) as r:
-        data = json.loads(r.read().decode("utf-8"))
-        if data.get("status") == "SUCCESS":
-            live = data.get("pricing", {})
-except Exception:
-    pass
-
-print("💶 TLD-Preisvergleich (Markt-Richtwerte & Live-Registrar-Referenz):")
-print("==========================================================================================")
-print(f"{'TLD':<10} {'Reg. (1. Jahr)':<18} {'Verlängerung/J.':<18} {'Live-Ref (USD)':<16} {'Registry / Hinweis'}")
-print("------------------------------------------------------------------------------------------")
-
-seen = set()
-for item in sys.argv[1:]:
-    tld = item.lower().strip().lstrip(".")
-    if "." in tld:
-        tld = tld.split(".")[-1]
-    if not tld or tld in seen:
-        continue
-    seen.add(tld)
-    reg_p, ren_p, note = ref.get(tld, ("auf Anfrage", "auf Anfrage", "ICANN / Registry-abhängig"))
-    usd_str = "—"
-    if tld in live:
-        p_reg = live[tld].get("registration", "?")
-        p_ren = live[tld].get("renewal", "?")
-        usd_str = f"${p_reg} / ${p_ren}"
-    print(f".{tld:<9} {reg_p:<18} {ren_p:<18} {usd_str:<16} {note}")
-print("==========================================================================================")
-PYEOF
 }
 
 domchk-dns() {
