@@ -65,7 +65,9 @@ function Get-DomRdapUrl([string]$AceDomain) {
     if ($AceDomain.EndsWith(".de")) { return "https://rdap.denic" + ".de/domain/" + $AceDomain }
     if ($AceDomain -match '\.(com|net)$') { return "https://rdap.verisign" + ".com/" + ($AceDomain.Split('.')[-1]) + "/v1/domain/" + $AceDomain }
     if ($AceDomain.EndsWith(".org")) { return "https://rdap.publicinterestregistry" + ".org/rdap/domain/" + $AceDomain }
-    if ($AceDomain -match '\.(info|io|ai)$') { return "https://rdap.identitydigital" + ".services/rdap/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".info")) { return "https://rdap.identitydigital" + ".services/rdap/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".io")) { return "https://rdap.nic" + ".io/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".ai")) { return "https://rdap.nic" + ".ai/domain/" + $AceDomain }
     return "https://rdap" + ".org/domain/" + $AceDomain
 }
 
@@ -172,40 +174,32 @@ function domchk-file {
 }
 
 function domchk-update {
-    param([string]$SourceDir)
-    if ($SourceDir -eq "--github" -or $SourceDir -eq "-Github") {
-        Write-Host "🐙 Lade neuestes Release von GitHub (Only4Demo/M1K3-DomCheck)..."
-        $tmpZip = Join-Path $env:TEMP "m1k3_domcheck_gh.zip"
-        $tmpDir = Join-Path $env:TEMP "m1k3_domcheck_gh_extract"
-        Remove-Item -Path $tmpZip, $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
-        Invoke-WebRequest -Uri "https://github.com/Only4Demo/M1K3-DomCheck/archive/refs/heads/main.zip" -OutFile $tmpZip -UseBasicParsing
-        Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
-        $ext = Get-ChildItem -Path $tmpDir -Directory | Select-Object -First 1
-        if ($ext -and (Test-Path (Join-Path $ext.FullName "install.ps1"))) {
-            & (Join-Path $ext.FullName "install.ps1")
-            Remove-Item -Path $tmpZip, $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
-            . $PROFILE
-            Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
-            return
-        }
-        Write-Host "❌ GitHub-Download fehlgeschlagen."; return
+    param([string]$SourceDir, [switch]$Github)
+    $ToolkitDir = Join-Path $HOME ".domcheck"
+    $SourceFile = Join-Path $ToolkitDir ".source_path"
+    if ($Github -or $SourceDir -eq "--github" -or $SourceDir -eq "-Github") {
+        $zip = Join-Path $env:TEMP "m1k3_domcheck_gh.zip"
+        $ext = Join-Path $env:TEMP "m1k3_domcheck_gh"
+        $url = "https://github" + ".com/Only4Demo/M1K3-DomCheck/archive/refs/heads/main.zip"
+        Write-Host "🐙 Lade aktuelles Release von GitHub..."
+        Remove-Item $ext -Recurse -Force -ErrorAction SilentlyContinue
+        Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+        Expand-Archive -Path $zip -DestinationPath $ext -Force
+        & (Join-Path $ext "M1K3-DomCheck-main\install.ps1")
+        . $PROFILE
+        Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
+        return
     }
-    if (-not $SourceDir) {
-        $savedFile = Join-Path $env:USERPROFILE ".domchk-\.source_path"
-        if (Test-Path $savedFile) {
-            $saved = (Get-Content $savedFile -Raw).Trim()
-            if ($saved -and (Test-Path (Join-Path $saved "install.ps1"))) { $SourceDir = $saved }
-        }
+    if (-not $SourceDir -and (Test-Path $SourceFile)) {
+        $SourceDir = (Get-Content $SourceFile -Raw).Trim()
     }
-    if (-not $SourceDir) {
-        $desktop = [Environment]::GetFolderPath("Desktop")
-        foreach ($c in @((Join-Path $env:USERPROFILE "Developer\_M1K3-DomCheck"), (Join-Path $desktop "_M1K3-DomCheck"), (Join-Path $env:USERPROFILE "Downloads\_M1K3-DomCheck"))) {
-            if (Test-Path (Join-Path $c "install.ps1")) { $SourceDir = $c; break }
-        }
+    if (-not $SourceDir -or -not (Test-Path $SourceDir)) {
+        Write-Host "❌ Kein Update-Ordner gefunden. Nutze: domchk-update -Github"
+        return
     }
-    if (-not $SourceDir -or -not (Test-Path (Join-Path $SourceDir "install.ps1"))) { Write-Host "❌ Kein Update-Ordner gefunden."; return }
-    & (Join-Path $SourceDir "install.ps1"); . $PROFILE
-    Write-Host "🔄 Toolkit wurde neu geladen!"
+    & (Join-Path $SourceDir "install.ps1")
+    . $PROFILE
+    Write-Host "🔄 Lokales/NAS-Update erfolgreich eingespielt!"
 }
 
 function domchk-help {
