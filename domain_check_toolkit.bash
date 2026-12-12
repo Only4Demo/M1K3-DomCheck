@@ -237,7 +237,8 @@ Plattformen: macOS, Linux & Windows PowerShell | Ausgabe: ~/_/DomCheck/
 6. domcheckgen <länge> [anzahl=20] [tld=de] [--check] [--dehack] [--real] [--all]
    Windows PS: domcheckgen <länge> [anzahl] [tld] [-Check] [-Dehack] [-Real] [-All]
 7. domcheckupdate [/pfad/zu/_M1K3-DomCheck]   (nutzt gespeicherten NAS-/Quellpfad)
-8. domcheckhelp
+8. domcheckrelease <version> [nachricht]   (Nur Dev-Mac: GitHub + NAS Release)
+9. domcheckhelp
 ======================================================================
 HELP
 }
