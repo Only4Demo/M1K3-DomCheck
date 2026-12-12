@@ -167,8 +167,8 @@ function domchk-update {
     param([string]$SourceDir)
     if ($SourceDir -eq "--github" -or $SourceDir -eq "-Github") {
         Write-Host "🐙 Lade neuestes Release von GitHub (Only4Demo/M1K3-DomCheck)..."
-        $tmpZip = Join-Path $env:TEMP "m1k3_domcheck_gh.zip"
-        $tmpDir = Join-Path $env:TEMP "m1k3_domcheck_gh_extract"
+        $tmpZip = Join-Path $env:TEMP "m1k3_domchk-_gh.zip"
+        $tmpDir = Join-Path $env:TEMP "m1k3_domchk-_gh_extract"
         Remove-Item -Path $tmpZip, $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
         Invoke-WebRequest -Uri "https://github.com" -OutFile $tmpZip -UseBasicParsing
         Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
@@ -183,7 +183,7 @@ function domchk-update {
         Write-Host "❌ GitHub-Download fehlgeschlagen."; return
     }
     if (-not $SourceDir) {
-        $savedFile = Join-Path $env:USERPROFILE ".domcheck\.source_path"
+        $savedFile = Join-Path $env:USERPROFILE ".domchk-\.source_path"
         if (Test-Path $savedFile) {
             $saved = (Get-Content $savedFile -Raw).Trim()
             if ($saved -and (Test-Path (Join-Path $saved "install.ps1"))) { $SourceDir = $saved }
@@ -201,7 +201,7 @@ function domchk-update {
 }
 
 function domchk-help {
-    $ver = if (Test-Path "$env:USERPROFILE\.domcheck\VERSION") { (Get-Content "$env:USERPROFILE\.domcheck\VERSION" -Raw).Trim() } else { 'v1.1.0' }
+    $ver = if (Test-Path "$env:USERPROFILE\.domchk-\VERSION") { (Get-Content "$env:USERPROFILE\.domchk-\VERSION" -Raw).Trim() } else { 'v1.1.0' }
     Write-Host @"
 
 🌐 M1K3-DomCheck ($ver) – BEFEHLE (AI GENERATED)
@@ -232,7 +232,7 @@ function domchk-gen {
     if ($Hack -and $Length -le $Hack.Length) { Write-Host "❓ Für -Hack $Hack muss die Gesamtlänge größer als $($Hack.Length) Zeichen sein."; return }
 
     $matched = [System.Collections.Generic.HashSet[string]]::new()
-    $dictFile = Join-Path $env:USERPROFILE ".domcheck\de_words.txt"
+    $dictFile = Join-Path $env:USERPROFILE ".domchk-\de_words.txt"
     if (Test-Path $dictFile) {
         foreach ($line in (Get-Content $dictFile -Encoding UTF8)) {
             foreach ($w in ($line.ToLower() -split '\s+')) {
