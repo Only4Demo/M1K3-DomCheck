@@ -87,20 +87,22 @@ function domchk-all {
             Write-Host "❓ $domain -> Ungültiger Umlaut-/Domainname"; continue
         }
         if ($aceDomain -notmatch '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z]{2,})+$') { Write-Host "❓ $domain -> Ungültiges Format"; continue }
-        if ($aceDomain.EndsWith(".ai")) {
+        if ($aceDomain -match '\.(io|ai)$') {
+            $tldPart = $aceDomain.Split('.')[-1]
+            $whoisHost = "whois.nic.$tldPart"
             try {
-                $tcp = New-Object System.Net.Sockets.TcpClient("whois.nic.ai", 43)
+                $tcp = New-Object System.Net.Sockets.TcpClient($whoisHost, 43)
                 $stream = $tcp.GetStream()
                 $writer = New-Object System.IO.StreamWriter($stream)
                 $writer.WriteLine($aceDomain)
                 $writer.Flush()
                 $reader = New-Object System.IO.StreamReader($stream)
-                $aiOut = $reader.ReadToEnd()
+                $wOut = $reader.ReadToEnd()
                 $tcp.Close()
-                if ($aiOut -match "(?i)No Object Found|NOT FOUND|Domain not found") { Write-Host "✅ $domain ist FREI" }
-                elseif ($aiOut -match "(?i)Domain Name:|Registrar:|Name Server:") { Write-Host "❌ $domain ist BELEGT" }
-                else { Write-Host "❓ $domain -> Unbekannte Antwort von whois.nic.ai" }
-            } catch { Write-Host "❓ $domain -> Verbindungsfehler bei whois.nic.ai" }
+                if ($wOut -match "(?i)No Object Found|NOT FOUND|Domain not found") { Write-Host "✅ $domain ist FREI" }
+                elseif ($wOut -match "(?i)Domain Name:|Registrar:|Name Server:") { Write-Host "❌ $domain ist BELEGT" }
+                else { Write-Host "❓ $domain -> Unbekannte Antwort von $whoisHost" }
+            } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $whoisHost" }
             continue
         }
         if ($aceDomain.EndsWith(".eu")) {
