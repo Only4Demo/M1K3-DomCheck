@@ -135,11 +135,12 @@ function domcheckfile {
     if (-not (Test-Path $FilePath)) { $alt = Join-Path (Get-DomCheckOutDir) $FilePath; if (Test-Path $alt) { $FilePath = $alt } }
     if (-not (Test-Path $FilePath)) { Write-Host "❌ Datei nicht gefunden: $FilePath"; return }
     $domains = [System.Collections.Generic.List[string]]::new()
-    $rawLines = 0
+    $seen = [System.Collections.Generic.HashSet[string]]::new()
+    $rawLines = 0; $dups = 0
     foreach ($line in [System.IO.File]::ReadLines((Resolve-Path $FilePath))) {
         $rawLines++
-        $l = $line.Trim()
-        if ($l -and -not $l.StartsWith("#")) { $domains.Add($l) }
+        $l = $line.Trim().ToLower()
+        if ($l -and -not $l.StartsWith("#")) { if ($seen.Add($l)) { $domains.Add($l) } else { $dups++ } }
         if ($rawLines % 50 -eq 0) {
             Write-Host -NoNewline "`r📖 Lese Datei ein: $rawLines Zeilen ($($domains.Count) gültige Domains)...   "
         }
@@ -149,7 +150,7 @@ function domcheckfile {
     $current = 0; $found = 0
     $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
     $outFile = Join-Path (Get-DomCheckOutDir) "freie_aus_liste_${ts}.txt"
-    Write-Host "`r🔍 Starte Prüfung von $count Domain(s) (aus $rawLines Zeilen in '$(Split-Path $FilePath -Leaf)') ...          "
+    Write-Host "`r🔍 Starte Prüfung von $count Domain(s) (aus $rawLines Zeilen, $dups Duplikate entfernt, in '$(Split-Path $FilePath -Leaf)') ...          "
     foreach ($d in $domains) {
         $current++; $domain = if ($d -notmatch '\.') { "$d.de" } else { $d }
         Write-Host -NoNewline "`r⏳ [$current/$count] Prüfe $domain (Frei bisher: $found)...   "
@@ -164,6 +165,23 @@ function domcheckfile {
 
 function domcheckupdate {
     param([string]$SourceDir)
+    if ($SourceDir -eq "--github" -or $SourceDir -eq "-Github") {
+        Write-Host "🐙 Lade neuestes Release von GitHub (Only4Demo/M1K3-DomCheck)..."
+        $tmpZip = Join-Path $env:TEMP "m1k3_domcheck_gh.zip"
+        $tmpDir = Join-Path $env:TEMP "m1k3_domcheck_gh_extract"
+        Remove-Item -Path $tmpZip, $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+        Invoke-WebRequest -Uri "https://github.com" -OutFile $tmpZip -UseBasicParsing
+        Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
+        $ext = Get-ChildItem -Path $tmpDir -Directory | Select-Object -First 1
+        if ($ext -and (Test-Path (Join-Path $ext.FullName "install.ps1"))) {
+            & (Join-Path $ext.FullName "install.ps1")
+            Remove-Item -Path $tmpZip, $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+            . $PROFILE
+            Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
+            return
+        }
+        Write-Host "❌ GitHub-Download fehlgeschlagen."; return
+    }
     if (-not $SourceDir) {
         $savedFile = Join-Path $env:USERPROFILE ".domcheck\.source_path"
         if (Test-Path $savedFile) {
@@ -183,31 +201,35 @@ function domcheckupdate {
 }
 
 function domcheckhelp {
+    $ver = if (Test-Path "$env:USERPROFILE\.domcheck\VERSION") { (Get-Content "$env:USERPROFILE\.domcheck\VERSION" -Raw).Trim() } else { 'v1.1.0' }
     Write-Host @"
 
-🌐 M1K3-DomCheck ($(if (Test-Path "$env:USERPROFILE\.domcheck\VERSION") { (Get-Content "$env:USERPROFILE\.domcheck\VERSION" -Raw).Trim() } else { 'v1.0.0' })) – BEFEHLE (AI GENERATED)
+🌐 M1K3-DomCheck ($ver) – BEFEHLE (AI GENERATED)
 Plattformen: Windows PowerShell, macOS & Linux | Ausgabe: %USERPROFILE%\_\DomCheck\
 ======================================================================
-1. domcheckde <name1[.de]> [name2 ...]
-2. domcheckall <domain1.tld> [domain2.tld ...]
-3. domcheckset <name1> [name2 ...]
-4. domcheckth "<präfix>" "<suffix>" "<tld>" [-All]
-   Beispiele: domcheckth "{{a..z},{0..9}}" "th" "de"
-              domcheckth "{{a..z},{0..9}}{{a..z},{0..9},-}" "th" "de"
-5. domcheckfile <pfad\zur\datei.txt> [-All]   (sucht auch in _\DomCheck)
-6. domcheckgen <länge> [anzahl=20] [tld=de] [-Check] [-Dehack] [-Real] [-All]
-   macOS/Linux: domcheckgen <länge> [anzahl] [tld] [--check] [--dehack] [--real] [--all]
-7. domcheckupdate [C:\Pfad\zu\_M1K3-DomCheck]   (nutzt gespeicherten NAS-/Quellpfad)
-8. domcheckhelp
+1.  domcheckde <name1[.de]> [name2 ...]
+2.  domcheckall <domain1.tld> [domain2.tld ...]
+3.  domcheckset <name1> [name2 ...]
+4.  domcheckinfo <domain1.tld> [domain2 ...]   (RDAP-Details: Status, Ablauf, NS)
+5.  domcheckcombo "<w1,w2>" "<w3,w4>" "<tld>" [-All]
+6.  domcheckth "<präfix>" "<suffix>" "<tld>" [-All]
+7.  domcheckfile <pfad\zur\datei.txt> [-All]  (inkl. Duplikat-Filter)
+8.  domcheckgen <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]
+    macOS/Linux: domcheckgen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]
+9.  domcheckupdate [C:\Pfad | -Github]         (NAS-Quellpfad oder GitHub)
+10. domcheckhelp
 ======================================================================
 "@
 }
 
 # 8. Deutscher Kunstwort- & Markennamen-Generator (Länge n)
 function domcheckgen {
-    param([int]$Length, [int]$Count = 20, [string]$Tld = "de", [switch]$Check, [switch]$Dehack, [switch]$Real, [switch]$All)
+    param([int]$Length, [int]$Count = 20, [string]$Tld = "de", [switch]$Check, [switch]$Dehack,
+        [string]$Hack = "", [switch]$Real, [switch]$All)
     if ($Length -lt 2 -or $Length -gt 20) { Write-Host 'Verwendung: domcheckgen <Länge 2..20> [Anzahl=20] [Tld=de] [-Check] [-Dehack] [-All]'; return }
-    if ($Dehack -and $Length -lt 3) { Write-Host '❓ Für -Dehack muss die Gesamtlänge mindestens 3 Zeichen betragen.'; return }
+    if ($Dehack -and -not $Hack) { $Hack = "de" }
+    $Hack = $Hack.TrimStart(".")
+    if ($Hack -and $Length -le $Hack.Length) { Write-Host "❓ Für -Hack $Hack muss die Gesamtlänge größer als $($Hack.Length) Zeichen sein."; return }
 
     $matched = [System.Collections.Generic.HashSet[string]]::new()
     $dictFile = Join-Path $env:USERPROFILE ".domcheck\de_words.txt"
@@ -215,7 +237,7 @@ function domcheckgen {
         foreach ($line in (Get-Content $dictFile -Encoding UTF8)) {
             foreach ($w in ($line.ToLower() -split '\s+')) {
                 if ($w.Length -eq $Length -and $w -match '^[a-zäöüß]+$') {
-                    if ($Dehack) { if ($w.EndsWith("de")) { [void]$matched.Add(($w.Substring(0, $w.Length - 2)) + ".de") } }
+                    if ($Hack) { if ($w.EndsWith($Hack) -and $w.Length -gt $Hack.Length) { [void]$matched.Add(($w.Substring(0, $w.Length - $Hack.Length)) + ".$Hack") } }
                     else { [void]$matched.Add($w) }
                 }
             }
@@ -228,7 +250,7 @@ function domcheckgen {
     }
 
     if ($results.Count -lt $Count -and -not $Real) {
-        $effLen = if ($Dehack) { $Length - 2 } else { $Length }
+        $effLen = if ($Hack) { $Length - $Hack.Length } else { $Length }
         $onsets = @("b","d","f","g","h","j","k","l","m","n","p","r","s","t","v","w","z","br","dr","fl","fr","gl","gr","kl","kr","pl","pr","sch","sp","st","tr")
         $nuclei = @("a","e","i","o","u","ä","ö","ü","au","ei","eu")
         $codas  = @("l","m","n","r","s","ß","t","x","el","en","er","es","ik","in","io","is","it","ix","on","or","os","um","us")
@@ -245,14 +267,14 @@ function domcheckgen {
                 $w += ($pool | Get-Random)
             }
             if ($w.Length -eq $effLen -and $w -notmatch '(aa|ee|ii|oo|uu|yy|ää|öö|üü|ßß)') {
-                if ($Dehack) { [void]$results.Add("$w.de") } else { [void]$results.Add($w) }
+                if ($Hack) { [void]$results.Add("$w.$Hack") } else { [void]$results.Add($w) }
             }
         }
     }
 
     $items = @($results | Sort-Object)
     $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
-    $tag = if ($Dehack) { "dehack" } else { "woerter" }
+    $tag = if ($Hack) { "hack_$Hack" } else { "woerter" }
 
     if (-not $Check) {
         $listFile = Join-Path (Get-DomCheckOutDir) "generierte_${tag}_${Length}z_$($items.Count)x_${ts}.txt"
@@ -266,6 +288,62 @@ function domcheckgen {
     Write-Host "🔍 Prüfe $($items.Count) generierte Einträge ($Length Zeichen) ..."
     foreach ($item in $items) {
         $current++; $domain = if ($item -match '\.') { $item } else { "$item.$cleanTld" }
+        Write-Host -NoNewline "`r⏳ [$current/$($items.Count)] Prüfe $domain (Frei bisher: $found)...   "
+        $res = (domcheckall $domain 6>&1 | Out-String).Trim()
+        if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }
+        elseif ($res -match "⚠️|❓" -or $All) { Write-Host "`r$res                              " }
+        if ($items.Count -gt 5) { Start-Sleep -Milliseconds 600 }
+    }
+    Write-Host "`r🏁 Fertig ($($items.Count) geprüft). $found freie Domain(s) gefunden.          "
+    if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
+}
+
+function domcheckinfo {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
+    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domcheckinfo <domain.tld>"; return }
+    $idn = New-Object System.Globalization.IdnMapping
+    foreach ($d in $Domains) {
+        $domain = $d.ToLower().Trim()
+        if ($domain -notmatch '\.') { $domain = "$domain.de" }
+        $ace = $idn.GetAscii($domain)
+        $url = if ($ace.EndsWith(".de")) { "https://denic.de" } else { "https://rdap.org" }
+        Write-Host "🔎 RDAP-Details für ${domain}:"
+        try {
+            $data = Invoke-RestMethod -Uri $url -Method Get -UseBasicParsing -ErrorAction Stop
+            $status = ($data.status -join ", ")
+            Write-Host "   Status:       $status"
+            foreach ($ev in $data.events) {
+                $dt = if ($ev.eventDate.Length -ge 10) { $ev.eventDate.Substring(0,10) } else { $ev.eventDate }
+                if ($ev.eventAction -eq "registration") { Write-Host "   Registriert:  $dt" }
+                if ($ev.eventAction -eq "last changed") { Write-Host "   Geändert:     $dt" }
+                if ($ev.eventAction -eq "expiration")   { Write-Host "   Ablaufdatum:  $dt" }
+            }
+            $ns = @($data.nameservers | ForEach-Object { $_.ldhName.ToLower() }) -join ", "
+            Write-Host ("   Nameserver:   " + $(if ($ns) { $ns } else { "keine hinterlegt" }))
+        } catch {
+            if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 404) {
+                Write-Host "   ✅ Domain ist FREI (nicht registriert)."
+            } else {
+                Write-Host "   ❓ Keine RDAP-Details abrufbar."
+            }
+        }
+    }
+}
+
+function domcheckcombo {
+    param([string]$List1, [string]$List2, [string]$Tld, [switch]$All)
+    if (-not $List1 -or -not $List2 -or -not $Tld) { Write-Host 'Verwendung: domcheckcombo "w1,w2" "w3,w4" "tld" [-All]'; return }
+    $cleanTld = $Tld.TrimStart('.')
+    $a = @($List1 -split ',' | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
+    $b = @($List2 -split ',' | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
+    $items = [System.Collections.Generic.List[string]]::new()
+    $seen = [System.Collections.Generic.HashSet[string]]::new()
+    foreach ($x in $a) { foreach ($y in $b) { if ($seen.Add("$x$y")) { $items.Add("$x$y") } } }
+    $current = 0; $found = 0; $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
+    $outFile = Join-Path (Get-DomCheckOutDir) "freie_combo_${cleanTld}_${ts}.txt"
+    Write-Host "🔍 Prüfe $($items.Count) Kombination(en) unter .$cleanTld ..."
+    foreach ($w in $items) {
+        $current++; $domain = "$w.$cleanTld"
         Write-Host -NoNewline "`r⏳ [$current/$($items.Count)] Prüfe $domain (Frei bisher: $found)...   "
         $res = (domcheckall $domain 6>&1 | Out-String).Trim()
         if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }

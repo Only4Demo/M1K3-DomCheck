@@ -10,12 +10,16 @@ domcheckfile() {
   [ ! -f "$infile" ] && [ -f "$HOME/_/DomCheck/$infile" ] && infile="$HOME/_/DomCheck/$infile"
   [ ! -f "$infile" ] && echo "❌ Datei nicht gefunden: ${infile}" && return 1
   local domains=()
-  local raw_lines=0
+  local raw_lines=0 dups=0
   while IFS= read -r line || [ -n "$line" ]; do
     ((raw_lines++))
-    line=$(echo "$line" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+    line=$(echo "$line" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')
     if [[ -n "$line" && "$line" != \#* ]]; then
-      domains+=("$line")
+      if [[ " ${domains[*]} " == *" ${line} "* ]]; then
+        ((dups++))
+      else
+        domains+=("$line")
+      fi
     fi
     if (( raw_lines % 25 == 0 )); then
       printf "\r\033[K📖 Lese Datei ein: %d Zeilen (%d gültige Domains)..." "$raw_lines" "${#domains[@]}"
@@ -28,7 +32,7 @@ domcheckfile() {
   local timestamp=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local outdir="$HOME/_/DomCheck"; mkdir -p "$outdir"
   local outfile="${outdir}/freie_aus_liste_${timestamp}.txt"
-  echo "🔍 Starte Prüfung von ${count} Domain(s) (aus ${raw_lines} Zeilen in '$(basename "$infile")') ..."
+  echo "🔍 Starte Prüfung von ${count} Domain(s) (aus ${raw_lines} Zeilen, ${dups} Duplikate entfernt, in '$(basename "$infile")') ..."
   for domain in "${domains[@]}"; do
     ((current++))
     [[ "$domain" != *.* ]] && domain="${domain}.de"

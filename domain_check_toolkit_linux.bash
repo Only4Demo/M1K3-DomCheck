@@ -156,12 +156,16 @@ domcheckfile() {
   [ ! -f "$infile" ] && [ -f "$HOME/_/DomCheck/$infile" ] && infile="$HOME/_/DomCheck/$infile"
   [ ! -f "$infile" ] && echo "❌ Datei nicht gefunden: ${infile}" && return 1
   local domains=()
-  local raw_lines=0
+  local raw_lines=0 dups=0
   while IFS= read -r line || [ -n "$line" ]; do
     ((raw_lines++))
-    line=$(echo "$line" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+    line=$(echo "$line" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')
     if [[ -n "$line" && "$line" != \#* ]]; then
-      domains+=("$line")
+      if [[ " ${domains[*]} " == *" ${line} "* ]]; then
+        ((dups++))
+      else
+        domains+=("$line")
+      fi
     fi
     if (( raw_lines % 25 == 0 )); then
       printf "\r\033[K📖 Lese Datei ein: %d Zeilen (%d gültige Domains)..." "$raw_lines" "${#domains[@]}"
@@ -174,7 +178,7 @@ domcheckfile() {
   local timestamp=$(date +"%Y-%m-%d_%H-%M-%S")
   local outdir=$(_get_domcheck_outdir)
   local outfile="${outdir}/freie_aus_liste_${timestamp}.txt"
-  echo "🔍 Starte Prüfung von ${count} Domain(s) (aus ${raw_lines} Zeilen in '$(basename "$infile")') ..."
+  echo "🔍 Starte Prüfung von ${count} Domain(s) (aus ${raw_lines} Zeilen, ${dups} Duplikate entfernt, in '$(basename "$infile")') ..."
   for domain in "${domains[@]}"; do
     ((current++))
     [[ "$domain" != *.* ]] && domain="${domain}.de"
@@ -197,6 +201,23 @@ domcheckfile() {
 # 6. Toolkit-Update aus Quellordner
 domcheckupdate() {
   local src="${1:-}"
+  if [ "$src" = "--github" ]; then
+    echo "🐙 Lade neuestes Release von GitHub (Only4Demo/M1K3-DomCheck)..."
+    local tmp_zip="/tmp/m1k3_domcheck_gh.zip"
+    local tmp_dir="/tmp/m1k3_domcheck_gh_extract"
+    rm -rf "$tmp_zip" "$tmp_dir"
+    curl -sL "https://github.com" -o "$tmp_zip"
+    unzip -q "$tmp_zip" -d "$tmp_dir"
+    local extracted=$(find "$tmp_dir" -maxdepth 1 -type d -name "M1K3-DomCheck-*" | head -n 1)
+    if [ -n "$extracted" ] && [ -f "$extracted/install.sh" ]; then
+      bash "$extracted/install.sh"
+      rm -rf "$tmp_zip" "$tmp_dir"
+      [ -n "$ZSH_VERSION" ] && source "$HOME/.zshrc" || source "$HOME/.bashrc"
+      echo "🔄 GitHub-Update erfolgreich eingespielt!"
+      return 0
+    fi
+    echo "❌ GitHub-Download fehlgeschlagen."; return 1
+  fi
   if [ -z "$src" ] && [ -f "$HOME/.domcheck/.source_path" ]; then
     local saved_src=$(cat "$HOME/.domcheck/.source_path" 2>/dev/null)
     [ -f "$saved_src/install.sh" ] && src="$saved_src"
@@ -227,24 +248,26 @@ domcheckupdate() {
 
 # 7. Domain-Check Hilfe
 domcheckhelp() {
-  local ver=$(cat "$HOME/.domcheck/VERSION" 2>/dev/null || echo 'v1.0.0')
+  local ver=$(cat "$HOME/.domcheck/VERSION" 2>/dev/null || echo 'v1.1.0')
   cat << HELP
 
 🌐 M1K3-DomCheck ($ver) – BEFEHLE (AI GENERATED)
 Plattformen: macOS, Linux & Windows PowerShell | Ausgabe: ~/_/DomCheck/
 ======================================================================
-1. domcheckde <name1[.de]> [name2 ...]
-2. domcheckall <domain1.tld> [domain2.tld ...]
-3. domcheckset <name1> [name2 ...]
-4. domcheckth "<präfix>" "<suffix>" "<tld>" [--all]
-   Beispiele: domcheckth "{{a..z},{0..9}}" "th" "de"
-              domcheckth "{{a..z},{0..9}}{{a..z},{0..9},-}" "th" "de"
-5. domcheckfile <pfad/zur/datei.txt> [--all]   (sucht auch in ~/_/DomCheck)
-6. domcheckgen <länge> [anzahl=20] [tld=de] [--check] [--dehack] [--real] [--all]
-   Windows PS: domcheckgen <länge> [anzahl] [tld] [-Check] [-Dehack] [-Real] [-All]
-7. domcheckupdate [/pfad/zu/_M1K3-DomCheck]   (nutzt gespeicherten NAS-/Quellpfad)
-8. domcheckrelease <version> [nachricht]   (Nur Dev-Mac: GitHub + NAS Release)
-9. domcheckhelp
+1.  domcheckde <name1[.de]> [name2 ...]
+2.  domcheckall <domain1.tld> [domain2.tld ...]
+3.  domcheckset <name1> [name2 ...]
+4.  domcheckinfo <domain1.tld> [domain2 ...]   (RDAP-Details: Status, Ablauf, NS)
+5.  domcheckcombo "<w1,w2>" "<w3,w4>" "<tld>" [--all]
+6.  domcheckth "<präfix>" "<suffix>" "<tld>" [--all]
+    Beispiele: domcheckth "{{a..z},{0..9}}" "th" "de"
+               domcheckth "{{a..z},{0..9}}{{a..z},{0..9},-}" "th" "de"
+7.  domcheckfile <pfad/zur/datei.txt> [--all]  (inkl. Duplikat-Filter)
+8.  domcheckgen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]
+    Windows PS: domcheckgen <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]
+9.  domcheckupdate [/pfad | --github]          (NAS-Quellpfad oder GitHub)
+10. domcheckrelease <version> [nachricht]      (Nur Dev-Mac: GitHub + NAS Release)
+11. domcheckhelp
 ======================================================================
 HELP
 }
@@ -269,13 +292,13 @@ domcheckgen() {
   if [[ ! "$len" =~ ^[0-9]+$ ]] || [ "$len" -lt 2 ] || [ "$len" -gt 20 ]; then
     echo "❓ Bitte eine gültige Zeichenlänge zwischen 2 und 20 angeben."; return 1
   fi
-  if [ "$do_dehack" = true ] && [ "$len" -lt 3 ]; then
+  if [ -n "$hack_tld" ] && [ "$len" -le "${#hack_tld}" ]; then
     echo "❓ Für --dehack muss die Gesamtlänge mindestens 3 Zeichen betragen."; return 1
   fi
 
   local words_raw=$(python3 -c '
 import sys, os, random
-t_len, t_cnt, dehack, only_real = int(sys.argv[1]), int(sys.argv[2]), (sys.argv[3] == "true"), (sys.argv[4] == "true")
+t_len, t_cnt, hack_tld, only_real = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], (sys.argv[4] == "true")
 words = set()
 for dp in [os.path.expanduser("~/.domcheck/de_words.txt"), "/usr/share/dict/ngerman", "/usr/share/dict/german"]:
     if os.path.exists(dp):
@@ -286,12 +309,13 @@ for dp in [os.path.expanduser("~/.domcheck/de_words.txt"), "/usr/share/dict/nger
                         if len(w) == t_len and w.isalpha(): words.add(w)
         except Exception: pass
 
-matched = sorted({f"{w[:-2]}.de" if dehack else w for w in words if (not dehack or w.endswith("de"))})
+hlen = len(hack_tld)
+matched = sorted({f"{w[:-hlen]}.{hack_tld}" if hack_tld else w for w in words if (not hack_tld or (w.endswith(hack_tld) and len(w) > hlen))})
 random.shuffle(matched)
 sel = set(matched[:t_cnt])
 
 if len(sel) < t_cnt and not only_real:
-    eff = (t_len - 2) if dehack else t_len
+    eff = (t_len - len(hack_tld)) if hack_tld else t_len
     onsets = ["b","d","f","g","h","j","k","l","m","n","p","r","s","t","v","w","z","br","dr","fl","fr","gl","gr","kl","kr","pl","pr","sch","sp","st","tr"]
     nuclei = ["a","e","i","o","u","ä","ö","ü","au","ei","eu"]
     codas  = ["l","m","n","r","s","ß","t","x","el","en","er","es","ik","in","io","is","it","ix","on","or","os","um","us"]
@@ -304,9 +328,9 @@ if len(sel) < t_cnt and not only_real:
             if not pool: break
             w += random.choice(pool)
         if len(w) == eff and not any(b in w for b in ["aa","ee","ii","oo","uu","yy","ää","öö","üü","ßß"]):
-            sel.add(f"{w}.de" if dehack else w)
+            sel.add(f"{w}.{hack_tld}" if hack_tld else w)
 for x in sorted(sel): print(x)
-' "$len" "$count" "$do_dehack" "$do_real" 2>/dev/null)
+' "$len" "$count" "$hack_tld" "$do_real" 2>/dev/null)
 
   local items=()
   while IFS= read -r line; do [ -n "$line" ] && items+=("$line"); done <<< "$words_raw"
@@ -314,7 +338,7 @@ for x in sorted(sel): print(x)
   [ "$actual" -eq 0 ] && echo "⚠️  Keine Wörter erzeugt." && return 1
 
   local timestamp=$(date +"%Y-%m-%d_%H-%M-%S")
-  local tag="woerter"; [ "$do_dehack" = true ] && tag="dehack"
+  local tag="woerter"; [ -n "$hack_tld" ] && tag="hack_${hack_tld}"
 
   if [ "$do_check" = false ]; then
     local outdir=$(_get_domcheck_outdir)
@@ -342,5 +366,84 @@ for x in sorted(sel): print(x)
   done
   printf "\r\033[K"
   echo "🏁 Fertig (${actual} geprüft). ${found} freie Domain(s) gefunden."
+  [ "$found" -gt 0 ] && echo "💾 Gespeichert unter: ${outfile}"
+}
+
+domcheckinfo() {
+  if [ $# -eq 0 ]; then
+    echo "Verwendung: domcheckinfo <domain.tld>"
+    return 1
+  fi
+  for raw in "$@"; do
+    local domain=$(python3 -c 'import sys; print(sys.argv[1].strip().lower())' "$raw" 2>/dev/null || echo "$raw" | tr '[:upper:]' '[:lower:]')
+    [[ "$domain" != *.* ]] && domain="${domain}.de"
+    local ace=$(python3 -c 'import sys; print(sys.argv[1].encode("idna").decode("ascii"))' "$domain" 2>/dev/null)
+    local url="https://"
+    if [[ "$ace" == *.de ]]; then
+      url="${url}rdap.denic.de/domain/${ace}"
+    else
+      url="${url}rdap.org/domain/${ace}"
+    fi
+    echo "🔎 RDAP-Details für ${domain}:"
+    local json=$(curl -sL "$url")
+    python3 -c '
+import sys, json
+try:
+    data = json.loads(sys.argv[1])
+except Exception:
+    print("   ❓ Keine RDAP-JSON-Antwort erhalten."); sys.exit(0)
+if data.get("errorCode") == 404 or "not found" in str(data.get("title", "")).lower():
+    print("   ✅ Domain ist FREI (nicht registriert)."); sys.exit(0)
+status = ", ".join(data.get("status", [])) or "unbekannt"
+events = {e.get("eventAction"): e.get("eventDate", "")[:10] for e in data.get("events", [])}
+ns = [n.get("ldhName", "").lower() for n in data.get("nameservers", []) if n.get("ldhName")]
+print(f"   Status:       {status}")
+if events.get("registration"): print(f"   Registriert:  {events[\"registration\"]}")
+if events.get("last changed"): print(f"   Geändert:     {events[\"last changed\"]}")
+if events.get("expiration"):   print(f"   Ablaufdatum:  {events[\"expiration\"]}")
+print(f"   Nameserver:   {\", \".join(ns) if ns else \"keine hinterlegt\"}")
+' "$json"
+  done
+}
+
+domcheckcombo() {
+  if [ $# -lt 3 ]; then
+    echo "Verwendung: domcheckcombo \"<wort1,wort2>\" \"<wort3,wort4>\" \"<tld>\" [--all]"
+    return 1
+  fi
+  local list1="$1" list2="$2" tld="${3#.}" show_all=false
+  [[ "$4" == "--all" ]] && show_all=true
+  local combos_raw=$(python3 -c '
+import sys
+a = [x.strip().lower() for x in sys.argv[1].split(",") if x.strip()]
+b = [x.strip().lower() for x in sys.argv[2].split(",") if x.strip()]
+seen = []
+for x in a:
+    for y in b:
+        w = f"{x}{y}"
+        if w not in seen: seen.append(w)
+for w in seen: print(w)
+' "$list1" "$list2")
+  local items=()
+  while IFS= read -r l; do [ -n "$l" ] && items+=("$l"); done <<< "$combos_raw"
+  local count=${#items[@]} current=0 found=0
+  local ts=$(date +"%Y-%m-%d_%H-%M-%S")
+  local outdir=$(_get_domcheck_outdir)
+  local outfile="${outdir}/freie_combo_${tld}_${ts}.txt"
+  echo "🔍 Prüfe ${count} Kombination(en) unter .${tld} ..."
+  for w in "${items[@]}"; do
+    ((current++))
+    local domain="${w}.${tld}"
+    printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$count" "$domain" "$found"
+    local res=$(domcheckall "$domain")
+    if [[ "$res" == *"✅"* ]]; then
+      printf "\r\033[K%s\n" "$res"; echo "$domain" >> "$outfile"; ((found++))
+    elif [[ "$res" == *"⚠️"* || "$res" == *"❓"* || "$show_all" = true ]]; then
+      printf "\r\033[K%s\n" "$res"
+    fi
+    [ "$count" -gt 5 ] && sleep 0.6
+  done
+  printf "\r\033[K"
+  echo "🏁 Fertig (${count} geprüft). ${found} freie Domain(s) gefunden."
   [ "$found" -gt 0 ] && echo "💾 Gespeichert unter: ${outfile}"
 }
