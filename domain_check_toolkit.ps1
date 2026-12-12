@@ -218,7 +218,7 @@ function domchk-update {
         Expand-Archive -Path $zip -DestinationPath $ext -Force
         & (Join-Path $ext "M1K3-DomCheck-main\install.ps1")
         . $PROFILE
-        Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
+        . (Join-Path $env:USERPROFILE ".domcheck\domain_check_toolkit.ps1"); Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
         return
     }
     if (-not $SourceDir -and (Test-Path $SourceFile)) {
@@ -230,7 +230,7 @@ function domchk-update {
     }
     & (Join-Path $SourceDir "install.ps1")
     . $PROFILE
-    Write-Host "🔄 Lokales/NAS-Update erfolgreich eingespielt!"
+    . (Join-Path $env:USERPROFILE ".domcheck\domain_check_toolkit.ps1"); Write-Host "🔄 Lokales/NAS-Update erfolgreich eingespielt!"
 }
 
 function domchk-help {
