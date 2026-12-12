@@ -75,10 +75,12 @@ function domchk-de {
 
 function Get-DomRdapUrl([string]$AceDomain) {
     if ($AceDomain.EndsWith(".de")) { return "https://rdap.denic" + ".de/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".at")) { return "https://rdap.nic" + ".at/domain/" + $AceDomain }
+    if ($AceDomain -match '\.(ch|li)$') { return "https://rdap.nic" + ".ch/domain/" + $AceDomain }
     if ($AceDomain -match '\.(com|net)$') { return "https://rdap.verisign" + ".com/" + ($AceDomain.Split('.')[-1]) + "/v1/domain/" + $AceDomain }
     if ($AceDomain.EndsWith(".org")) { return "https://rdap.publicinterestregistry" + ".org/rdap/domain/" + $AceDomain }
-    if ($AceDomain.EndsWith(".info")) { return "https://rdap.identitydigital" + ".services/rdap/domain/" + $AceDomain }
-    if ($AceDomain.EndsWith(".io")) { return "https://rdap.nic" + ".io/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".tech")) { return "https://rdap.centralnic" + ".com/tech/domain/" + $AceDomain }
+    if ($AceDomain -match '\.(info|digital|gmbh|company|group)$') { return "https://rdap.identitydigital" + ".services/rdap/domain/" + $AceDomain }
     return "https://rdap" + ".org/domain/" + $AceDomain
 }
 
@@ -112,28 +114,6 @@ function domchk-all {
                 elseif ($wOut -match "(?i)Domain Name:|Registrar:|Name Server:") { Write-Host "❌ $domain ist BELEGT" }
                 else { Write-Host "❓ $domain -> Unbekannte Antwort von $whoisHost" }
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $whoisHost" }
-            continue
-        }
-        if ($aceDomain.EndsWith(".at")) {
-            try {
-                $c = New-Object System.Net.Sockets.TcpClient("whois.nic.at", 43)
-                $s = $c.GetStream(); $w = New-Object System.IO.StreamWriter($s); $w.WriteLine($aceDomain); $w.Flush()
-                $r = New-Object System.IO.StreamReader($s); $outAt = $r.ReadToEnd(); $c.Close()
-                if ($outAt -match "(?i)nothing found") { Write-Host "✅ $domain ist FREI" }
-                elseif ($outAt -match "(?i)domain:") { Write-Host "❌ $domain ist BELEGT" }
-                else { Write-Host "❓ $domain -> Fehler/Limit bei nic.at" }
-            } catch { Write-Host "❓ $domain -> Verbindungsfehler bei nic.at" }
-            continue
-        }
-        if ($aceDomain -match '\.(ch|li)$') {
-            try {
-                $c = New-Object System.Net.Sockets.TcpClient("whois.nic.ch", 43)
-                $s = $c.GetStream(); $w = New-Object System.IO.StreamWriter($s); $w.WriteLine($aceDomain); $w.Flush()
-                $r = New-Object System.IO.StreamReader($s); $outCh = $r.ReadToEnd(); $c.Close()
-                if ($outCh -match "(?i)do not have an entry") { Write-Host "✅ $domain ist FREI" }
-                elseif ($outCh -match "(?i)Holder of domain name:") { Write-Host "❌ $domain ist BELEGT" }
-                else { Write-Host "❓ $domain -> Fehler/Limit bei nic.ch" }
-            } catch { Write-Host "❓ $domain -> Verbindungsfehler bei nic.ch" }
             continue
         }
         if ($aceDomain.EndsWith(".eu")) {
