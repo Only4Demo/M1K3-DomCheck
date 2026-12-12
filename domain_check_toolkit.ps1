@@ -270,7 +270,11 @@ function domchk-export {
     if ($fmt -eq "json") {
         $rows | ConvertTo-Json -Depth 3 | Set-Content -Path $outFile -Encoding UTF8
     } else {
-        $rows | Export-Csv -Path $outFile -NoTypeInformation -Delimiter ";" -Encoding UTF8
+        if ($PSVersionTable.PSVersion.Major -ge 7) {
+            $rows | Export-Csv -Path $outFile -Delimiter ";" -Encoding UTF8
+        } else {
+            $rows | Export-Csv -Path $outFile -NoTypeInformation -Delimiter ";" -Encoding UTF8
+        }
     }
     Write-Host "💾 Export gespeichert ($($rows.Count) Einträge): $outFile"
 }
