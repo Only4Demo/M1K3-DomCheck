@@ -69,6 +69,7 @@ function Get-DomRdapUrl([string]$AceDomain) {
     if ($AceDomain -match '\.(com|net)$') { return "https://rdap.verisign" + ".com/" + ($AceDomain.Split('.')[-1]) + "/v1/domain/" + $AceDomain }
     if ($AceDomain.EndsWith(".org")) { return "https://rdap.publicinterestregistry" + ".org/rdap/domain/" + $AceDomain }
     if ($AceDomain.EndsWith(".info")) { return "https://rdap.identitydigital" + ".services/rdap/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".io")) { return "https://rdap.nic" + ".io/domain/" + $AceDomain }
     return "https://rdap" + ".org/domain/" + $AceDomain
 }
 
@@ -86,6 +87,22 @@ function domchk-all {
             Write-Host "❓ $domain -> Ungültiger Umlaut-/Domainname"; continue
         }
         if ($aceDomain -notmatch '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z]{2,})+$') { Write-Host "❓ $domain -> Ungültiges Format"; continue }
+        if ($aceDomain.EndsWith(".ai")) {
+            try {
+                $tcp = New-Object System.Net.Sockets.TcpClient("whois.nic.ai", 43)
+                $stream = $tcp.GetStream()
+                $writer = New-Object System.IO.StreamWriter($stream)
+                $writer.WriteLine($aceDomain)
+                $writer.Flush()
+                $reader = New-Object System.IO.StreamReader($stream)
+                $aiOut = $reader.ReadToEnd()
+                $tcp.Close()
+                if ($aiOut -match "(?i)No Object Found|NOT FOUND|Domain not found") { Write-Host "✅ $domain ist FREI" }
+                elseif ($aiOut -match "(?i)Domain Name:|Registrar:|Name Server:") { Write-Host "❌ $domain ist BELEGT" }
+                else { Write-Host "❓ $domain -> Unbekannte Antwort von whois.nic.ai" }
+            } catch { Write-Host "❓ $domain -> Verbindungsfehler bei whois.nic.ai" }
+            continue
+        }
         if ($aceDomain.EndsWith(".eu")) {
             try {
                 $client = New-Object System.Net.Sockets.TcpClient("whois.eu", 43)
