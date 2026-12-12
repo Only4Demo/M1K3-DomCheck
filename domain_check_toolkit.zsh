@@ -322,7 +322,6 @@ for item in sys.argv[1:]:
 print("==============================================================================================")
 PYEOF
 }
-}
 
 domchk-dns() {
     if [[ $# -eq 0 ]]; then echo "Verwendung: domchk-dns <domain1.tld> [domain2 ...]"; return 1; fi
