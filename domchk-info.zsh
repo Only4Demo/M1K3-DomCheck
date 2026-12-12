@@ -1,7 +1,7 @@
 # AI GENERATED (Created with AI assistance)
-domcheckinfo() {
+domchk-info() {
   if [ $# -eq 0 ]; then
-    echo "Verwendung: domcheckinfo <domain.tld>"
+    echo "Verwendung: domchk-info <domain.tld>"
     return 1
   fi
   for raw in "$@"; do

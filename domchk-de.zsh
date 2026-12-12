@@ -1,8 +1,8 @@
 # AI GENERATED (Created with AI assistance)
 # 1. DENIC RDAP Domain-Check (nur .de)
-domcheckde() {
+domchk-de() {
   if [ $# -eq 0 ]; then
-    echo "Verwendung: domcheckde <domain1[.de]> [domain2[.de] ...]"
+    echo "Verwendung: domchk-de <domain1[.de]> [domain2[.de] ...]"
     return 1
   fi
   for domain in "$@"; do

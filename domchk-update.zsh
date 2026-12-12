@@ -1,6 +1,6 @@
 # AI GENERATED (Created with AI assistance)
 # 6. Toolkit-Update aus Quellordner
-domcheckupdate() {
+domchk-update() {
   local src="${1:-}"
   if [ "$src" = "--github" ]; then
     echo "🐙 Lade neuestes Release von GitHub (Only4Demo/M1K3-DomCheck)..."
@@ -33,7 +33,7 @@ domcheckupdate() {
   fi
   if [ -z "$src" ] || [ ! -f "$src/install.sh" ]; then
     echo "❌ Kein Update-Ordner (_M1K3-DomCheck mit install.sh) gefunden."
-    echo "Verwendung: domcheckupdate [/pfad/zu/_M1K3-DomCheck]"
+    echo "Verwendung: domchk-update [/pfad/zu/_M1K3-DomCheck]"
     return 1
   fi
   bash "$src/install.sh"

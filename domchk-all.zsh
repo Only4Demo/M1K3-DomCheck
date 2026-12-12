@@ -1,14 +1,14 @@
 # AI GENERATED (Created with AI assistance)
 # 2. Universal RDAP Domain-Check
-domcheckall() {
+domchk-all() {
   if [ $# -eq 0 ]; then
-    echo "Verwendung: domcheckall <domain1.tld> [domain2.tld ...]"
+    echo "Verwendung: domchk-all <domain1.tld> [domain2.tld ...]"
     return 1
   fi
   for domain in "$@"; do
     domain=$(python3 -c 'import sys; print(sys.argv[1].strip().lower())' "$domain" 2>/dev/null || echo "$domain" | tr '[:upper:]' '[:lower:]')
     if [[ "$domain" == *.de ]]; then
-      domcheckde "$domain"
+      domchk-de "$domain"
       continue
     fi
 

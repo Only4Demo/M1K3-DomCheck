@@ -1,7 +1,7 @@
 # AI GENERATED (Created with AI assistance)
-domcheckcombo() {
+domchk-combo() {
   if [ $# -lt 3 ]; then
-    echo "Verwendung: domcheckcombo \"<wort1,wort2>\" \"<wort3,wort4>\" \"<tld>\" [--all]"
+    echo "Verwendung: domchk-combo \"<wort1,wort2>\" \"<wort3,wort4>\" \"<tld>\" [--all]"
     return 1
   fi
   local list1="$1" list2="$2" tld="${3#.}" show_all=false
@@ -28,7 +28,7 @@ for w in seen: print(w)
     ((current++))
     local domain="${w}.${tld}"
     printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$count" "$domain" "$found"
-    local res=$(domcheckall "$domain")
+    local res=$(domchk-all "$domain")
     if [[ "$res" == *"✅"* ]]; then
       printf "\r\033[K%s\n" "$res"; echo "$domain" >> "$outfile"; ((found++))
     elif [[ "$res" == *"⚠️"* || "$res" == *"❓"* || "$show_all" = true ]]; then

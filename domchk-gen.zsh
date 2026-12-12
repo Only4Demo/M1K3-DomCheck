@@ -1,8 +1,8 @@
 # AI GENERATED (Created with AI assistance)
 # 8. Deutscher Kunstwort- & Markennamen-Generator (Länge n)
-domcheckgen() {
+domchk-gen() {
   if [ $# -lt 1 ]; then
-    echo "Verwendung: domcheckgen <länge> [anzahl=20] [tld=de] [--check] [--dehack] [--all]"
+    echo "Verwendung: domchk-gen <länge> [anzahl=20] [tld=de] [--check] [--dehack] [--all]"
     return 1
   fi
   local len="$1" count="20" tld="de" do_check=false do_dehack=false show_all=false
@@ -83,7 +83,7 @@ for x in sorted(sel): print(x)
     ((current++))
     local domain="$item"; [[ "$domain" != *.* ]] && domain="${item}.${tld}"
     printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$actual" "$domain" "$found"
-    local result=$(domcheckall "$domain")
+    local result=$(domchk-all "$domain")
     if [[ "$result" == *"✅"* ]]; then
       printf "\r\033[K%s\n" "$result"; echo "$domain" >> "$outfile"; ((found++))
     elif [[ "$result" == *"⚠️"* || "$result" == *"❓"* || "$show_all" = true ]]; then

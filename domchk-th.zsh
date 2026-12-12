@@ -1,8 +1,8 @@
 # AI GENERATED (Created with AI assistance)
 # 4. Serien RDAP Domain-Check
-domcheckth() {
+domchk-th() {
   if [ $# -lt 3 ]; then
-    echo "Verwendung: domcheckth \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]"
+    echo "Verwendung: domchk-th \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]"
     return 1
   fi
   local prefix="$1" suffix="$2" tld="${3#.}" show_all=false
@@ -18,7 +18,7 @@ domcheckth() {
     ((current++))
     local domain="${p}${suffix}.${tld}"
     printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$count" "$domain" "$found"
-    local result=$(domcheckall "$domain")
+    local result=$(domchk-all "$domain")
     if [[ "$result" == *"✅"* ]]; then
       printf "\r\033[K%s\n" "$result"
       echo "$domain" >> "$outfile"

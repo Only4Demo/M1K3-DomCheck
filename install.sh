@@ -7,7 +7,7 @@ TARGET_DIR="$HOME/.domcheck"
 
 echo "🧹 Bereinige alte Dateien, Ordner und Shell-Einträge..."
 mkdir -p "$TARGET_DIR"
-rm -f "$TARGET_DIR"/checkdom*.zsh
+rm -f "$TARGET_DIR"/checkdom*.zsh "$TARGET_DIR"/domcheck*.zsh
 
 cp -f "$SCRIPT_DIR"/*.zsh "$SCRIPT_DIR"/*.bash "$SCRIPT_DIR"/*.md "$SCRIPT_DIR"/*.txt "$SCRIPT_DIR"/VERSION "$SCRIPT_DIR"/install.sh "$TARGET_DIR/" 2>/dev/null || true
 chmod +x "$TARGET_DIR/install.sh"
@@ -40,7 +40,7 @@ p = sys.argv[1]
 with open(p, "r", encoding="utf-8") as f: t = f.read()
 t = re.sub(r"# ={10,}.*", "", t, flags=re.DOTALL)
 t = re.sub(r"# >>> DOMCHECK TOOLKIT >>>.*?# <<< DOMCHECK TOOLKIT <<<\n*", "", t, flags=re.DOTALL)
-for fn in ["checkdomain", "checkdomde", "checkdomall", "checkdomset", "checkdomth", "checkdomfile", "checkdomhelp", "checkdomupdate", "domcheckde", "domcheckall", "domcheckset", "domcheckth", "domcheckfile", "domcheckhelp", "domcheckupdate", "_get_domcheck_outdir"]:
+for fn in ["checkdomain", "checkdomde", "checkdomall", "checkdomset", "checkdomth", "checkdomfile", "checkdomhelp", "checkdomupdate", "domcheckde", "domchk-de", "domcheckall", "domchk-all", "domcheckset", "domchk-set", "domcheckth", "domchk-th", "domcheckfile", "domchk-file", "domcheckhelp", "domchk-help", "domcheckupdate", "domchk-update", "_get_domcheck_outdir"]:
     t = re.sub(rf"(#[^\n]*\n)?{fn}\(\) \{{.*?\n\}}\n*", "", t, flags=re.DOTALL)
 with open(p, "w", encoding="utf-8") as f: f.write(t.rstrip() + "\n")
 ' "$rc" 2>/dev/null || true

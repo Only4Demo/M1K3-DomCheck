@@ -24,29 +24,29 @@ Kompatibel mit:
 
 ### Windows (PowerShell 5.1 & 7+)
 1. Im Ordner `_M1K3-DomCheck` (auch direkt über UNC-Netzwerkpfade wie `\\NAS\...\_M1K3-DomCheck`) **`install.bat` per Doppelklick** starten.
-2. Danach PowerShell / Windows Terminal neu öffnen *(bei Erstinstallation über UNC-Pfad einmalig `domcheckupdate "\\NAS\...\_M1K3-DomCheck"` ausführen, damit der dauerhafte UNC-Pfad in `.source_path` gespeichert wird)*.
+2. Danach PowerShell / Windows Terminal neu öffnen *(bei Erstinstallation über UNC-Pfad einmalig `domchk-update "\\NAS\...\_M1K3-DomCheck"` ausführen, damit der dauerhafte UNC-Pfad in `.source_path` gespeichert wird)*.
 
 ---
 
-## 🔄 Updates einspielen (`domcheckupdate`)
+## 🔄 Updates einspielen (`domchk-update`)
 
 Sobald der Ordner `_M1K3-DomCheck` auf dem NAS (oder im Entwicklungsordner) aktualisiert wurde, genügt auf jedem Rechner im Terminal bzw. in PowerShell:
 ```bash
-domcheckupdate
+domchk-update
 ```
 
 ---
 
 ## 🛠️ Befehlsübersicht
 
-1. **`domcheckde <name1[.de]> [name2 ...]`** – Prüft `.de`-Domains via DENIC RDAP (inkl. Umlauten).
-2. **`domcheckall <domain1.tld> [domain2.tld ...]`** – Prüft beliebige Endungen (`.de`, `.eu`, `.com`, `.bayern` etc., inkl. internationalem IDN/Punycode).
-3. **`domcheckset <name1> [name2 ...]`** – Prüft `.de`, `.com`, `.net`, `.org`, `.info`, `.eu` und `.bayern`.
-4. **`domcheckinfo <domain.tld>`** – Zeigt RDAP-Details (Status, Registrierungs-/Ablaufdatum, Nameserver) einer Domain.
-5. **`domcheckcombo "<w1,w2>" "<w3,w4>" "<tld>" [--all | -All]`** – Kombiniert zwei Wortlisten und prüft alle Varianten.
-6. **`domcheckth "<präfix>" "<suffix>" "<tld>" [--all | -All]`** – Serienabfrage mit Fortschrittsanzeige & Export nach `~/_/DomCheck` (z. B. `domcheckth "{{a..z},{0..9}}" "th" "de"`).
-7. **`domcheckfile <datei.txt> [--all | -All]`** – Prüft Domain-Listen aus Textdateien inkl. Live-Zeilenzähler beim Einlesen & Export nach `~/_/DomCheck`.
-8. **`domcheckgen <länge> [anzahl=20] [tld=de] [--check | -Check] [--dehack | -Dehack] [--real | -Real]`** – Generiert aussprechbare deutsche Kunstwörter mit exakt n Zeichen (inkl. `ä`, `ö`, `ü`, `ß` sowie Domain-Hack-Ableitung `xxx.de`), speichert die Liste als `.txt` (`generierte_<tag>_<länge>z_<anzahl>x_<zeit>.txt`) und prüft sie optional direkt (`freie_gen_<tag>_<länge>z_<anzahl>x_<zeit>.txt`).
-9. **`domcheckupdate [/pfad | --github | -Github]`** – Aktualisiert `~/.domcheck/` vom gemerkten Quellpfad (NAS/Lokal) und lädt neu.
-10. **`domcheckrelease <version> [nachricht]`** – *(Nur Entwicklungs-Mac)* Erstellt ein Release (`VERSION`), pusht zu GitHub, synchronisiert `/Volumes/_M1K3/_M1K3-DomCheck/` und erstellt ein versioniertes ZIP unter `/Volumes/_M1K3/_M1K3-DomCheck_Releases/`.
-11. **`domcheckhelp`** – Zeigt die Befehlsübersicht (inkl. `AI GENERATED`-Hinweis und separater macOS/Linux- sowie Windows-Syntax) im Terminal.
+1. **`domchk-de <name1[.de]> [name2 ...]`** – Prüft `.de`-Domains via DENIC RDAP (inkl. Umlauten).
+2. **`domchk-all <domain1.tld> [domain2.tld ...]`** – Prüft beliebige Endungen (`.de`, `.eu`, `.com`, `.bayern` etc., inkl. internationalem IDN/Punycode).
+3. **`domchk-set <name1> [name2 ...]`** – Prüft `.de`, `.com`, `.net`, `.org`, `.info`, `.eu` und `.bayern`.
+4. **`domchk-info <domain.tld>`** – Zeigt RDAP-Details (Status, Registrierungs-/Ablaufdatum, Nameserver) einer Domain.
+5. **`domchk-combo "<w1,w2>" "<w3,w4>" "<tld>" [--all | -All]`** – Kombiniert zwei Wortlisten und prüft alle Varianten.
+6. **`domchk-th "<präfix>" "<suffix>" "<tld>" [--all | -All]`** – Serienabfrage mit Fortschrittsanzeige & Export nach `~/_/DomCheck` (z. B. `domchk-th "{{a..z},{0..9}}" "th" "de"`).
+7. **`domchk-file <datei.txt> [--all | -All]`** – Prüft Domain-Listen aus Textdateien inkl. Live-Zeilenzähler beim Einlesen & Export nach `~/_/DomCheck`.
+8. **`domchk-gen <länge> [anzahl=20] [tld=de] [--check | -Check] [--dehack | -Dehack] [--real | -Real]`** – Generiert aussprechbare deutsche Kunstwörter mit exakt n Zeichen (inkl. `ä`, `ö`, `ü`, `ß` sowie Domain-Hack-Ableitung `xxx.de`), speichert die Liste als `.txt` (`generierte_<tag>_<länge>z_<anzahl>x_<zeit>.txt`) und prüft sie optional direkt (`freie_gen_<tag>_<länge>z_<anzahl>x_<zeit>.txt`).
+9. **`domchk-update [/pfad | --github | -Github]`** – Aktualisiert `~/.domcheck/` vom gemerkten Quellpfad (NAS/Lokal) und lädt neu.
+10. **`domchk-release <version> [nachricht]`** – *(Nur Entwicklungs-Mac)* Erstellt ein Release (`VERSION`), pusht zu GitHub, synchronisiert `/Volumes/_M1K3/_M1K3-DomCheck/` und erstellt ein versioniertes ZIP unter `/Volumes/_M1K3/_M1K3-DomCheck_Releases/`.
+11. **`domchk-help`** – Zeigt die Befehlsübersicht (inkl. `AI GENERATED`-Hinweis und separater macOS/Linux- sowie Windows-Syntax) im Terminal.

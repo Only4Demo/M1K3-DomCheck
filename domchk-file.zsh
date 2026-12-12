@@ -1,8 +1,8 @@
 # AI GENERATED (Created with AI assistance)
 # 5. Datei RDAP Domain-Check
-domcheckfile() {
+domchk-file() {
   if [ $# -lt 1 ]; then
-    echo "Verwendung: domcheckfile <pfad/zur/datei.txt> [--all]"
+    echo "Verwendung: domchk-file <pfad/zur/datei.txt> [--all]"
     return 1
   fi
   local infile="$1" show_all=false
@@ -37,7 +37,7 @@ domcheckfile() {
     ((current++))
     [[ "$domain" != *.* ]] && domain="${domain}.de"
     printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$count" "$domain" "$found"
-    local result=$(domcheckall "$domain")
+    local result=$(domchk-all "$domain")
     if [[ "$result" == *"✅"* ]]; then
       printf "\r\033[K%s\n" "$result"
       echo "$domain" >> "$outfile"

@@ -1,7 +1,7 @@
 # AI GENERATED (Created with AI assistance)
-domcheckrelease() {
+domchk-release() {
   if [ $# -lt 1 ]; then
-    echo "Verwendung: domcheckrelease <version> [commit-nachricht]"
+    echo "Verwendung: domchk-release <version> [commit-nachricht]"
     return 1
   fi
   local ver="$1"
@@ -13,7 +13,7 @@ domcheckrelease() {
   local today=$(/bin/date +"%Y-%m-%d")
 
   echo "$ver" > "$proj/VERSION"
-  domcheckupdate "$proj"
+  domchk-update "$proj"
 
   echo "🐙 Pushe Release $ver zu GitHub..."
   (

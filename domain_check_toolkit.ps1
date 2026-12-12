@@ -37,9 +37,9 @@ function Expand-DomBrace([string]$Pattern) {
     return @($Pattern)
 }
 
-function domcheckde {
+function domchk-de {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
-    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domcheckde <domain1[.de]> [domain2 ...]"; return }
+    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-de <domain1[.de]> [domain2 ...]"; return }
     $baseUrl = "https://" + "rdap.denic.de" + "/domain/"
     $idn = New-Object System.Globalization.IdnMapping
     foreach ($d in $Domains) {
@@ -61,14 +61,14 @@ function domcheckde {
     }
 }
 
-function domcheckall {
+function domchk-all {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
-    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domcheckall <domain1.tld> [domain2 ...]"; return }
+    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-all <domain1.tld> [domain2 ...]"; return }
     $baseUrl = "https://" + "rdap.org" + "/domain/"
     $idn = New-Object System.Globalization.IdnMapping
     foreach ($d in $Domains) {
         $domain = $d.ToLower().Trim()
-        if ($domain.EndsWith(".de")) { domcheckde $domain; continue }
+        if ($domain.EndsWith(".de")) { domchk-de $domain; continue }
         try {
             $aceDomain = $idn.GetAscii($domain)
         } catch {
@@ -97,19 +97,19 @@ function domcheckall {
     }
 }
 
-function domcheckset {
+function domchk-set {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Names)
-    if (-not $Names -or $Names.Count -eq 0) { Write-Host "Verwendung: domcheckset <name1> [name2 ...]"; return }
+    if (-not $Names -or $Names.Count -eq 0) { Write-Host "Verwendung: domchk-set <name1> [name2 ...]"; return }
     foreach ($n in $Names) {
         $base = ($n -split '\.')[0]
-        foreach ($tld in @("de", "com", "net", "org", "info", "eu", "bayern")) { domcheckall "$base.$tld" }
+        foreach ($tld in @("de", "com", "net", "org", "info", "eu", "bayern")) { domchk-all "$base.$tld" }
     }
 }
 
 
-function domcheckth {
+function domchk-th {
     param([string]$Prefix, [string]$Suffix = "", [string]$Tld, [switch]$All)
-    if (-not $Prefix -or -not $Tld) { Write-Host 'Verwendung: domcheckth "<präfix>" "<suffix>" "<tld>" [-All]'; return }
+    if (-not $Prefix -or -not $Tld) { Write-Host 'Verwendung: domchk-th "<präfix>" "<suffix>" "<tld>" [-All]'; return }
     $cleanTld = $Tld.TrimStart('.')
     $prefixes = Expand-DomBrace $Prefix
     $count = $prefixes.Count; $current = 0; $found = 0
@@ -120,7 +120,7 @@ function domcheckth {
     foreach ($p in $prefixes) {
         $current++; $domain = "$p$Suffix.$cleanTld"
         Write-Host -NoNewline "`r⏳ [$current/$count] Prüfe $domain (Frei bisher: $found)...   "
-        $res = (domcheckall $domain 6>&1 | Out-String).Trim()
+        $res = (domchk-all $domain 6>&1 | Out-String).Trim()
         if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }
         elseif ($res -match "⚠️|❓" -or $All) { Write-Host "`r$res                              " }
         if ($count -gt 5) { Start-Sleep -Milliseconds 600 }
@@ -129,9 +129,9 @@ function domcheckth {
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
-function domcheckfile {
+function domchk-file {
     param([string]$FilePath, [switch]$All)
-    if (-not $FilePath) { Write-Host "Verwendung: domcheckfile <pfad\zur\datei.txt> [-All]"; return }
+    if (-not $FilePath) { Write-Host "Verwendung: domchk-file <pfad\zur\datei.txt> [-All]"; return }
     if (-not (Test-Path $FilePath)) { $alt = Join-Path (Get-DomCheckOutDir) $FilePath; if (Test-Path $alt) { $FilePath = $alt } }
     if (-not (Test-Path $FilePath)) { Write-Host "❌ Datei nicht gefunden: $FilePath"; return }
     $domains = [System.Collections.Generic.List[string]]::new()
@@ -154,7 +154,7 @@ function domcheckfile {
     foreach ($d in $domains) {
         $current++; $domain = if ($d -notmatch '\.') { "$d.de" } else { $d }
         Write-Host -NoNewline "`r⏳ [$current/$count] Prüfe $domain (Frei bisher: $found)...   "
-        $res = (domcheckall $domain 6>&1 | Out-String).Trim()
+        $res = (domchk-all $domain 6>&1 | Out-String).Trim()
         if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }
         elseif ($res -match "⚠️|❓" -or $All) { Write-Host "`r$res                              " }
         if ($count -gt 5) { Start-Sleep -Milliseconds 600 }
@@ -163,7 +163,7 @@ function domcheckfile {
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
-function domcheckupdate {
+function domchk-update {
     param([string]$SourceDir)
     if ($SourceDir -eq "--github" -or $SourceDir -eq "-Github") {
         Write-Host "🐙 Lade neuestes Release von GitHub (Only4Demo/M1K3-DomCheck)..."
@@ -200,33 +200,33 @@ function domcheckupdate {
     Write-Host "🔄 Toolkit wurde neu geladen!"
 }
 
-function domcheckhelp {
+function domchk-help {
     $ver = if (Test-Path "$env:USERPROFILE\.domcheck\VERSION") { (Get-Content "$env:USERPROFILE\.domcheck\VERSION" -Raw).Trim() } else { 'v1.1.0' }
     Write-Host @"
 
 🌐 M1K3-DomCheck ($ver) – BEFEHLE (AI GENERATED)
 Plattformen: Windows PowerShell, macOS & Linux | Ausgabe: %USERPROFILE%\_\DomCheck\
 ======================================================================
-1.  domcheckde <name1[.de]> [name2 ...]
-2.  domcheckall <domain1.tld> [domain2.tld ...]
-3.  domcheckset <name1> [name2 ...]
-4.  domcheckinfo <domain1.tld> [domain2 ...]   (RDAP-Details: Status, Ablauf, NS)
-5.  domcheckcombo "<w1,w2>" "<w3,w4>" "<tld>" [-All]
-6.  domcheckth "<präfix>" "<suffix>" "<tld>" [-All]
-7.  domcheckfile <pfad\zur\datei.txt> [-All]  (inkl. Duplikat-Filter)
-8.  domcheckgen <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]
-    macOS/Linux: domcheckgen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]
-9.  domcheckupdate [C:\Pfad | -Github]         (NAS-Quellpfad oder GitHub)
-10. domcheckhelp
+1.  domchk-de <name1[.de]> [name2 ...]
+2.  domchk-all <domain1.tld> [domain2.tld ...]
+3.  domchk-set <name1> [name2 ...]
+4.  domchk-info <domain1.tld> [domain2 ...]   (RDAP-Details: Status, Ablauf, NS)
+5.  domchk-combo "<w1,w2>" "<w3,w4>" "<tld>" [-All]
+6.  domchk-th "<präfix>" "<suffix>" "<tld>" [-All]
+7.  domchk-file <pfad\zur\datei.txt> [-All]  (inkl. Duplikat-Filter)
+8.  domchk-gen <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]
+    macOS/Linux: domchk-gen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]
+9.  domchk-update [C:\Pfad | -Github]         (NAS-Quellpfad oder GitHub)
+10. domchk-help
 ======================================================================
 "@
 }
 
 # 8. Deutscher Kunstwort- & Markennamen-Generator (Länge n)
-function domcheckgen {
+function domchk-gen {
     param([int]$Length, [int]$Count = 20, [string]$Tld = "de", [switch]$Check, [switch]$Dehack,
         [string]$Hack = "", [switch]$Real, [switch]$All)
-    if ($Length -lt 2 -or $Length -gt 20) { Write-Host 'Verwendung: domcheckgen <Länge 2..20> [Anzahl=20] [Tld=de] [-Check] [-Dehack] [-All]'; return }
+    if ($Length -lt 2 -or $Length -gt 20) { Write-Host 'Verwendung: domchk-gen <Länge 2..20> [Anzahl=20] [Tld=de] [-Check] [-Dehack] [-All]'; return }
     if ($Dehack -and -not $Hack) { $Hack = "de" }
     $Hack = $Hack.TrimStart(".")
     if ($Hack -and $Length -le $Hack.Length) { Write-Host "❓ Für -Hack $Hack muss die Gesamtlänge größer als $($Hack.Length) Zeichen sein."; return }
@@ -289,7 +289,7 @@ function domcheckgen {
     foreach ($item in $items) {
         $current++; $domain = if ($item -match '\.') { $item } else { "$item.$cleanTld" }
         Write-Host -NoNewline "`r⏳ [$current/$($items.Count)] Prüfe $domain (Frei bisher: $found)...   "
-        $res = (domcheckall $domain 6>&1 | Out-String).Trim()
+        $res = (domchk-all $domain 6>&1 | Out-String).Trim()
         if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }
         elseif ($res -match "⚠️|❓" -or $All) { Write-Host "`r$res                              " }
         if ($items.Count -gt 5) { Start-Sleep -Milliseconds 600 }
@@ -298,9 +298,9 @@ function domcheckgen {
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
-function domcheckinfo {
+function domchk-info {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
-    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domcheckinfo <domain.tld>"; return }
+    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-info <domain.tld>"; return }
     $idn = New-Object System.Globalization.IdnMapping
     foreach ($d in $Domains) {
         $domain = $d.ToLower().Trim()
@@ -330,9 +330,9 @@ function domcheckinfo {
     }
 }
 
-function domcheckcombo {
+function domchk-combo {
     param([string]$List1, [string]$List2, [string]$Tld, [switch]$All)
-    if (-not $List1 -or -not $List2 -or -not $Tld) { Write-Host 'Verwendung: domcheckcombo "w1,w2" "w3,w4" "tld" [-All]'; return }
+    if (-not $List1 -or -not $List2 -or -not $Tld) { Write-Host 'Verwendung: domchk-combo "w1,w2" "w3,w4" "tld" [-All]'; return }
     $cleanTld = $Tld.TrimStart('.')
     $a = @($List1 -split ',' | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
     $b = @($List2 -split ',' | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
@@ -345,7 +345,7 @@ function domcheckcombo {
     foreach ($w in $items) {
         $current++; $domain = "$w.$cleanTld"
         Write-Host -NoNewline "`r⏳ [$current/$($items.Count)] Prüfe $domain (Frei bisher: $found)...   "
-        $res = (domcheckall $domain 6>&1 | Out-String).Trim()
+        $res = (domchk-all $domain 6>&1 | Out-String).Trim()
         if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }
         elseif ($res -match "⚠️|❓" -or $All) { Write-Host "`r$res                              " }
         if ($items.Count -gt 5) { Start-Sleep -Milliseconds 600 }

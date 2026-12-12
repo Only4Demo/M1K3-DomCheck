@@ -9,9 +9,9 @@ _get_domcheck_outdir() {
   echo "$d"
 }
 
-domcheckde() {
+domchk-de() {
   if [ $# -eq 0 ]; then
-    echo "Verwendung: domcheckde <domain1[.de]> [domain2[.de] ...]"
+    echo "Verwendung: domchk-de <domain1[.de]> [domain2[.de] ...]"
     return 1
   fi
   for domain in "$@"; do
@@ -45,15 +45,15 @@ except Exception:
 }
 
 # 2. Universal RDAP Domain-Check
-domcheckall() {
+domchk-all() {
   if [ $# -eq 0 ]; then
-    echo "Verwendung: domcheckall <domain1.tld> [domain2.tld ...]"
+    echo "Verwendung: domchk-all <domain1.tld> [domain2.tld ...]"
     return 1
   fi
   for domain in "$@"; do
     domain=$(python3 -c 'import sys; print(sys.argv[1].strip().lower())' "$domain" 2>/dev/null || echo "$domain" | tr '[:upper:]' '[:lower:]')
     if [[ "$domain" == *.de ]]; then
-      domcheckde "$domain"
+      domchk-de "$domain"
       continue
     fi
 
@@ -97,24 +97,24 @@ except Exception:
 }
 
 # 3. Set RDAP Domain-Check
-domcheckset() {
+domchk-set() {
   if [ $# -eq 0 ]; then
-    echo "Verwendung: domcheckset <name1> [name2 ...]"
+    echo "Verwendung: domchk-set <name1> [name2 ...]"
     return 1
   fi
   local default_tlds=("de" "com" "net" "org" "info" "eu" "bayern")
   for name in "$@"; do
     local base="${name%%.*}"
     for tld in "${default_tlds[@]}"; do
-      domcheckall "${base}.${tld}"
+      domchk-all "${base}.${tld}"
     done
   done
 }
 
 # 4. Serien RDAP Domain-Check
-domcheckth() {
+domchk-th() {
   if [ $# -lt 3 ]; then
-    echo "Verwendung: domcheckth \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]"
+    echo "Verwendung: domchk-th \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]"
     return 1
   fi
   local prefix="$1" suffix="$2" tld="${3#.}" show_all=false
@@ -130,7 +130,7 @@ domcheckth() {
     ((current++))
     local domain="${p}${suffix}.${tld}"
     printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$count" "$domain" "$found"
-    local result=$(domcheckall "$domain")
+    local result=$(domchk-all "$domain")
     if [[ "$result" == *"✅"* ]]; then
       printf "\r\033[K%s\n" "$result"
       echo "$domain" >> "$outfile"
@@ -146,9 +146,9 @@ domcheckth() {
 }
 
 # 5. Datei RDAP Domain-Check
-domcheckfile() {
+domchk-file() {
   if [ $# -lt 1 ]; then
-    echo "Verwendung: domcheckfile <pfad/zur/datei.txt> [--all]"
+    echo "Verwendung: domchk-file <pfad/zur/datei.txt> [--all]"
     return 1
   fi
   local infile="$1" show_all=false
@@ -183,7 +183,7 @@ domcheckfile() {
     ((current++))
     [[ "$domain" != *.* ]] && domain="${domain}.de"
     printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$count" "$domain" "$found"
-    local result=$(domcheckall "$domain")
+    local result=$(domchk-all "$domain")
     if [[ "$result" == *"✅"* ]]; then
       printf "\r\033[K%s\n" "$result"
       echo "$domain" >> "$outfile"
@@ -199,7 +199,7 @@ domcheckfile() {
 }
 
 # 6. Toolkit-Update aus Quellordner
-domcheckupdate() {
+domchk-update() {
   local src="${1:-}"
   if [ "$src" = "--github" ]; then
     echo "🐙 Lade neuestes Release von GitHub (Only4Demo/M1K3-DomCheck)..."
@@ -232,7 +232,7 @@ domcheckupdate() {
   fi
   if [ -z "$src" ] || [ ! -f "$src/install.sh" ]; then
     echo "❌ Kein Update-Ordner (_M1K3-DomCheck mit install.sh) gefunden."
-    echo "Verwendung: domcheckupdate [/pfad/zu/_M1K3-DomCheck]"
+    echo "Verwendung: domchk-update [/pfad/zu/_M1K3-DomCheck]"
     return 1
   fi
   bash "$src/install.sh"
@@ -247,35 +247,35 @@ domcheckupdate() {
 }
 
 # 7. Domain-Check Hilfe
-domcheckhelp() {
+domchk-help() {
   local ver=$(cat "$HOME/.domcheck/VERSION" 2>/dev/null || echo 'v1.1.0')
   cat << HELP
 
 🌐 M1K3-DomCheck ($ver) – BEFEHLE (AI GENERATED)
 Plattformen: macOS, Linux & Windows PowerShell | Ausgabe: ~/_/DomCheck/
 ======================================================================
-1.  domcheckde <name1[.de]> [name2 ...]
-2.  domcheckall <domain1.tld> [domain2.tld ...]
-3.  domcheckset <name1> [name2 ...]
-4.  domcheckinfo <domain1.tld> [domain2 ...]   (RDAP-Details: Status, Ablauf, NS)
-5.  domcheckcombo "<w1,w2>" "<w3,w4>" "<tld>" [--all]
-6.  domcheckth "<präfix>" "<suffix>" "<tld>" [--all]
-    Beispiele: domcheckth "{{a..z},{0..9}}" "th" "de"
-               domcheckth "{{a..z},{0..9}}{{a..z},{0..9},-}" "th" "de"
-7.  domcheckfile <pfad/zur/datei.txt> [--all]  (inkl. Duplikat-Filter)
-8.  domcheckgen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]
-    Windows PS: domcheckgen <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]
-9.  domcheckupdate [/pfad | --github]          (NAS-Quellpfad oder GitHub)
-10. domcheckrelease <version> [nachricht]      (Nur Dev-Mac: GitHub + NAS Release)
-11. domcheckhelp
+1.  domchk-de <name1[.de]> [name2 ...]
+2.  domchk-all <domain1.tld> [domain2.tld ...]
+3.  domchk-set <name1> [name2 ...]
+4.  domchk-info <domain1.tld> [domain2 ...]   (RDAP-Details: Status, Ablauf, NS)
+5.  domchk-combo "<w1,w2>" "<w3,w4>" "<tld>" [--all]
+6.  domchk-th "<präfix>" "<suffix>" "<tld>" [--all]
+    Beispiele: domchk-th "{{a..z},{0..9}}" "th" "de"
+               domchk-th "{{a..z},{0..9}}{{a..z},{0..9},-}" "th" "de"
+7.  domchk-file <pfad/zur/datei.txt> [--all]  (inkl. Duplikat-Filter)
+8.  domchk-gen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]
+    Windows PS: domchk-gen <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]
+9.  domchk-update [/pfad | --github]          (NAS-Quellpfad oder GitHub)
+10. domchk-release <version> [nachricht]      (Nur Dev-Mac: GitHub + NAS Release)
+11. domchk-help
 ======================================================================
 HELP
 }
 
 # 8. Deutscher Kunstwort- & Markennamen-Generator (Länge n)
-domcheckgen() {
+domchk-gen() {
   if [ $# -lt 1 ]; then
-    echo "Verwendung: domcheckgen <länge> [anzahl=20] [tld=de] [--check] [--dehack] [--all]"
+    echo "Verwendung: domchk-gen <länge> [anzahl=20] [tld=de] [--check] [--dehack] [--all]"
     return 1
   fi
   local len="$1" count="20" tld="de" do_check=false do_dehack=false show_all=false
@@ -356,7 +356,7 @@ for x in sorted(sel): print(x)
     ((current++))
     local domain="$item"; [[ "$domain" != *.* ]] && domain="${item}.${tld}"
     printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$actual" "$domain" "$found"
-    local result=$(domcheckall "$domain")
+    local result=$(domchk-all "$domain")
     if [[ "$result" == *"✅"* ]]; then
       printf "\r\033[K%s\n" "$result"; echo "$domain" >> "$outfile"; ((found++))
     elif [[ "$result" == *"⚠️"* || "$result" == *"❓"* || "$show_all" = true ]]; then
@@ -369,9 +369,9 @@ for x in sorted(sel): print(x)
   [ "$found" -gt 0 ] && echo "💾 Gespeichert unter: ${outfile}"
 }
 
-domcheckinfo() {
+domchk-info() {
   if [ $# -eq 0 ]; then
-    echo "Verwendung: domcheckinfo <domain.tld>"
+    echo "Verwendung: domchk-info <domain.tld>"
     return 1
   fi
   for raw in "$@"; do
@@ -406,9 +406,9 @@ print(f"   Nameserver:   {\", \".join(ns) if ns else \"keine hinterlegt\"}")
   done
 }
 
-domcheckcombo() {
+domchk-combo() {
   if [ $# -lt 3 ]; then
-    echo "Verwendung: domcheckcombo \"<wort1,wort2>\" \"<wort3,wort4>\" \"<tld>\" [--all]"
+    echo "Verwendung: domchk-combo \"<wort1,wort2>\" \"<wort3,wort4>\" \"<tld>\" [--all]"
     return 1
   fi
   local list1="$1" list2="$2" tld="${3#.}" show_all=false
@@ -435,7 +435,7 @@ for w in seen: print(w)
     ((current++))
     local domain="${w}.${tld}"
     printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$count" "$domain" "$found"
-    local res=$(domcheckall "$domain")
+    local res=$(domchk-all "$domain")
     if [[ "$res" == *"✅"* ]]; then
       printf "\r\033[K%s\n" "$res"; echo "$domain" >> "$outfile"; ((found++))
     elif [[ "$res" == *"⚠️"* || "$res" == *"❓"* || "$show_all" = true ]]; then
