@@ -378,62 +378,38 @@ for x in sorted(sel): print(x)
 }
 
 domchk-info() {
-    if [[ -z "$1" ]]; then
-        echo "❌ Fehler: Bitte eine Domain angeben (z.B. domchk-info example.com)"
-        return 1
-    fi
-
-    local domain=$(echo "$1" | tr '[:upper:]' '[:lower:]' | sed 's|^https\?://||; s|/.*||; s|^www\.||')
-    echo "🔎 RDAP-Details für $domain:"
-
-    python3 - "$domain" << 'PYEOF'
-import sys, json, urllib.request, urllib.error
-
-raw = sys.argv[1].strip().rstrip('.')
-try:
-    ace = raw.encode('idna').decode('ascii')
-except Exception:
-    ace = raw
-
-url = "https://" + "rdap.org" + "/domain/" + ace
-req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; DomainCheckCLI/1.0)", "Accept": "application/rdap+json, application/json"})
-
-try:
-    with urllib.request.urlopen(req, timeout=8) as resp:
-        data = json.loads(resp.read().decode('utf-8'))
-except urllib.error.HTTPError as e:
-    if e.code == 404:
-        print("   Status:       ✅ Domain ist FREI (nicht registriert)")
-    else:
-        print(f"   ⚠️  HTTP-Fehler {e.code} beim Abruf von {url}")
-    sys.exit(0)
-except Exception as e:
-    print(f"   ❌ Verbindungsfehler: {e}")
-    sys.exit(1)
-
-print(f"   Domain:       {data.get('ldhName', ace)}")
-if data.get('unicodeName') and data.get('unicodeName') != data.get('ldhName'):
-    print(f"   IDN-Name:     {data.get('unicodeName')}")
-status = ', '.join(data.get('status', []))
-if status:
-    print(f"   Status:       {status}")
-events = {e.get('eventAction'): e.get('eventDate') for e in data.get('events', [])}
-if events.get('registration'):
-    print(f"   Registriert:  {events['registration']}")
-if events.get('expiration'):
-    print(f"   Ablaufdatum:  {events['expiration']}")
-if events.get('last changed'):
-    print(f"   Geändert:     {events['last changed']}")
-ns = [n.get('ldhName') for n in data.get('nameservers', []) if n.get('ldhName')]
-if ns:
-    print(f"   Nameserver:   {', '.join(ns)}")
-for ent in data.get('entities', []):
-    roles = ', '.join(ent.get('roles', []))
-    vcard = ent.get('vcardArray', [None, []])[1]
-    fn = next((item[3] for item in vcard if item[0] == 'fn'), None)
-    if fn:
-        print(f"   Kontakt ({roles}): {fn}")
-PYEOF
+    if [[ $# -eq 0 ]]; then echo "Verwendung: domchk-info <domain1.tld> [domain2 ...]"; return 1; fi
+    for d in "$@"; do
+        local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | xargs)
+        local ace="$dom"
+        if command -v idn2 >/dev/null 2>&1; then ace=$(idn2 "$dom" 2>/dev/null || echo "$dom"); fi
+        local url="https://rdap.org"
+        [[ "$ace" == *.de ]] && url="https://denic.de"
+        local tmp=$(mktemp)
+        local code=$(curl -sS -L -H "Accept: application/rdap+json" -w "%{http_code}" -o "$tmp" "$url")
+        echo "🔎 RDAP-Details für $dom:"
+        if [[ "$code" == "404" ]]; then
+            echo "   Status:       ✅ Domain ist FREI (nicht registriert)"
+        elif [[ "$code" == "200" ]]; then
+            python3 -c '
+import json, sys
+data = json.load(open(sys.argv[1]))
+print("   Domain:      ", data.get("ldhName", sys.argv[2]))
+print("   Status:      ", ", ".join(data.get("status", [])))
+for ev in data.get("events", []):
+    act = ev.get("eventAction")
+    dt = ev.get("eventDate", "")[:19].replace("T", " ")
+    if act == "registration": print("   Registriert: ", dt)
+    elif act == "last changed": print("   Geändert:    ", dt)
+    elif act == "expiration": print("   Ablauf:      ", dt)
+ns = [n.get("ldhName") for n in data.get("nameservers", []) if n.get("ldhName")]
+if ns: print("   Nameserver:  ", ", ".join(ns))
+' "$tmp" "$dom"
+        else
+            echo "   Status:       ⚠️  Abfrage-Fehler (HTTP $code)"
+        fi
+        rm -f "$tmp"
+    done
 }
 
 domchk-combo() {
