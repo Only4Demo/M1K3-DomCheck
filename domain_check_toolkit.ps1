@@ -130,9 +130,11 @@ function domchk-all {
 function domchk-set {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Names)
     if (-not $Names -or $Names.Count -eq 0) { Write-Host "Verwendung: domchk-set <name1> [name2 ...]"; return }
+    $tlds = @(".de", ".com", ".net", ".org", ".info", ".eu", ".bayern", ".io", ".ai")
     foreach ($n in $Names) {
-        $base = ($n -split '\.')[0]
-        foreach ($tld in @("de", "com", "net", "org", "info", "eu", "bayern", "io", "ai")) { domchk-all "$base.$tld" }
+        $base = ($n.ToLower().Trim() -replace '\.[a-z0-9-]+$', '')
+        $list = $tlds | ForEach-Object { "$base$_" }
+        domchk-all @list
     }
 }
 
