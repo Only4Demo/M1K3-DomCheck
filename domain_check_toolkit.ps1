@@ -258,6 +258,81 @@ function domchk-update {
 
 
 
+
+function domchk-price {
+    param(
+        [switch]$Dach,
+        [switch]$Tech,
+        [switch]$Biz,
+        [Parameter(ValueFromRemainingArguments=$true)][string[]]$Items
+    )
+    $list = @()
+    foreach ($it in $Items) {
+        switch ($it.ToLower().Trim()) {
+            "--dach" { $Dach = $true }
+            "--tech" { $Tech = $true }
+            "--biz"  { $Biz  = $true }
+            default  { $list += $it }
+        }
+    }
+    if ($Dach) { $list += @("de","at","ch","li","eu") }
+    if ($Tech) { $list += @("io","ai","dev","app","cloud","tech","digital") }
+    if ($Biz)  { $list += @("de","com","eu","gmbh","ag","company","group") }
+    if (-not $list -or $list.Count -eq 0) {
+        Write-Host "Verwendung: domchk-price [-Dach|-Tech|-Biz] <tld|domain> [tld2 ...]"
+        Write-Host "Beispiel:   domchk-price de com eu io ai"
+        return
+    }
+    $ref = @{
+        "de"      = @("5,00 – 12,00 €",  "6,00 – 12,00 €",  "DENIC (z.B. Hetzner, INWX, Netcup)")
+        "com"     = @("10,00 – 15,00 €", "12,00 – 17,00 €", "Verisign (z.B. Porkbun, INWX, Hetzner)")
+        "net"     = @("11,00 – 16,00 €", "13,00 – 18,00 €", "Verisign (z.B. Porkbun, INWX, Hetzner)")
+        "org"     = @("10,00 – 15,00 €", "12,00 – 17,00 €", "PIR (z.B. Porkbun, INWX, Namecheap)")
+        "info"    = @("4,00 – 22,00 €",  "18,00 – 26,00 €", "Identity Digital (Promo im 1. Jahr)")
+        "eu"      = @("5,00 – 10,00 €",  "7,00 – 12,00 €",  "EURid (z.B. Hetzner, INWX, Netcup)")
+        "at"      = @("12,00 – 18,00 €", "14,00 – 20,00 €", "nic.at (z.B. Hetzner, INWX, World4You)")
+        "ch"      = @("10,00 – 16,00 €", "11,00 – 17,00 €", "SWITCH (z.B. Infomaniak, Hostpoint, INWX)")
+        "li"      = @("10,00 – 16,00 €", "11,00 – 17,00 €", "SWITCH (z.B. Infomaniak, INWX)")
+        "bayern"  = @("25,00 – 39,00 €", "29,00 – 42,00 €", "Bayern Connect / Neustar (z.B. INWX)")
+        "io"      = @("35,00 – 55,00 €", "45,00 – 65,00 €", "Identity Digital (z.B. Porkbun, Namecheap)")
+        "ai"      = @("65,00 – 95,00 €", "70,00 – 99,00 €", "Offshore/Identity Digital (meist 2J. Mindestlaufzeit)")
+        "dev"     = @("12,00 – 18,00 €", "14,00 – 20,00 €", "Google Registry (HTTPS-Pflicht / HSTS)")
+        "app"     = @("13,00 – 19,00 €", "15,00 – 21,00 €", "Google Registry (HTTPS-Pflicht / HSTS)")
+        "cloud"   = @("10,00 – 24,00 €", "18,00 – 26,00 €", "Aruba / CentralNic (Promo im 1. Jahr)")
+        "tech"    = @("5,00 – 45,00 €",  "38,00 – 55,00 €", "Radix / CentralNic (starke 1.-Jahr-Rabatte)")
+        "digital" = @("5,00 – 35,00 €",  "28,00 – 39,00 €", "Identity Digital (Promo im 1. Jahr)")
+        "gmbh"    = @("25,00 – 39,00 €", "29,00 – 42,00 €", "Identity Digital (für GmbHs)")
+        "ag"      = @("65,00 – 89,00 €", "69,00 – 95,00 €", "NIC.ag / Identity Digital")
+        "company" = @("10,00 – 24,00 €", "18,00 – 26,00 €", "Identity Digital")
+        "group"   = @("10,00 – 24,00 €", "18,00 – 26,00 €", "Identity Digital")
+    }
+    $live = $null
+    try {
+        $resp = Invoke-RestMethod -Uri "https://porkbun.com/api/json/v3/pricing/get" -Method Get -TimeoutSec 4 -ErrorAction Stop
+        if ($resp.status -eq "SUCCESS") { $live = $resp.pricing }
+    } catch {}
+
+    Write-Host "💶 TLD-Preisvergleich (Markt-Richtwerte & Live-Registrar-Referenz):"
+    Write-Host "=========================================================================================="
+    Write-Host ("{0,-10} {1,-18} {2,-18} {3,-16} {4}" -f "TLD","Reg. (1. Jahr)","Verlängerung/J.","Live-Ref (USD)","Registry / Hinweis")
+    Write-Host "------------------------------------------------------------------------------------------"
+    $seen = @{}
+    foreach ($raw in $list) {
+        $t = $raw.ToLower().Trim().TrimStart('.')
+        if ($t.Contains('.')) { $t = $t.Split('.')[-1] }
+        if (-not $t -or $seen.ContainsKey($t)) { continue }
+        $seen[$t] = $true
+        $info = if ($ref.ContainsKey($t)) { $ref[$t] } else { @("auf Anfrage","auf Anfrage","ICANN / Registry-abhängig") }
+        $usd = "—"
+        if ($live -and $live.PSObject.Properties[$t]) {
+            $pObj = $live.$t
+            $usd = "`$$($pObj.registration) / `$$($pObj.renewal)"
+        }
+        Write-Host ("{0,-10} {1,-18} {2,-18} {3,-16} {4}" -f ".$t",$info[0],$info[1],$usd,$info[2])
+    }
+    Write-Host "=========================================================================================="
+}
+
 function domchk-dns {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-dns <domain1.tld> [domain2 ...]"; return }
@@ -354,15 +429,16 @@ function domchk-help {
         @("2.  ", "domchk-all", " <domain1.tld> [domain2.tld ...]", "domchk-all meinefirma.com meinefirma.eu meinefirma.ai"),
         @("3.  ", "domchk-set", " [-Dach|-Tech|-Biz] <name1> [name2 ...]", "domchk-set -Dach meinefirma"),
         @("4.  ", "domchk-info", " <domain1.tld> [domain2 ...]", "domchk-info google.com denic.de"),
-        @("5.  ", "domchk-dns", " <domain1.tld> [domain2 ...]", "domchk-dns only4demo.de"),
-        @("7.  ", "domchk-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
-        @("7.  ", "domchk-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
-        @("8.  ", "domchk-file", " <pfad\zur\datei.txt> [-All]", "domchk-file C:\Users\Name\Desktop\ideen.txt -All"),
-        @("9.  ", "domchk-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]", "domchk-gen 6 15 -Hack de -Real -Check"),
-        @("10. ", "domchk-export", " <csv|json> { <befehl> }", "domchk-export csv { domchk-set meinefirma }"),
-        @("13. ", "domchk-version", "", "domchk-version"),
-        @("13. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
-        @("13. ", "domchk-help", "", "domchk-help")
+        @("5.  ", "domchk-price", " [-Dach|-Tech|-Biz] <tld|domain> [tld2 ...]", "domchk-price de com eu io ai"),
+        @("7.  ", "domchk-dns", " <domain1.tld> [domain2 ...]", "domchk-dns only4demo.de"),
+        @("8.  ", "domchk-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
+        @("8.  ", "domchk-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
+        @("9.  ", "domchk-file", " <pfad\zur\datei.txt> [-All]", "domchk-file C:\Users\Name\Desktop\ideen.txt -All"),
+        @("10. ", "domchk-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]", "domchk-gen 6 15 -Hack de -Real -Check"),
+        @("11. ", "domchk-export", " <csv|json> { <befehl> }", "domchk-export csv { domchk-set meinefirma }"),
+        @("14. ", "domchk-version", "", "domchk-version"),
+        @("14. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
+        @("14. ", "domchk-help", "", "domchk-help")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline

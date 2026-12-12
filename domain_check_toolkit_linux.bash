@@ -270,6 +270,85 @@ domchk-version() {
 
 
 
+
+domchk-price() {
+    if [[ $# -eq 0 ]]; then
+        echo "Verwendung: domchk-price [--dach|--tech|--biz] <tld|domain> [tld2 ...]"
+        echo "Beispiel:   domchk-price de com eu io ai"
+        return 1
+    fi
+    local args=()
+    for a in "$@"; do
+        case "$(echo "$a" | tr '[:upper:]' '[:lower:]')" in
+            --dach|-dach) args+=("de" "at" "ch" "li" "eu") ;;
+            --tech|-tech) args+=("io" "ai" "dev" "app" "cloud" "tech" "digital") ;;
+            --biz|-biz)   args+=("de" "com" "eu" "gmbh" "ag" "company" "group") ;;
+            *)            args+=("$a") ;;
+        esac
+    done
+    python3 - "${args[@]}" << 'PYEOF'
+import sys, urllib.request, json, re
+
+# Marktübliche Referenzpreise (EUR/Jahr brutto/netto Richtwerte inkl. typischer DE/Intl. Registrare)
+ref = {
+    "de":      ("5,00 – 12,00 €",  "6,00 – 12,00 €",  "DENIC (z.B. Hetzner, INWX, Netcup)"),
+    "com":     ("10,00 – 15,00 €", "12,00 – 17,00 €", "Verisign (z.B. Porkbun, INWX, Hetzner)"),
+    "net":     ("11,00 – 16,00 €", "13,00 – 18,00 €", "Verisign (z.B. Porkbun, INWX, Hetzner)"),
+    "org":     ("10,00 – 15,00 €", "12,00 – 17,00 €", "PIR (z.B. Porkbun, INWX, Namecheap)"),
+    "info":    ("4,00 – 22,00 €",  "18,00 – 26,00 €", "Identity Digital (Promo im 1. Jahr)"),
+    "eu":      ("5,00 – 10,00 €",  "7,00 – 12,00 €",  "EURid (z.B. Hetzner, INWX, Netcup)"),
+    "at":      ("12,00 – 18,00 €", "14,00 – 20,00 €", "nic.at (z.B. Hetzner, INWX, World4You)"),
+    "ch":      ("10,00 – 16,00 €", "11,00 – 17,00 €", "SWITCH (z.B. Infomaniak, Hostpoint, INWX)"),
+    "li":      ("10,00 – 16,00 €", "11,00 – 17,00 €", "SWITCH (z.B. Infomaniak, INWX)"),
+    "bayern":  ("25,00 – 39,00 €", "29,00 – 42,00 €", "Bayern Connect / Neustar (z.B. INWX)"),
+    "io":      ("35,00 – 55,00 €", "45,00 – 65,00 €", "Identity Digital (z.B. Porkbun, Namecheap)"),
+    "ai":      ("65,00 – 95,00 €", "70,00 – 99,00 €", "Offshore/Identity Digital (meist 2J. Mindestlaufzeit)"),
+    "dev":     ("12,00 – 18,00 €", "14,00 – 20,00 €", "Google Registry (HTTPS-Pflicht / HSTS)"),
+    "app":     ("13,00 – 19,00 €", "15,00 – 21,00 €", "Google Registry (HTTPS-Pflicht / HSTS)"),
+    "cloud":   ("10,00 – 24,00 €", "18,00 – 26,00 €", "Aruba / CentralNic (Promo im 1. Jahr)"),
+    "tech":    ("5,00 – 45,00 €",  "38,00 – 55,00 €", "Radix / CentralNic (starke 1.-Jahr-Rabatte)"),
+    "digital": ("5,00 – 35,00 €",  "28,00 – 39,00 €", "Identity Digital (Promo im 1. Jahr)"),
+    "gmbh":    ("25,00 – 39,00 €", "29,00 – 42,00 €", "Identity Digital (für GmbHs)"),
+    "ag":      ("65,00 – 89,00 €", "69,00 – 95,00 €", "NIC.ag / Identity Digital"),
+    "company": ("10,00 – 24,00 €", "18,00 – 26,00 €", "Identity Digital"),
+    "group":   ("10,00 – 24,00 €", "18,00 – 26,00 €", "Identity Digital"),
+}
+
+# Optionaler Live-Abruf von Porkbun Public Pricing API (ohne API-Key) für aktuelle USD-Marktpreise
+live = {}
+try:
+    req = urllib.request.Request("https://porkbun.com/api/json/v3/pricing/get", headers={"User-Agent": "M1K3-DomCheck"})
+    with urllib.request.urlopen(req, timeout=4) as r:
+        data = json.loads(r.read().decode("utf-8"))
+        if data.get("status") == "SUCCESS":
+            live = data.get("pricing", {})
+except Exception:
+    pass
+
+print("💶 TLD-Preisvergleich (Markt-Richtwerte & Live-Registrar-Referenz):")
+print("==========================================================================================")
+print(f"{'TLD':<10} {'Reg. (1. Jahr)':<18} {'Verlängerung/J.':<18} {'Live-Ref (USD)':<16} {'Registry / Hinweis'}")
+print("------------------------------------------------------------------------------------------")
+
+seen = set()
+for item in sys.argv[1:]:
+    tld = item.lower().strip().lstrip(".")
+    if "." in tld:
+        tld = tld.split(".")[-1]
+    if not tld or tld in seen:
+        continue
+    seen.add(tld)
+    reg_p, ren_p, note = ref.get(tld, ("auf Anfrage", "auf Anfrage", "ICANN / Registry-abhängig"))
+    usd_str = "—"
+    if tld in live:
+        p_reg = live[tld].get("registration", "?")
+        p_ren = live[tld].get("renewal", "?")
+        usd_str = f"${p_reg} / ${p_ren}"
+    print(f".{tld:<9} {reg_p:<18} {ren_p:<18} {usd_str:<16} {note}")
+print("==========================================================================================")
+PYEOF
+}
+
 domchk-dns() {
     if [[ $# -eq 0 ]]; then echo "Verwendung: domchk-dns <domain1.tld> [domain2 ...]"; return 1; fi
     for d in "$@"; do
@@ -390,15 +469,16 @@ domchk-help() {
     printf "2.  %sdomchk-all%s <domain1.tld> [domain2.tld ...]\n    %sBeispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai%s\n" "$C" "$R" "$Y" "$R"
     printf "3.  %sdomchk-set%s [--dach|--tech|--biz] <name1> [name2 ...]\n    %sBeispiel:  domchk-set --dach meinefirma%s\n" "$C" "$R" "$Y" "$R"
     printf "4.  %sdomchk-info%s <domain1.tld> [domain2 ...]\n    %sBeispiel:  domchk-info google.com denic.de%s\n" "$C" "$R" "$Y" "$R"
-    printf "5.  %sdomchk-dns%s <domain1.tld> [domain2 ...]\n    %sBeispiel:  domchk-dns only4demo.de%s\n" "$C" "$R" "$Y" "$R"
-    printf "7.  %sdomchk-combo%s \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
-    printf "7.  %sdomchk-th%s \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-th \"{{a..z},{0..9}}\" \"th\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
-    printf "8.  %sdomchk-file%s <datei.txt> [--all]\n    %sBeispiel:  domchk-file ~/Desktop/ideen.txt --all%s\n" "$C" "$R" "$Y" "$R"
-    printf "9.  %sdomchk-gen%s <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]\n    %sBeispiel:  domchk-gen 6 15 --hack de --real --check%s\n" "$C" "$R" "$Y" "$R"
-    printf "10. %sdomchk-export%s <csv|json> <domchk-befehl ...>\n    %sBeispiel:  domchk-export csv domchk-set meinefirma%s\n" "$C" "$R" "$Y" "$R"
-    printf "11. %sdomchk-version%s\n    %sBeispiel:  domchk-version%s\n" "$C" "$R" "$Y" "$R"
-    printf "12. %sdomchk-update%s [/pfad | --github]\n    %sBeispiel:  domchk-update --github%s\n" "$C" "$R" "$Y" "$R"
-    printf "13. %sdomchk-help%s\n    %sBeispiel:  domchk-help%s\n" "$C" "$R" "$Y" "$R"
+    printf "5.  %sdomchk-price%s [--dach|--tech|--biz] <tld|domain> [tld2 ...]\n    %sBeispiel:  domchk-price de com eu io ai%s\n" "$C" "$R" "$Y" "$R"
+    printf "7.  %sdomchk-dns%s <domain1.tld> [domain2 ...]\n    %sBeispiel:  domchk-dns only4demo.de%s\n" "$C" "$R" "$Y" "$R"
+    printf "8.  %sdomchk-combo%s \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
+    printf "8.  %sdomchk-th%s \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-th \"{{a..z},{0..9}}\" \"th\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
+    printf "9.  %sdomchk-file%s <datei.txt> [--all]\n    %sBeispiel:  domchk-file ~/Desktop/ideen.txt --all%s\n" "$C" "$R" "$Y" "$R"
+    printf "10. %sdomchk-gen%s <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]\n    %sBeispiel:  domchk-gen 6 15 --hack de --real --check%s\n" "$C" "$R" "$Y" "$R"
+    printf "11. %sdomchk-export%s <csv|json> <domchk-befehl ...>\n    %sBeispiel:  domchk-export csv domchk-set meinefirma%s\n" "$C" "$R" "$Y" "$R"
+    printf "12. %sdomchk-version%s\n    %sBeispiel:  domchk-version%s\n" "$C" "$R" "$Y" "$R"
+    printf "13. %sdomchk-update%s [/pfad | --github]\n    %sBeispiel:  domchk-update --github%s\n" "$C" "$R" "$Y" "$R"
+    printf "14. %sdomchk-help%s\n    %sBeispiel:  domchk-help%s\n" "$C" "$R" "$Y" "$R"
     printf "%s======================================================================%s\n" "$G" "$R"
 }
 
