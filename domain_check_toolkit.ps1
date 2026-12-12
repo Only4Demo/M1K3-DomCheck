@@ -235,31 +235,28 @@ function domchk-update {
 
 function domchk-help {
     $v = Get-DomChkVersion
-    Write-Host "🌐 M1K3-DomCheck ($v) – BEFEHLE (AI GENERATED)" -ForegroundColor Cyan
-    Write-Host "======================================================================"
-    Write-Host "1.  domchk-de <name1[.de]> [name2 ...]"
-    Write-Host "    Beispiel:  domchk-de meinefirma beispiel.de"
-    Write-Host "2.  domchk-all <domain1.tld> [domain2.tld ...]"
-    Write-Host "    Beispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai"
-    Write-Host "3.  domchk-set <name1> [name2 ...]"
-    Write-Host "    Beispiel:  domchk-set meinefirma"
-    Write-Host "4.  domchk-info <domain1.tld> [domain2 ...]"
-    Write-Host "    Beispiel:  domchk-info google.com denic.de"
-    Write-Host "5.  domchk-combo `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]"
-    Write-Host "    Beispiel:  domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""
-    Write-Host "6.  domchk-th `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]"
-    Write-Host "    Beispiel:  domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""
-    Write-Host "7.  domchk-file <pfad\zur\datei.txt> [-All]"
-    Write-Host "    Beispiel:  domchk-file C:\Users\Name\Desktop\ideen.txt -All"
-    Write-Host "8.  domchk-gen <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]"
-    Write-Host "    Beispiel:  domchk-gen 6 15 -Hack de -Real -Check"
-    Write-Host "9.  domchk-version"
-    Write-Host "    Beispiel:  domchk-version"
-    Write-Host "10. domchk-update [C:\Pfad | -Github]"
-    Write-Host "    Beispiel:  domchk-update -Github"
-    Write-Host "11. domchk-help"
-    Write-Host "    Beispiel:  domchk-help"
-    Write-Host "======================================================================"
+    Write-Host "🌐 M1K3-DomCheck ($v) – BEFEHLE (AI GENERATED)" -ForegroundColor White
+    Write-Host "======================================================================" -ForegroundColor DarkGray
+    $items = @(
+        @("1.  ", "domchk-de", " <name1[.de]> [name2 ...]", "domchk-de meinefirma beispiel.de"),
+        @("2.  ", "domchk-all", " <domain1.tld> [domain2.tld ...]", "domchk-all meinefirma.com meinefirma.eu meinefirma.ai"),
+        @("3.  ", "domchk-set", " <name1> [name2 ...]", "domchk-set meinefirma"),
+        @("4.  ", "domchk-info", " <domain1.tld> [domain2 ...]", "domchk-info google.com denic.de"),
+        @("5.  ", "domchk-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
+        @("6.  ", "domchk-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
+        @("7.  ", "domchk-file", " <pfad\zur\datei.txt> [-All]", "domchk-file C:\Users\Name\Desktop\ideen.txt -All"),
+        @("8.  ", "domchk-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]", "domchk-gen 6 15 -Hack de -Real -Check"),
+        @("9.  ", "domchk-version", "", "domchk-version"),
+        @("10. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
+        @("11. ", "domchk-help", "", "domchk-help")
+    )
+    foreach ($it in $items) {
+        Write-Host $it[0] -NoNewline
+        Write-Host $it[1] -ForegroundColor Cyan -NoNewline
+        Write-Host $it[2]
+        Write-Host "    Beispiel:  $($it[3])" -ForegroundColor Yellow
+    }
+    Write-Host "======================================================================" -ForegroundColor DarkGray
 }
 
 # 8. Deutscher Kunstwort- & Markennamen-Generator (Länge n)

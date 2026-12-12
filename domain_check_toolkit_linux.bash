@@ -260,35 +260,23 @@ domchk-version() {
 }
 
 domchk-help() {
-    local v="v1.5.3"
+    local v="v1.5.5"
     [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
-    cat << HELPEOF
-🌐 M1K3-DomCheck ($v) – BEFEHLE (AI GENERATED)
-======================================================================
-1.  domchk-de <name1[.de]> [name2 ...]
-    Beispiel:  domchk-de meinefirma beispiel.de
-2.  domchk-all <domain1.tld> [domain2.tld ...]
-    Beispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai
-3.  domchk-set <name1> [name2 ...]
-    Beispiel:  domchk-set meinefirma
-4.  domchk-info <domain1.tld> [domain2 ...]
-    Beispiel:  domchk-info google.com denic.de
-5.  domchk-combo "<w1,w2>" "<w3,w4>" "<tld>" [--all]
-    Beispiel:  domchk-combo "smart,cloud,pro" "app,hub,lab" "de"
-6.  domchk-th "<präfix>" "<suffix>" "<tld>" [--all]
-    Beispiel:  domchk-th "{{a..z},{0..9}}" "th" "de"
-7.  domchk-file <datei.txt> [--all]
-    Beispiel:  domchk-file ~/Desktop/ideen.txt --all
-8.  domchk-gen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]
-    Beispiel:  domchk-gen 6 15 --hack de --real --check
-9.  domchk-version
-    Beispiel:  domchk-version
-10. domchk-update [/pfad | --github]
-    Beispiel:  domchk-update --github
-11. domchk-help
-    Beispiel:  domchk-help
-======================================================================
-HELPEOF
+    local B=$'\033[1m' C=$'\033[1;36m' Y=$'\033[0;33m' G=$'\033[0;90m' R=$'\033[0m'
+    printf "%s🌐 M1K3-DomCheck (%s) – BEFEHLE (AI GENERATED)%s\n" "$B" "$v" "$R"
+    printf "%s======================================================================%s\n" "$G" "$R"
+    printf "1.  %sdomchk-de%s <name1[.de]> [name2 ...]\n    %sBeispiel:  domchk-de meinefirma beispiel.de%s\n" "$C" "$R" "$Y" "$R"
+    printf "2.  %sdomchk-all%s <domain1.tld> [domain2.tld ...]\n    %sBeispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai%s\n" "$C" "$R" "$Y" "$R"
+    printf "3.  %sdomchk-set%s <name1> [name2 ...]\n    %sBeispiel:  domchk-set meinefirma%s\n" "$C" "$R" "$Y" "$R"
+    printf "4.  %sdomchk-info%s <domain1.tld> [domain2 ...]\n    %sBeispiel:  domchk-info google.com denic.de%s\n" "$C" "$R" "$Y" "$R"
+    printf "5.  %sdomchk-combo%s \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
+    printf "6.  %sdomchk-th%s \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-th \"{{a..z},{0..9}}\" \"th\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
+    printf "7.  %sdomchk-file%s <datei.txt> [--all]\n    %sBeispiel:  domchk-file ~/Desktop/ideen.txt --all%s\n" "$C" "$R" "$Y" "$R"
+    printf "8.  %sdomchk-gen%s <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]\n    %sBeispiel:  domchk-gen 6 15 --hack de --real --check%s\n" "$C" "$R" "$Y" "$R"
+    printf "9.  %sdomchk-version%s\n    %sBeispiel:  domchk-version%s\n" "$C" "$R" "$Y" "$R"
+    printf "10. %sdomchk-update%s [/pfad | --github]\n    %sBeispiel:  domchk-update --github%s\n" "$C" "$R" "$Y" "$R"
+    printf "11. %sdomchk-help%s\n    %sBeispiel:  domchk-help%s\n" "$C" "$R" "$Y" "$R"
+    printf "%s======================================================================%s\n" "$G" "$R"
 }
 
 # 8. Deutscher Kunstwort- & Markennamen-Generator (Länge n)
