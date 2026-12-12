@@ -43,7 +43,7 @@ domchk-update
    * *Beispiel:* `domchk-de meinefirma beispiel.de`
 2. **`domchk-all <domain1.tld> [domain2.tld ...]`** – Prüft beliebige Endungen (`.de`, `.eu`, `.com`, `.bayern` etc., inkl. internationalem IDN/Punycode).
    * *Beispiel:* `domchk-all meinefirma.com meinefirma.eu meinefirma.ai`
-3. **`domchk-set <name1> [name2 ...]`** – Prüft `.de`, `.com`, `.net`, `.org`, `.info`, `.eu` und `.bayern`.
+3. **`domchk-set <name1> [name2 ...]`** – Prüft `.de`, `.com`, `.net`, `.org`, `.info`, `.eu`, `.bayern`, `.io` und `.ai`.
    * *Beispiel:* `domchk-set meinefirma`
 4. **`domchk-info <domain1.tld> [domain2 ...]`** – Zeigt RDAP-Details (Status, Registrierungs-/Ablaufdatum, Nameserver) einer Domain.
    * *Beispiel:* `domchk-info google.com denic.de`

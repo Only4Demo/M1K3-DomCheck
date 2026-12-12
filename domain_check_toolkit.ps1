@@ -214,7 +214,7 @@ Plattformen: Windows PowerShell, macOS & Linux | Ausgabe: %USERPROFILE%\_\DomChe
     Beispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai
 
 3.  domchk-set <name1> [name2 ...]
-    Beispiel:  domchk-set meinefirma          (prüft .de .com .net .org .info .eu .bayern)
+    Beispiel:  domchk-set meinefirma          (prüft .de .com .net .org .info .eu .bayern .io .ai)
 
 4.  domchk-info <domain1.tld> [domain2 ...]   (RDAP-Details: Status, Ablauf, NS)
     Beispiel:  domchk-info google.com denic.de

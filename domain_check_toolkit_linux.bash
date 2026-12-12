@@ -85,7 +85,13 @@ except Exception:
     fi
 
     local target="https://"
-    target="${target}rdap.org/domain/${ace_domain}"
+    case "$ace_domain" in
+      *.com) target="${target}rdap.verisign.com/com/v1/domain/${ace_domain}" ;;
+      *.net) target="${target}rdap.verisign.com/net/v1/domain/${ace_domain}" ;;
+      *.org) target="${target}rdap.publicinterestregistry.org/rdap/domain/${ace_domain}" ;;
+      *.info|*.io|*.ai) target="${target}rdap.identitydigital.services/rdap/domain/${ace_domain}" ;;
+      *) target="${target}rdap.org/domain/${ace_domain}" ;;
+    esac
     local code=$(curl -s -L -o /dev/null -w "%{http_code}" "$target")
     case "$code" in
       404) echo "✅ ${domain} ist FREI" ;;
@@ -102,7 +108,7 @@ domchk-set() {
     echo "Verwendung: domchk-set <name1> [name2 ...]"
     return 1
   fi
-  local default_tlds=("de" "com" "net" "org" "info" "eu" "bayern")
+  local default_tlds=("de" "com" "net" "org" "info" "eu" "bayern" "io" "ai")
   for name in "$@"; do
     local base="${name%%.*}"
     for tld in "${default_tlds[@]}"; do
@@ -261,7 +267,7 @@ Plattformen: macOS, Linux & Windows PowerShell | Ausgabe: ~/_/DomCheck/
     Beispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai
 
 3.  domchk-set <name1> [name2 ...]
-    Beispiel:  domchk-set meinefirma          (prüft .de .com .net .org .info .eu .bayern)
+    Beispiel:  domchk-set meinefirma          (prüft .de .com .net .org .info .eu .bayern .io .ai)
 
 4.  domchk-info <domain1.tld> [domain2 ...]   (RDAP-Details: Status, Ablauf, NS)
     Beispiel:  domchk-info google.com denic.de
@@ -391,40 +397,62 @@ for x in sorted(sel): print(x)
 }
 
 domchk-info() {
-  if [ $# -eq 0 ]; then
-    echo "Verwendung: domchk-info <domain.tld>"
-    return 1
-  fi
-  for raw in "$@"; do
-    local domain=$(python3 -c 'import sys; print(sys.argv[1].strip().lower())' "$raw" 2>/dev/null || echo "$raw" | tr '[:upper:]' '[:lower:]')
-    [[ "$domain" != *.* ]] && domain="${domain}.de"
-    local ace=$(python3 -c 'import sys; print(sys.argv[1].encode("idna").decode("ascii"))' "$domain" 2>/dev/null)
-    local url="https://"
-    if [[ "$ace" == *.de ]]; then
-      url="${url}rdap.denic.de/domain/${ace}"
-    else
-      url="${url}rdap.org/domain/${ace}"
+    if [[ -z "$1" ]]; then
+        echo "❌ Fehler: Bitte eine Domain angeben (z.B. domchk-info example.com)"
+        return 1
     fi
-    echo "🔎 RDAP-Details für ${domain}:"
-    local json=$(curl -sL "$url")
-    python3 -c '
-import sys, json
+
+    local domain=$(echo "$1" | tr '[:upper:]' '[:lower:]' | sed 's|^https\?://||; s|/.*||; s|^www\.||')
+    echo "🔎 RDAP-Details für $domain:"
+
+    python3 - "$domain" << 'PYEOF'
+import sys, json, urllib.request, urllib.error
+
+raw = sys.argv[1].strip().rstrip('.')
 try:
-    data = json.loads(sys.argv[1])
+    ace = raw.encode('idna').decode('ascii')
 except Exception:
-    print("   ❓ Keine RDAP-JSON-Antwort erhalten."); sys.exit(0)
-if data.get("errorCode") == 404 or "not found" in str(data.get("title", "")).lower():
-    print("   ✅ Domain ist FREI (nicht registriert)."); sys.exit(0)
-status = ", ".join(data.get("status", [])) or "unbekannt"
-events = {e.get("eventAction"): e.get("eventDate", "")[:10] for e in data.get("events", [])}
-ns = [n.get("ldhName", "").lower() for n in data.get("nameservers", []) if n.get("ldhName")]
-print(f"   Status:       {status}")
-if events.get("registration"): print(f"   Registriert:  {events[\"registration\"]}")
-if events.get("last changed"): print(f"   Geändert:     {events[\"last changed\"]}")
-if events.get("expiration"):   print(f"   Ablaufdatum:  {events[\"expiration\"]}")
-print(f"   Nameserver:   {\", \".join(ns) if ns else \"keine hinterlegt\"}")
-' "$json"
-  done
+    ace = raw
+
+url = "https://" + "rdap.org" + "/domain/" + ace
+req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; DomainCheckCLI/1.0)", "Accept": "application/rdap+json, application/json"})
+
+try:
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode('utf-8'))
+except urllib.error.HTTPError as e:
+    if e.code == 404:
+        print("   Status:       ✅ Domain ist FREI (nicht registriert)")
+    else:
+        print(f"   ⚠️  HTTP-Fehler {e.code} beim Abruf von {url}")
+    sys.exit(0)
+except Exception as e:
+    print(f"   ❌ Verbindungsfehler: {e}")
+    sys.exit(1)
+
+print(f"   Domain:       {data.get('ldhName', ace)}")
+if data.get('unicodeName') and data.get('unicodeName') != data.get('ldhName'):
+    print(f"   IDN-Name:     {data.get('unicodeName')}")
+status = ', '.join(data.get('status', []))
+if status:
+    print(f"   Status:       {status}")
+events = {e.get('eventAction'): e.get('eventDate') for e in data.get('events', [])}
+if events.get('registration'):
+    print(f"   Registriert:  {events['registration']}")
+if events.get('expiration'):
+    print(f"   Ablaufdatum:  {events['expiration']}")
+if events.get('last changed'):
+    print(f"   Geändert:     {events['last changed']}")
+ns = [n.get('ldhName') for n in data.get('nameservers', []) if n.get('ldhName')]
+if ns:
+    print(f"   Nameserver:   {', '.join(ns)}")
+for ent in data.get('entities', []):
+    roles = ', '.join(ent.get('roles', []))
+    vcard = ent.get('vcardArray', [None, []])[1]
+    fn = next((item[3] for item in vcard if item[0] == 'fn'), None)
+    if fn:
+        print(f"   Kontakt ({roles}): {fn}")
+PYEOF
 }
 
 domchk-combo() {
