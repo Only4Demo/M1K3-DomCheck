@@ -3,7 +3,7 @@
 domcheckhelp() {
   cat << 'HELP'
 
-🌐 M1K3-DomCheck – BEFEHLE (AI GENERATED)
+🌐 M1K3-DomCheck ($(cat ~/.domcheck/VERSION 2>/dev/null || echo 'v1.0.0')) – BEFEHLE (AI GENERATED)
 Plattformen: macOS, Linux & Windows PowerShell | Ausgabe: ~/_/DomCheck/
 ======================================================================
 1. domcheckde <name1[.de]> [name2 ...]

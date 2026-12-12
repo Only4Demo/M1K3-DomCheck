@@ -185,7 +185,7 @@ function domcheckupdate {
 function domcheckhelp {
     Write-Host @"
 
-🌐 M1K3-DomCheck – BEFEHLE (AI GENERATED)
+🌐 M1K3-DomCheck ($(if (Test-Path "$env:USERPROFILE\.domcheck\VERSION") { (Get-Content "$env:USERPROFILE\.domcheck\VERSION" -Raw).Trim() } else { 'v1.0.0' })) – BEFEHLE (AI GENERATED)
 Plattformen: Windows PowerShell, macOS & Linux | Ausgabe: %USERPROFILE%\_\DomCheck\
 ======================================================================
 1. domcheckde <name1[.de]> [name2 ...]

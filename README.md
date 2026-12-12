@@ -46,4 +46,5 @@ domcheckupdate
 5. **`domcheckfile <datei.txt> [--all | -All]`** – Prüft Domain-Listen aus Textdateien inkl. Live-Zeilenzähler beim Einlesen & Export nach `~/_/DomCheck`.
 6. **`domcheckgen <länge> [anzahl=20] [tld=de] [--check | -Check] [--dehack | -Dehack] [--real | -Real]`** – Generiert aussprechbare deutsche Kunstwörter mit exakt n Zeichen (inkl. `ä`, `ö`, `ü`, `ß` sowie Domain-Hack-Ableitung `xxx.de`), speichert die Liste als `.txt` (`generierte_<tag>_<länge>z_<anzahl>x_<zeit>.txt`) und prüft sie optional direkt (`freie_gen_<tag>_<länge>z_<anzahl>x_<zeit>.txt`).
 7. **`domcheckupdate [/pfad]`** – Aktualisiert `~/.domcheck/` vom gemerkten Quellpfad (NAS/Lokal) und lädt neu.
-8. **`domcheckhelp`** – Zeigt die Befehlsübersicht (inkl. `AI GENERATED`-Hinweis und separater macOS/Linux- sowie Windows-Syntax) im Terminal.
+8. **`domcheckrelease <version> [nachricht]`** – *(Nur Entwicklungs-Mac)* Erstellt ein Release (`VERSION`), pusht zu GitHub, synchronisiert `/Volumes/_M1K3/_M1K3-DomCheck/` und erstellt ein versioniertes ZIP unter `/Volumes/_M1K3/_M1K3-DomCheck_Releases/`.
+9. **`domcheckhelp`** – Zeigt die Befehlsübersicht (inkl. `AI GENERATED`-Hinweis und separater macOS/Linux- sowie Windows-Syntax) im Terminal.
