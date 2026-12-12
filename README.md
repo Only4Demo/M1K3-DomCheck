@@ -40,13 +40,24 @@ domchk-update
 ## 🛠️ Befehlsübersicht
 
 1. **`domchk-de <name1[.de]> [name2 ...]`** – Prüft `.de`-Domains via DENIC RDAP (inkl. Umlauten).
+   * *Beispiel:* `domchk-de meinefirma beispiel.de`
 2. **`domchk-all <domain1.tld> [domain2.tld ...]`** – Prüft beliebige Endungen (`.de`, `.eu`, `.com`, `.bayern` etc., inkl. internationalem IDN/Punycode).
+   * *Beispiel:* `domchk-all meinefirma.com meinefirma.eu meinefirma.ai`
 3. **`domchk-set <name1> [name2 ...]`** – Prüft `.de`, `.com`, `.net`, `.org`, `.info`, `.eu` und `.bayern`.
-4. **`domchk-info <domain.tld>`** – Zeigt RDAP-Details (Status, Registrierungs-/Ablaufdatum, Nameserver) einer Domain.
+   * *Beispiel:* `domchk-set meinefirma`
+4. **`domchk-info <domain1.tld> [domain2 ...]`** – Zeigt RDAP-Details (Status, Registrierungs-/Ablaufdatum, Nameserver) einer Domain.
+   * *Beispiel:* `domchk-info google.com denic.de`
 5. **`domchk-combo "<w1,w2>" "<w3,w4>" "<tld>" [--all | -All]`** – Kombiniert zwei Wortlisten und prüft alle Varianten.
-6. **`domchk-th "<präfix>" "<suffix>" "<tld>" [--all | -All]`** – Serienabfrage mit Fortschrittsanzeige & Export nach `~/_/DomCheck` (z. B. `domchk-th "{{a..z},{0..9}}" "th" "de"`).
+   * *Beispiel:* `domchk-combo "smart,cloud,pro" "app,hub,lab" "de"`
+6. **`domchk-th "<präfix>" "<suffix>" "<tld>" [--all | -All]`** – Serienabfrage mit Fortschrittsanzeige & Export nach `~/_/DomCheck`.
+   * *Beispiele:* `domchk-th "{{a..z},{0..9}}" "th" "de"` oder `domchk-th "{{a..z},{0..9}}{{a..z},{0..9},-}" "th" "de"`
 7. **`domchk-file <datei.txt> [--all | -All]`** – Prüft Domain-Listen aus Textdateien inkl. Live-Zeilenzähler beim Einlesen & Export nach `~/_/DomCheck`.
-8. **`domchk-gen <länge> [anzahl=20] [tld=de] [--check | -Check] [--hack <tld> | -Hack <tld>] [--real | -Real]`** – Generiert aussprechbare deutsche Kunstwörter mit exakt n Zeichen (inkl. `ä`, `ö`, `ü`, `ß` sowie Domain-Hack-Ableitung `xxx.de`), speichert die Liste als `.txt` (`generierte_<tag>_<länge>z_<anzahl>x_<zeit>.txt`) und prüft sie optional direkt (`freie_gen_<tag>_<länge>z_<anzahl>x_<zeit>.txt`).
-9. **`domchk-update [/pfad | --github | -Github]`** – Aktualisiert `~/.domcheck/` vom gemerkten Quellpfad (NAS/Lokal) und lädt neu.
+   * *Beispiel:* `domchk-file ~/Desktop/ideen.txt --all`
+8. **`domchk-gen <länge> [anzahl=20] [tld=de] [--check | -Check] [--hack <tld> | -Hack <tld>] [--real | -Real] [--all | -All]`** – Generiert aussprechbare deutsche Kunstwörter mit exakt n Zeichen (inkl. `ä`, `ö`, `ü`, `ß` sowie Domain-Hack-Ableitung `xxx.de`), speichert die Liste als `.txt` (`generierte_<tag>_<länge>z_<anzahl>x_<zeit>.txt`) und prüft sie optional direkt (`freie_gen_<tag>_<länge>z_<anzahl>x_<zeit>.txt`).
+   * *Beispiele:* `domchk-gen 5 20 de --check` oder `domchk-gen 6 15 --hack de --real --check`
+9. **`domchk-update [/pfad | --github | -Github]`** – Aktualisiert `~/.domcheck/` vom gemerkten Quellpfad (NAS/Lokal) oder von GitHub und lädt neu.
+   * *Beispiel:* `domchk-update --github`
 10. **`domchk-release <version> [nachricht]`** – *(Nur Entwicklungs-Mac)* Erstellt ein Release (`VERSION`), pusht zu GitHub, synchronisiert `/Volumes/_M1K3/_M1K3-DomCheck/` und erstellt ein versioniertes ZIP unter `/Volumes/_M1K3/_M1K3-DomCheck_Releases/`.
+    * *Beispiel:* `domchk-release v1.1.1 "Beispiele in domchk-help und README ergänzt"`
 11. **`domchk-help`** – Zeigt die Befehlsübersicht (inkl. `AI GENERATED`-Hinweis und separater macOS/Linux- sowie Windows-Syntax) im Terminal.
+    * *Beispiel:* `domchk-help`

@@ -208,16 +208,36 @@ function domchk-help {
 Plattformen: Windows PowerShell, macOS & Linux | Ausgabe: %USERPROFILE%\_\DomCheck\
 ======================================================================
 1.  domchk-de <name1[.de]> [name2 ...]
+    Beispiel:  domchk-de meinefirma beispiel.de
+
 2.  domchk-all <domain1.tld> [domain2.tld ...]
+    Beispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai
+
 3.  domchk-set <name1> [name2 ...]
+    Beispiel:  domchk-set meinefirma          (prüft .de .com .net .org .info .eu .bayern)
+
 4.  domchk-info <domain1.tld> [domain2 ...]   (RDAP-Details: Status, Ablauf, NS)
+    Beispiel:  domchk-info google.com denic.de
+
 5.  domchk-combo "<w1,w2>" "<w3,w4>" "<tld>" [-All]
+    Beispiel:  domchk-combo "smart,cloud,pro" "app,hub,lab" "de"
+
 6.  domchk-th "<präfix>" "<suffix>" "<tld>" [-All]
+    Beispiele: domchk-th "{{a..z},{0..9}}" "th" "de"
+               domchk-th "{{a..z},{0..9}}{{a..z},{0..9},-}" "th" "de"
+
 7.  domchk-file <pfad\zur\datei.txt> [-All]  (inkl. Duplikat-Filter)
+    Beispiel:  domchk-file C:\Users\Name\Desktop\ideen.txt -All
+
 8.  domchk-gen <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]
-    macOS/Linux: domchk-gen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]
+    Beispiele: domchk-gen 5 20 de -Check
+               domchk-gen 6 15 -Hack de -Real -Check
+
 9.  domchk-update [C:\Pfad | -Github]         (NAS-Quellpfad oder GitHub)
+    Beispiel:  domchk-update -Github
+
 10. domchk-help
+    Beispiel:  domchk-help
 ======================================================================
 "@
 }
