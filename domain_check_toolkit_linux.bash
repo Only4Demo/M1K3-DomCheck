@@ -1,3 +1,9 @@
+domchk-version() {
+    local v="v1.5.0"
+    [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
+    echo "🌐 M1K3-DomCheck $v"
+}
+
 # AI GENERATED (Created with AI assistance)
 # ==============================================================================
 # M1K3-DomCheck – DOMAIN-CHECK TOOLKIT FÜR LINUX (Ubuntu, Debian, Mint, Kali, Mageia)

@@ -58,6 +58,6 @@ domchk-update
 9. **`domchk-update [/pfad | --github | -Github]`** – Aktualisiert `~/.domcheck/` vom gemerkten Quellpfad (NAS/Lokal) oder von GitHub und lädt neu.
    * *Beispiel:* `domchk-update --github`
 10. **`domchk-release <version> [nachricht]`** – *(Nur Entwicklungs-Mac)* Erstellt ein Release (`VERSION`), pusht zu GitHub, synchronisiert `/Volumes/_M1K3/_M1K3-DomCheck/` und erstellt ein versioniertes ZIP unter `/Volumes/_M1K3/_M1K3-DomCheck_Releases/`.
-    * *Beispiel:* `domchk-release v1.1.1 "Beispiele in domchk-help und README ergänzt"`
+    * *Beispiel:* `domchk-release v1.5.0 "Beispiele in domchk-help und README ergänzt"`
 11. **`domchk-help`** – Zeigt die Befehlsübersicht (inkl. `AI GENERATED`-Hinweis und separater macOS/Linux- sowie Windows-Syntax) im Terminal.
     * *Beispiel:* `domchk-help`
