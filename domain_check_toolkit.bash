@@ -430,8 +430,8 @@ domchk-info() {
         local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | xargs)
         local ace="$dom"
         if command -v idn2 >/dev/null 2>&1; then ace=$(idn2 "$dom" 2>/dev/null || echo "$dom"); fi
-        local url="https://rdap.org"
-        [[ "$ace" == *.de ]] && url="https://denic.de"
+        local url="https://rdap.org/domain/$ace"
+        [[ "$ace" == *.de ]] && url="https://rdap.denic.de/domain/$ace"
         local tmp=$(mktemp)
         local code=$(curl -sS -L -H "Accept: application/rdap+json" -w "%{http_code}" -o "$tmp" "$url")
         echo "🔎 RDAP-Details für $dom:"
