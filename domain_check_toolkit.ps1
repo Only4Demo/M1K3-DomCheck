@@ -10,12 +10,15 @@ function Get-DomCheckOutDir {
 }
 
 function Get-HttpStatusCode([string]$Url) {
-    try {
-        $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{"User-Agent"="M1K3-DomCheck/1.3"} -UseBasicParsing -ErrorAction Stop
-        return [int]$resp.StatusCode
-    } catch {
-        if ($_.Exception.Response) { return [int]$_.Exception.Response.StatusCode }
-        return 0
+    for ($attempt = 1; $attempt -le 2; $attempt++) {
+        try {
+            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{"User-Agent"="M1K3-DomCheck/1.3"} -UseBasicParsing -ErrorAction Stop
+            return [int]$resp.StatusCode
+        } catch {
+            $code = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
+            if ($code -eq 429 -and $attempt -eq 1) { Start-Sleep -Milliseconds 1200; continue }
+            return $code
+        }
     }
 }
 
