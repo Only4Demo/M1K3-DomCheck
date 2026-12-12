@@ -284,53 +284,42 @@ function domchk-price {
         return
     }
     $ref = @{
-        "de"      = @("5,00 – 12,00 €",  "6,00 – 12,00 €",  "DENIC (z.B. Hetzner, INWX, Netcup)")
-        "com"     = @("10,00 – 15,00 €", "12,00 – 17,00 €", "Verisign (z.B. Porkbun, INWX, Hetzner)")
-        "net"     = @("11,00 – 16,00 €", "13,00 – 18,00 €", "Verisign (z.B. Porkbun, INWX, Hetzner)")
-        "org"     = @("10,00 – 15,00 €", "12,00 – 17,00 €", "PIR (z.B. Porkbun, INWX, Namecheap)")
-        "info"    = @("4,00 – 22,00 €",  "18,00 – 26,00 €", "Identity Digital (Promo im 1. Jahr)")
-        "eu"      = @("5,00 – 10,00 €",  "7,00 – 12,00 €",  "EURid (z.B. Hetzner, INWX, Netcup)")
-        "at"      = @("12,00 – 18,00 €", "14,00 – 20,00 €", "nic.at (z.B. Hetzner, INWX, World4You)")
-        "ch"      = @("10,00 – 16,00 €", "11,00 – 17,00 €", "SWITCH (z.B. Infomaniak, Hostpoint, INWX)")
-        "li"      = @("10,00 – 16,00 €", "11,00 – 17,00 €", "SWITCH (z.B. Infomaniak, INWX)")
-        "bayern"  = @("25,00 – 39,00 €", "29,00 – 42,00 €", "Bayern Connect / Neustar (z.B. INWX)")
-        "io"      = @("35,00 – 55,00 €", "45,00 – 65,00 €", "Identity Digital (z.B. Porkbun, Namecheap)")
-        "ai"      = @("65,00 – 95,00 €", "70,00 – 99,00 €", "Offshore/Identity Digital (meist 2J. Mindestlaufzeit)")
-        "dev"     = @("12,00 – 18,00 €", "14,00 – 20,00 €", "Google Registry (HTTPS-Pflicht / HSTS)")
-        "app"     = @("13,00 – 19,00 €", "15,00 – 21,00 €", "Google Registry (HTTPS-Pflicht / HSTS)")
-        "cloud"   = @("10,00 – 24,00 €", "18,00 – 26,00 €", "Aruba / CentralNic (Promo im 1. Jahr)")
-        "tech"    = @("5,00 – 45,00 €",  "38,00 – 55,00 €", "Radix / CentralNic (starke 1.-Jahr-Rabatte)")
-        "digital" = @("5,00 – 35,00 €",  "28,00 – 39,00 €", "Identity Digital (Promo im 1. Jahr)")
-        "gmbh"    = @("25,00 – 39,00 €", "29,00 – 42,00 €", "Identity Digital (für GmbHs)")
-        "ag"      = @("65,00 – 89,00 €", "69,00 – 95,00 €", "NIC.ag / Identity Digital")
-        "company" = @("10,00 – 24,00 €", "18,00 – 26,00 €", "Identity Digital")
-        "group"   = @("10,00 – 24,00 €", "18,00 – 26,00 €", "Identity Digital")
+        "de"      = @("5,00 – 12,00 €",  "6,00 – 12,00 €",  "$6.50 / $6.50",   "DENIC (z.B. Hetzner, INWX, Netcup)")
+        "com"     = @("10,00 – 15,00 €", "12,00 – 17,00 €", "$11.08 / $11.08", "Verisign (z.B. Cloudflare, Porkbun, INWX)")
+        "net"     = @("11,00 – 16,00 €", "13,00 – 18,00 €", "$12.50 / $12.50", "Verisign (z.B. Cloudflare, Porkbun, INWX)")
+        "org"     = @("10,00 – 15,00 €", "12,00 – 17,00 €", "$10.73 / $10.73", "PIR (z.B. Cloudflare, Porkbun, INWX)")
+        "info"    = @("4,00 – 22,00 €",  "18,00 – 26,00 €", "$3.99 / $21.99",  "Identity Digital (Promo im 1. Jahr)")
+        "eu"      = @("5,00 – 10,00 €",  "7,00 – 12,00 €",  "$7.50 / $7.50",   "EURid (z.B. Hetzner, INWX, Netcup)")
+        "at"      = @("12,00 – 18,00 €", "14,00 – 20,00 €", "$14.50 / $14.50", "nic.at (z.B. Hetzner, INWX, World4You)")
+        "ch"      = @("10,00 – 16,00 €", "11,00 – 17,00 €", "$11.90 / $11.90", "SWITCH (z.B. Infomaniak, Hostpoint, INWX)")
+        "li"      = @("10,00 – 16,00 €", "11,00 – 17,00 €", "$11.90 / $11.90", "SWITCH (z.B. Infomaniak, INWX)")
+        "bayern"  = @("25,00 – 39,00 €", "29,00 – 42,00 €", "$29.00 / $29.00", "Bayern Connect / Neustar (z.B. INWX)")
+        "io"      = @("35,00 – 55,00 €", "45,00 – 65,00 €", "$39.00 / $49.00", "Identity Digital (z.B. Porkbun, Cloudflare)")
+        "ai"      = @("65,00 – 95,00 €", "70,00 – 99,00 €", "$72.00 / $72.00", "Offshore/Identity Digital (meist 2J. Laufzeit)")
+        "dev"     = @("12,00 – 18,00 €", "14,00 – 20,00 €", "$12.87 / $12.87", "Google Registry (HTTPS-Pflicht / HSTS)")
+        "app"     = @("13,00 – 19,00 €", "15,00 – 21,00 €", "$14.00 / $14.00", "Google Registry (HTTPS-Pflicht / HSTS)")
+        "cloud"   = @("10,00 – 24,00 €", "18,00 – 26,00 €", "$9.99 / $21.50",  "Aruba / CentralNic (Promo im 1. Jahr)")
+        "tech"    = @("5,00 – 45,00 €",  "38,00 – 55,00 €", "$4.99 / $44.00",  "Radix / CentralNic (1.-Jahr-Rabatte)")
+        "digital" = @("5,00 – 35,00 €",  "28,00 – 39,00 €", "$3.99 / $31.00",  "Identity Digital (Promo im 1. Jahr)")
+        "gmbh"    = @("25,00 – 39,00 €", "29,00 – 42,00 €", "$28.50 / $28.50", "Identity Digital (für GmbHs)")
+        "ag"      = @("65,00 – 89,00 €", "69,00 – 95,00 €", "$72.00 / $72.00", "NIC.ag / Identity Digital")
+        "company" = @("10,00 – 24,00 €", "18,00 – 26,00 €", "$9.99 / $21.50",  "Identity Digital")
+        "group"   = @("10,00 – 24,00 €", "18,00 – 26,00 €", "$9.99 / $21.50",  "Identity Digital")
     }
-    $live = $null
-    try {
-        $resp = Invoke-RestMethod -Uri "https://porkbun.com/api/json/v3/pricing/get" -Method Get -TimeoutSec 4 -ErrorAction Stop
-        if ($resp.status -eq "SUCCESS") { $live = $resp.pricing }
-    } catch {}
-
-    Write-Host "💶 TLD-Preisvergleich (Markt-Richtwerte & Live-Registrar-Referenz):"
-    Write-Host "=========================================================================================="
-    Write-Host ("{0,-10} {1,-18} {2,-18} {3,-16} {4}" -f "TLD","Reg. (1. Jahr)","Verlängerung/J.","Live-Ref (USD)","Registry / Hinweis")
-    Write-Host "------------------------------------------------------------------------------------------"
+    Write-Host "💶 TLD-Preisvergleich (DE/EU-Marktpreise & US-Registrar-Richtwerte):"
+    Write-Host "=============================================================================================="
+    Write-Host ("{0,-10} {1,-18} {2,-18} {3,-18} {4}" -f "TLD","Reg. (1. Jahr)","Verlängerung/J.","USD-Ref (Reg/Ren)","Registry / Hinweis")
+    Write-Host "----------------------------------------------------------------------------------------------"
     $seen = @{}
     foreach ($raw in $list) {
         $t = $raw.ToLower().Trim().TrimStart('.')
         if ($t.Contains('.')) { $t = $t.Split('.')[-1] }
         if (-not $t -or $seen.ContainsKey($t)) { continue }
         $seen[$t] = $true
-        $info = if ($ref.ContainsKey($t)) { $ref[$t] } else { @("auf Anfrage","auf Anfrage","ICANN / Registry-abhängig") }
-        $usd = "—"
-        if ($live -and $live.PSObject.Properties[$t]) {
-            $pObj = $live.$t
-            $usd = "`$$($pObj.registration) / `$$($pObj.renewal)"
-        }
-        Write-Host ("{0,-10} {1,-18} {2,-18} {3,-16} {4}" -f ".$t",$info[0],$info[1],$usd,$info[2])
+        $info = if ($ref.ContainsKey($t)) { $ref[$t] } else { @("auf Anfrage","auf Anfrage","—","ICANN / Registry-abhängig") }
+        Write-Host ("{0,-10} {1,-18} {2,-18} {3,-18} {4}" -f ".$t",$info[0],$info[1],$info[2],$info[3])
     }
-    Write-Host "=========================================================================================="
+    Write-Host "=============================================================================================="
 }
 
 function domchk-dns {
