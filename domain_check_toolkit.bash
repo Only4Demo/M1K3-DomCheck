@@ -253,6 +253,57 @@ domchk-version() {
     echo "🌐 M1K3-DomCheck $v"
 }
 
+
+domchk-export() {
+    local fmt=$(echo "$1" | tr '[:upper:]' '[:lower:]')
+    if [[ "$fmt" != "csv" && "$fmt" != "json" ]] || [[ $# -lt 2 ]]; then
+        echo "Verwendung: domchk-export <csv|json> <domchk-befehl ...>"
+        echo "Beispiel:   domchk-export csv domchk-set meinefirma"
+        return 1
+    fi
+    shift
+    local outdir="$HOME/_/DomCheck"
+    mkdir -p "$outdir"
+    local outfile="$outdir/export_$(date +%Y-%m-%d_%H-%M-%S).$fmt"
+    local raw
+    raw=$("$@" | tee /dev/tty)
+    python3 - "$fmt" "$outfile" "$raw" << 'PYEOF'
+import sys, json, csv, re
+from datetime import datetime
+
+fmt, outfile, raw = sys.argv[1], sys.argv[2], sys.argv[3]
+ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+rows = []
+
+for line in raw.splitlines():
+    clean = re.sub(r'\x1b\[[0-9;]*m', '', line).strip()
+    m_free = re.match(r'^✅\s+([^\s]+)\s+ist\s+FREI', clean)
+    m_used = re.match(r'^❌\s+([^\s]+)\s+ist\s+BELEGT', clean)
+    m_warn = re.match(r'^(?:⚠️|❓)\s+([^\s]+)\s+->\s+(.+)$', clean)
+    if m_free:
+        rows.append({"domain": m_free.group(1), "status": "FREI", "details": "", "timestamp": ts})
+    elif m_used:
+        rows.append({"domain": m_used.group(1), "status": "BELEGT", "details": "", "timestamp": ts})
+    elif m_warn:
+        rows.append({"domain": m_warn.group(1), "status": "HINWEIS", "details": m_warn.group(2), "timestamp": ts})
+
+if not rows:
+    print("⚠️  Keine prüfbaren Domain-Zeilen für den Export gefunden.")
+    sys.exit(0)
+
+if fmt == "json":
+    with open(outfile, "w", encoding="utf-8") as f:
+        json.dump(rows, f, ensure_ascii=False, indent=2)
+else:
+    with open(outfile, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=["domain", "status", "details", "timestamp"], delimiter=";")
+        w.writeheader()
+        w.writerows(rows)
+
+print(f"💾 Export gespeichert ({len(rows)} Einträge): {outfile}")
+PYEOF
+}
+
 domchk-help() {
     local v="v1.5.5"
     [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
@@ -267,9 +318,10 @@ domchk-help() {
     printf "6.  %sdomchk-th%s \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-th \"{{a..z},{0..9}}\" \"th\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
     printf "7.  %sdomchk-file%s <datei.txt> [--all]\n    %sBeispiel:  domchk-file ~/Desktop/ideen.txt --all%s\n" "$C" "$R" "$Y" "$R"
     printf "8.  %sdomchk-gen%s <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]\n    %sBeispiel:  domchk-gen 6 15 --hack de --real --check%s\n" "$C" "$R" "$Y" "$R"
-    printf "9.  %sdomchk-version%s\n    %sBeispiel:  domchk-version%s\n" "$C" "$R" "$Y" "$R"
-    printf "10. %sdomchk-update%s [/pfad | --github]\n    %sBeispiel:  domchk-update --github%s\n" "$C" "$R" "$Y" "$R"
-    printf "11. %sdomchk-help%s\n    %sBeispiel:  domchk-help%s\n" "$C" "$R" "$Y" "$R"
+    printf "9.  %sdomchk-export%s <csv|json> <domchk-befehl ...>\n    %sBeispiel:  domchk-export csv domchk-set meinefirma%s\n" "$C" "$R" "$Y" "$R"
+    printf "10. %sdomchk-version%s\n    %sBeispiel:  domchk-version%s\n" "$C" "$R" "$Y" "$R"
+    printf "11. %sdomchk-update%s [/pfad | --github]\n    %sBeispiel:  domchk-update --github%s\n" "$C" "$R" "$Y" "$R"
+    printf "12. %sdomchk-help%s\n    %sBeispiel:  domchk-help%s\n" "$C" "$R" "$Y" "$R"
     printf "%s======================================================================%s\n" "$G" "$R"
 }
 

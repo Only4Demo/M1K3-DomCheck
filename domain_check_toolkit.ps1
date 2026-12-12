@@ -233,6 +233,48 @@ function domchk-update {
     . (Join-Path $env:USERPROFILE ".domcheck\domain_check_toolkit.ps1"); Write-Host "🔄 Lokales/NAS-Update erfolgreich eingespielt!"
 }
 
+
+function domchk-export {
+    param(
+        [Parameter(Position=0)][string]$Format,
+        [Parameter(Position=1)][scriptblock]$Command
+    )
+    $fmt = if ($Format) { $Format.ToLower().Trim() } else { "" }
+    if (($fmt -ne "csv" -and $fmt -ne "json") -or -not $Command) {
+        Write-Host "Verwendung: domchk-export <csv|json> { <domchk-befehl> }"
+        Write-Host "Beispiel:   domchk-export csv { domchk-set meinefirma }"
+        return
+    }
+    $outDir = Get-DomCheckOutDir
+    $tsFile = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
+    $tsRow  = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+    $outFile = Join-Path $outDir "export_${tsFile}.$fmt"
+
+    $lines = & $Command 6>&1 | ForEach-Object { "$_" }
+    $rows = @()
+    foreach ($line in $lines) {
+        Write-Host $line
+        $clean = ($line -replace '\x1b\[[0-9;]*m', '').Trim()
+        if ($clean -match '^✅\s+([^\s]+)\s+ist\s+FREI') {
+            $rows += [PSCustomObject]@{ domain = $Matches[1]; status = "FREI"; details = ""; timestamp = $tsRow }
+        } elseif ($clean -match '^❌\s+([^\s]+)\s+ist\s+BELEGT') {
+            $rows += [PSCustomObject]@{ domain = $Matches[1]; status = "BELEGT"; details = ""; timestamp = $tsRow }
+        } elseif ($clean -match '^(?:⚠️|❓)\s+([^\s]+)\s+->\s+(.+)$') {
+            $rows += [PSCustomObject]@{ domain = $Matches[1]; status = "HINWEIS"; details = $Matches[2]; timestamp = $tsRow }
+        }
+    }
+    if ($rows.Count -eq 0) {
+        Write-Host "⚠️  Keine prüfbaren Domain-Zeilen für den Export gefunden."
+        return
+    }
+    if ($fmt -eq "json") {
+        $rows | ConvertTo-Json -Depth 3 | Set-Content -Path $outFile -Encoding UTF8
+    } else {
+        $rows | Export-Csv -Path $outFile -NoTypeInformation -Delimiter ";" -Encoding UTF8
+    }
+    Write-Host "💾 Export gespeichert ($($rows.Count) Einträge): $outFile"
+}
+
 function domchk-help {
     $v = Get-DomChkVersion
     Write-Host "🌐 M1K3-DomCheck ($v) – BEFEHLE (AI GENERATED)" -ForegroundColor White
@@ -246,9 +288,10 @@ function domchk-help {
         @("6.  ", "domchk-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
         @("7.  ", "domchk-file", " <pfad\zur\datei.txt> [-All]", "domchk-file C:\Users\Name\Desktop\ideen.txt -All"),
         @("8.  ", "domchk-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]", "domchk-gen 6 15 -Hack de -Real -Check"),
-        @("9.  ", "domchk-version", "", "domchk-version"),
-        @("10. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
-        @("11. ", "domchk-help", "", "domchk-help")
+        @("9.  ", "domchk-export", " <csv|json> { <befehl> }", "domchk-export csv { domchk-set meinefirma }"),
+        @("12. ", "domchk-version", "", "domchk-version"),
+        @("12. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
+        @("12. ", "domchk-help", "", "domchk-help")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
