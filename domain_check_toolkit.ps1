@@ -68,7 +68,7 @@ function Get-DomRdapUrl([string]$AceDomain) {
     if ($AceDomain.EndsWith(".de")) { return "https://rdap.denic" + ".de/domain/" + $AceDomain }
     if ($AceDomain -match '\.(com|net)$') { return "https://rdap.verisign" + ".com/" + ($AceDomain.Split('.')[-1]) + "/v1/domain/" + $AceDomain }
     if ($AceDomain.EndsWith(".org")) { return "https://rdap.publicinterestregistry" + ".org/rdap/domain/" + $AceDomain }
-    if ($AceDomain -match '\.(info|io|ai)$') { return "https://rdap.identitydigital" + ".services/rdap/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".info")) { return "https://rdap.identitydigital" + ".services/rdap/domain/" + $AceDomain }
     return "https://rdap" + ".org/domain/" + $AceDomain
 }
 
