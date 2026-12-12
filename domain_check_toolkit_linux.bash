@@ -104,17 +104,26 @@ except Exception:
 
 # 3. Set RDAP Domain-Check
 domchk-set() {
-  if [ $# -eq 0 ]; then
-    echo "Verwendung: domchk-set <name1> [name2 ...]"
-    return 1
-  fi
-  local default_tlds=("de" "com" "net" "org" "info" "eu" "bayern" "io" "ai")
-  for name in "$@"; do
-    local base="${name%%.*}"
-    for tld in "${default_tlds[@]}"; do
-      domchk-all "${base}.${tld}"
+    local tlds=("de" "com" "net" "org" "info" "eu" "bayern" "io" "ai")
+    local names=()
+    for arg in "$@"; do
+        case "$(echo "$arg" | tr '[:upper:]' '[:lower:]')" in
+            --dach|-dach) tlds=("de" "at" "ch" "li" "eu") ;;
+            --tech|-tech) tlds=("io" "ai" "dev" "app" "cloud" "tech" "digital") ;;
+            --biz|-biz)   tlds=("de" "com" "eu" "gmbh" "ag" "company" "group") ;;
+            *)            names+=("$arg") ;;
+        esac
     done
-  done
+    if [[ ${#names[@]} -eq 0 ]]; then
+        echo "Verwendung: domchk-set [--dach|--tech|--biz] <name1> [name2 ...]"
+        return 1
+    fi
+    for n in "${names[@]}"; do
+        local base="${n%%.*}"
+        local list=()
+        for t in "${tlds[@]}"; do list+=("${base}.${t}"); done
+        domchk-all "${list[@]}"
+    done
 }
 
 # 4. Serien RDAP Domain-Check
@@ -379,7 +388,7 @@ domchk-help() {
     printf "%s======================================================================%s\n" "$G" "$R"
     printf "1.  %sdomchk-de%s <name1[.de]> [name2 ...]\n    %sBeispiel:  domchk-de meinefirma beispiel.de%s\n" "$C" "$R" "$Y" "$R"
     printf "2.  %sdomchk-all%s <domain1.tld> [domain2.tld ...]\n    %sBeispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai%s\n" "$C" "$R" "$Y" "$R"
-    printf "3.  %sdomchk-set%s <name1> [name2 ...]\n    %sBeispiel:  domchk-set meinefirma%s\n" "$C" "$R" "$Y" "$R"
+    printf "3.  %sdomchk-set%s [--dach|--tech|--biz] <name1> [name2 ...]\n    %sBeispiel:  domchk-set --dach meinefirma%s\n" "$C" "$R" "$Y" "$R"
     printf "4.  %sdomchk-info%s <domain1.tld> [domain2 ...]\n    %sBeispiel:  domchk-info google.com denic.de%s\n" "$C" "$R" "$Y" "$R"
     printf "5.  %sdomchk-dns%s <domain1.tld> [domain2 ...]\n    %sBeispiel:  domchk-dns only4demo.de%s\n" "$C" "$R" "$Y" "$R"
     printf "7.  %sdomchk-combo%s \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"%s\n" "$C" "$R" "$Y" "$R"

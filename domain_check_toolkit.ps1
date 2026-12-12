@@ -114,6 +114,28 @@ function domchk-all {
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $whoisHost" }
             continue
         }
+        if ($aceDomain.EndsWith(".at")) {
+            try {
+                $c = New-Object System.Net.Sockets.TcpClient("whois.nic.at", 43)
+                $s = $c.GetStream(); $w = New-Object System.IO.StreamWriter($s); $w.WriteLine($aceDomain); $w.Flush()
+                $r = New-Object System.IO.StreamReader($s); $outAt = $r.ReadToEnd(); $c.Close()
+                if ($outAt -match "(?i)nothing found") { Write-Host "✅ $domain ist FREI" }
+                elseif ($outAt -match "(?i)domain:") { Write-Host "❌ $domain ist BELEGT" }
+                else { Write-Host "❓ $domain -> Fehler/Limit bei nic.at" }
+            } catch { Write-Host "❓ $domain -> Verbindungsfehler bei nic.at" }
+            continue
+        }
+        if ($aceDomain -match '\.(ch|li)$') {
+            try {
+                $c = New-Object System.Net.Sockets.TcpClient("whois.nic.ch", 43)
+                $s = $c.GetStream(); $w = New-Object System.IO.StreamWriter($s); $w.WriteLine($aceDomain); $w.Flush()
+                $r = New-Object System.IO.StreamReader($s); $outCh = $r.ReadToEnd(); $c.Close()
+                if ($outCh -match "(?i)do not have an entry") { Write-Host "✅ $domain ist FREI" }
+                elseif ($outCh -match "(?i)Holder of domain name:") { Write-Host "❌ $domain ist BELEGT" }
+                else { Write-Host "❓ $domain -> Fehler/Limit bei nic.ch" }
+            } catch { Write-Host "❓ $domain -> Verbindungsfehler bei nic.ch" }
+            continue
+        }
         if ($aceDomain.EndsWith(".eu")) {
             try {
                 $client = New-Object System.Net.Sockets.TcpClient("whois.eu", 43)
@@ -137,10 +159,31 @@ function domchk-all {
 }
 
 function domchk-set {
-    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Names)
-    if (-not $Names -or $Names.Count -eq 0) { Write-Host "Verwendung: domchk-set <name1> [name2 ...]"; return }
+    param(
+        [switch]$Dach,
+        [switch]$Tech,
+        [switch]$Biz,
+        [Parameter(ValueFromRemainingArguments=$true)][string[]]$Names
+    )
     $tlds = @(".de", ".com", ".net", ".org", ".info", ".eu", ".bayern", ".io", ".ai")
+    $cleanNames = @()
     foreach ($n in $Names) {
+        switch ($n.ToLower().Trim()) {
+            "--dach" { $Dach = $true }
+            "--tech" { $Tech = $true }
+            "--biz"  { $Biz  = $true }
+            default  { $cleanNames += $n }
+        }
+    }
+    if ($Dach) { $tlds = @(".de", ".at", ".ch", ".li", ".eu") }
+    elseif ($Tech) { $tlds = @(".io", ".ai", ".dev", ".app", ".cloud", ".tech", ".digital") }
+    elseif ($Biz)  { $tlds = @(".de", ".com", ".eu", ".gmbh", ".ag", ".company", ".group") }
+
+    if (-not $cleanNames -or $cleanNames.Count -eq 0) {
+        Write-Host "Verwendung: domchk-set [-Dach|-Tech|-Biz] <name1> [name2 ...]"
+        return
+    }
+    foreach ($n in $cleanNames) {
         $base = ($n.ToLower().Trim() -replace '\.[a-z0-9-]+$', '')
         $list = $tlds | ForEach-Object { "$base$_" }
         domchk-all @list
@@ -329,7 +372,7 @@ function domchk-help {
     $items = @(
         @("1.  ", "domchk-de", " <name1[.de]> [name2 ...]", "domchk-de meinefirma beispiel.de"),
         @("2.  ", "domchk-all", " <domain1.tld> [domain2.tld ...]", "domchk-all meinefirma.com meinefirma.eu meinefirma.ai"),
-        @("3.  ", "domchk-set", " <name1> [name2 ...]", "domchk-set meinefirma"),
+        @("3.  ", "domchk-set", " [-Dach|-Tech|-Biz] <name1> [name2 ...]", "domchk-set -Dach meinefirma"),
         @("4.  ", "domchk-info", " <domain1.tld> [domain2 ...]", "domchk-info google.com denic.de"),
         @("5.  ", "domchk-dns", " <domain1.tld> [domain2 ...]", "domchk-dns only4demo.de"),
         @("7.  ", "domchk-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
