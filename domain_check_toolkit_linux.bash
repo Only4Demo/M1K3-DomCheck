@@ -260,6 +260,67 @@ domchk-version() {
 }
 
 
+
+domchk-dns() {
+    if [[ $# -eq 0 ]]; then echo "Verwendung: domchk-dns <domain1.tld> [domain2 ...]"; return 1; fi
+    for d in "$@"; do
+        local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | sed -E 's|^https?://||; s|/.*$||' | xargs)
+        local ace="$dom"
+        if command -v idn2 >/dev/null 2>&1; then ace=$(idn2 "$dom" 2>/dev/null || echo "$dom"); fi
+        echo "🌐 DNS & SSL-Check für $dom:"
+        python3 - "$ace" << 'PYEOF'
+import sys, socket, ssl, subprocess
+from datetime import datetime, timezone
+
+host = sys.argv[1]
+
+def dig_q(rtype):
+    try:
+        out = subprocess.check_output(["dig", "+short", "+time=3", "+tries=1", host, rtype], stderr=subprocess.DEVNULL, text=True).strip()
+        lines = [l.strip().rstrip('.') for l in out.splitlines() if l.strip()]
+        return ", ".join(lines) if lines else "—"
+    except Exception:
+        return "—"
+
+a_rec = dig_q("A")
+aaaa_rec = dig_q("AAAA")
+mx_rec = dig_q("MX")
+ns_rec = dig_q("NS")
+
+if a_rec == "—" and aaaa_rec == "—":
+    try:
+        ips = sorted({info[4][0] for info in socket.getaddrinfo(host, None)})
+        v4 = [ip for ip in ips if ":" not in ip]
+        v6 = [ip for ip in ips if ":" in ip]
+        if v4: a_rec = ", ".join(v4)
+        if v6: aaaa_rec = ", ".join(v6)
+    except Exception:
+        pass
+
+print(f"   IPv4 (A):     {a_rec}")
+print(f"   IPv6 (AAAA):  {aaaa_rec}")
+print(f"   Mail (MX):    {mx_rec}")
+print(f"   Nameserver:   {ns_rec}")
+
+try:
+    ctx = ssl.create_default_context()
+    with socket.create_connection((host, 443), timeout=5) as sock:
+        with ctx.wrap_socket(sock, server_hostname=host) as ssock:
+            cert = ssock.getpeercert()
+            issuer = dict(x[0] for x in cert.get("issuer", []))
+            org = issuer.get("organizationName") or issuer.get("commonName") or "Unbekannt"
+            not_after = datetime.strptime(cert["notAfter"], "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
+            days = (not_after - datetime.now(timezone.utc)).days
+            icon = "✅" if days >= 14 else ("⚠️" if days >= 0 else "❌")
+            print(f"   SSL-Status:   {icon} Gültig bis {not_after.strftime('%Y-%m-%d')} ({days} Tage) | Aussteller: {org}")
+except ssl.SSLCertVerificationError as e:
+    print(f"   SSL-Status:   ❌ Zertifikatsfehler ({e.verify_message})")
+except Exception:
+    print("   SSL-Status:   — Kein HTTPS/Port 443 erreichbar")
+PYEOF
+    done
+}
+
 domchk-export() {
     local fmt=$(echo "$1" | tr '[:upper:]' '[:lower:]')
     if [[ "$fmt" != "csv" && "$fmt" != "json" ]] || [[ $# -lt 2 ]]; then
@@ -320,14 +381,15 @@ domchk-help() {
     printf "2.  %sdomchk-all%s <domain1.tld> [domain2.tld ...]\n    %sBeispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai%s\n" "$C" "$R" "$Y" "$R"
     printf "3.  %sdomchk-set%s <name1> [name2 ...]\n    %sBeispiel:  domchk-set meinefirma%s\n" "$C" "$R" "$Y" "$R"
     printf "4.  %sdomchk-info%s <domain1.tld> [domain2 ...]\n    %sBeispiel:  domchk-info google.com denic.de%s\n" "$C" "$R" "$Y" "$R"
-    printf "5.  %sdomchk-combo%s \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
-    printf "6.  %sdomchk-th%s \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-th \"{{a..z},{0..9}}\" \"th\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
-    printf "7.  %sdomchk-file%s <datei.txt> [--all]\n    %sBeispiel:  domchk-file ~/Desktop/ideen.txt --all%s\n" "$C" "$R" "$Y" "$R"
-    printf "8.  %sdomchk-gen%s <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]\n    %sBeispiel:  domchk-gen 6 15 --hack de --real --check%s\n" "$C" "$R" "$Y" "$R"
-    printf "9.  %sdomchk-export%s <csv|json> <domchk-befehl ...>\n    %sBeispiel:  domchk-export csv domchk-set meinefirma%s\n" "$C" "$R" "$Y" "$R"
-    printf "10. %sdomchk-version%s\n    %sBeispiel:  domchk-version%s\n" "$C" "$R" "$Y" "$R"
-    printf "11. %sdomchk-update%s [/pfad | --github]\n    %sBeispiel:  domchk-update --github%s\n" "$C" "$R" "$Y" "$R"
-    printf "12. %sdomchk-help%s\n    %sBeispiel:  domchk-help%s\n" "$C" "$R" "$Y" "$R"
+    printf "5.  %sdomchk-dns%s <domain1.tld> [domain2 ...]\n    %sBeispiel:  domchk-dns only4demo.de%s\n" "$C" "$R" "$Y" "$R"
+    printf "7.  %sdomchk-combo%s \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
+    printf "7.  %sdomchk-th%s \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-th \"{{a..z},{0..9}}\" \"th\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
+    printf "8.  %sdomchk-file%s <datei.txt> [--all]\n    %sBeispiel:  domchk-file ~/Desktop/ideen.txt --all%s\n" "$C" "$R" "$Y" "$R"
+    printf "9.  %sdomchk-gen%s <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]\n    %sBeispiel:  domchk-gen 6 15 --hack de --real --check%s\n" "$C" "$R" "$Y" "$R"
+    printf "10. %sdomchk-export%s <csv|json> <domchk-befehl ...>\n    %sBeispiel:  domchk-export csv domchk-set meinefirma%s\n" "$C" "$R" "$Y" "$R"
+    printf "11. %sdomchk-version%s\n    %sBeispiel:  domchk-version%s\n" "$C" "$R" "$Y" "$R"
+    printf "12. %sdomchk-update%s [/pfad | --github]\n    %sBeispiel:  domchk-update --github%s\n" "$C" "$R" "$Y" "$R"
+    printf "13. %sdomchk-help%s\n    %sBeispiel:  domchk-help%s\n" "$C" "$R" "$Y" "$R"
     printf "%s======================================================================%s\n" "$G" "$R"
 }
 

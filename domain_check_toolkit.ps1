@@ -234,6 +234,45 @@ function domchk-update {
 }
 
 
+
+function domchk-dns {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
+    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-dns <domain1.tld> [domain2 ...]"; return }
+    $idn = New-Object System.Globalization.IdnMapping
+    foreach ($d in $Domains) {
+        $dom = ($d.ToLower().Trim() -replace '^https?://', '' -replace '/.*$', '')
+        $ace = $idn.GetAscii($dom)
+        Write-Host "🌐 DNS & SSL-Check für ${dom}:"
+        $aRec = try { ((Resolve-DnsName -Name $ace -Type A -ErrorAction Stop | Where-Object { $_.IPAddress }).IPAddress) -join ", " } catch { "" }
+        $aaaaRec = try { ((Resolve-DnsName -Name $ace -Type AAAA -ErrorAction Stop | Where-Object { $_.IPAddress }).IPAddress) -join ", " } catch { "" }
+        $mxRec = try { ((Resolve-DnsName -Name $ace -Type MX -ErrorAction Stop | Where-Object { $_.NameExchange }).NameExchange) -join ", " } catch { "" }
+        $nsRec = try { ((Resolve-DnsName -Name $ace -Type NS -ErrorAction Stop | Where-Object { $_.NameHost }).NameHost) -join ", " } catch { "" }
+
+        Write-Host ("   IPv4 (A):     " + $(if ($aRec) { $aRec } else { "—" }))
+        Write-Host ("   IPv6 (AAAA):  " + $(if ($aaaaRec) { $aaaaRec } else { "—" }))
+        Write-Host ("   Mail (MX):    " + $(if ($mxRec) { $mxRec } else { "—" }))
+        Write-Host ("   Nameserver:   " + $(if ($nsRec) { $nsRec } else { "—" }))
+
+        try {
+            $tcp = New-Object System.Net.Sockets.TcpClient
+            $iar = $tcp.BeginConnect($ace, 443, $null, $null)
+            if (-not $iar.AsyncWaitHandle.WaitOne(5000, $false)) { $tcp.Close(); throw "Timeout" }
+            $tcp.EndConnect($iar)
+            $ssl = New-Object System.Net.Security.SslStream($tcp.GetStream(), $false)
+            $ssl.AuthenticateAsClient($ace)
+            $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($ssl.RemoteCertificate)
+            $exp = $cert.NotAfter.ToUniversalTime()
+            $days = [math]::Floor(($exp - (Get-Date).ToUniversalTime()).TotalDays)
+            $issuer = if ($cert.Issuer -match 'O=([^,]+)') { $Matches[1].Trim('"') } elseif ($cert.Issuer -match 'CN=([^,]+)') { $Matches[1].Trim('"') } else { $cert.Issuer }
+            $icon = if ($days -ge 14) { "✅" } elseif ($days -ge 0) { "⚠️" } else { "❌" }
+            Write-Host ("   SSL-Status:   $icon Gültig bis " + $exp.ToString("yyyy-MM-dd") + " ($days Tage) | Aussteller: $issuer")
+            $ssl.Close(); $tcp.Close()
+        } catch {
+            Write-Host "   SSL-Status:   — Kein HTTPS/Port 443 erreichbar oder Zertifikatsfehler"
+        }
+    }
+}
+
 function domchk-export {
     param(
         [Parameter(Position=0)][string]$Format,
@@ -273,7 +312,11 @@ function domchk-export {
         if ($PSVersionTable.PSVersion.Major -ge 7) {
             $rows | Export-Csv -Path $outFile -Delimiter ";" -Encoding UTF8
         } else {
+            if ($PSVersionTable.PSVersion.Major -ge 7) {
+            $rows | Export-Csv -Path $outFile -Delimiter ";" -Encoding UTF8
+        } else {
             $rows | Export-Csv -Path $outFile -NoTypeInformation -Delimiter ";" -Encoding UTF8
+        }
         }
     }
     Write-Host "💾 Export gespeichert ($($rows.Count) Einträge): $outFile"
@@ -288,14 +331,15 @@ function domchk-help {
         @("2.  ", "domchk-all", " <domain1.tld> [domain2.tld ...]", "domchk-all meinefirma.com meinefirma.eu meinefirma.ai"),
         @("3.  ", "domchk-set", " <name1> [name2 ...]", "domchk-set meinefirma"),
         @("4.  ", "domchk-info", " <domain1.tld> [domain2 ...]", "domchk-info google.com denic.de"),
-        @("5.  ", "domchk-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
-        @("6.  ", "domchk-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
-        @("7.  ", "domchk-file", " <pfad\zur\datei.txt> [-All]", "domchk-file C:\Users\Name\Desktop\ideen.txt -All"),
-        @("8.  ", "domchk-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]", "domchk-gen 6 15 -Hack de -Real -Check"),
-        @("9.  ", "domchk-export", " <csv|json> { <befehl> }", "domchk-export csv { domchk-set meinefirma }"),
-        @("12. ", "domchk-version", "", "domchk-version"),
-        @("12. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
-        @("12. ", "domchk-help", "", "domchk-help")
+        @("5.  ", "domchk-dns", " <domain1.tld> [domain2 ...]", "domchk-dns only4demo.de"),
+        @("7.  ", "domchk-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
+        @("7.  ", "domchk-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
+        @("8.  ", "domchk-file", " <pfad\zur\datei.txt> [-All]", "domchk-file C:\Users\Name\Desktop\ideen.txt -All"),
+        @("9.  ", "domchk-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]", "domchk-gen 6 15 -Hack de -Real -Check"),
+        @("10. ", "domchk-export", " <csv|json> { <befehl> }", "domchk-export csv { domchk-set meinefirma }"),
+        @("13. ", "domchk-version", "", "domchk-version"),
+        @("13. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
+        @("13. ", "domchk-help", "", "domchk-help")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
