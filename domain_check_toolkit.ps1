@@ -61,6 +61,14 @@ function domchk-de {
     }
 }
 
+function Get-DomRdapUrl([string]$AceDomain) {
+    if ($AceDomain.EndsWith(".de")) { return "https://rdap.denic" + ".de/domain/" + $AceDomain }
+    if ($AceDomain -match '\.(com|net)$') { return "https://rdap.verisign" + ".com/" + ($AceDomain.Split('.')[-1]) + "/v1/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".org")) { return "https://rdap.publicinterestregistry" + ".org/rdap/domain/" + $AceDomain }
+    if ($AceDomain -match '\.(info|io|ai)$') { return "https://rdap.identitydigital" + ".services/rdap/domain/" + $AceDomain }
+    return "https://rdap" + ".org/domain/" + $AceDomain
+}
+
 function domchk-all {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-all <domain1.tld> [domain2 ...]"; return }
@@ -102,7 +110,7 @@ function domchk-set {
     if (-not $Names -or $Names.Count -eq 0) { Write-Host "Verwendung: domchk-set <name1> [name2 ...]"; return }
     foreach ($n in $Names) {
         $base = ($n -split '\.')[0]
-        foreach ($tld in @("de", "com", "net", "org", "info", "eu", "bayern")) { domchk-all "$base.$tld" }
+        foreach ($tld in @("de", "com", "net", "org", "info", "eu", "bayern", "io", "ai")) { domchk-all "$base.$tld" }
     }
 }
 
@@ -167,8 +175,8 @@ function domchk-update {
     param([string]$SourceDir)
     if ($SourceDir -eq "--github" -or $SourceDir -eq "-Github") {
         Write-Host "🐙 Lade neuestes Release von GitHub (Only4Demo/M1K3-DomCheck)..."
-        $tmpZip = Join-Path $env:TEMP "m1k3_domchk-_gh.zip"
-        $tmpDir = Join-Path $env:TEMP "m1k3_domchk-_gh_extract"
+        $tmpZip = Join-Path $env:TEMP "m1k3_domcheck_gh.zip"
+        $tmpDir = Join-Path $env:TEMP "m1k3_domcheck_gh_extract"
         Remove-Item -Path $tmpZip, $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
         Invoke-WebRequest -Uri "https://github.com/Only4Demo/M1K3-DomCheck/archive/refs/heads/main.zip" -OutFile $tmpZip -UseBasicParsing
         Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
@@ -326,12 +334,12 @@ function domchk-info {
         $domain = $d.ToLower().Trim()
         if ($domain -notmatch '\.') { $domain = "$domain.de" }
         $ace = $idn.GetAscii($domain)
-        $url = if ($ace.EndsWith(".de")) { "https://denic.de" } else { "https://rdap.org" }
+        $url = Get-DomRdapUrl $ace
         Write-Host "🔎 RDAP-Details für ${domain}:"
         try {
             $data = Invoke-RestMethod -Uri $url -Method Get -UseBasicParsing -ErrorAction Stop
-            $status = ($data.status -join ", ")
-            Write-Host "   Status:       $status"
+            if ($data.ldhName) { Write-Host "   Domain:       $($data.ldhName)" }
+            if ($data.status)  { Write-Host "   Status:       $($data.status -join ', ')" }
             foreach ($ev in $data.events) {
                 $dt = if ($ev.eventDate.Length -ge 10) { $ev.eventDate.Substring(0,10) } else { $ev.eventDate }
                 if ($ev.eventAction -eq "registration") { Write-Host "   Registriert:  $dt" }
