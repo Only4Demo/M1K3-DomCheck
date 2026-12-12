@@ -392,14 +392,18 @@ function domchk-info {
             $data = Invoke-RestMethod -Uri $url -Method Get -UseBasicParsing -ErrorAction Stop
             if ($data.ldhName) { Write-Host "   Domain:       $($data.ldhName)" }
             if ($data.status)  { Write-Host "   Status:       $($data.status -join ', ')" }
-            if ($data.events) { foreach ($ev in $data.events) {
-                $dt = if ($ev.eventDate) { try { ([datetime]$ev.eventDate).ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss") } catch { "$($ev.eventDate)" } } else { "" }
-                if ($ev.eventAction -eq "registration") { Write-Host "   Registriert:  $dt" }
-                if ($ev.eventAction -eq "last changed") { Write-Host "   Geändert:     $dt" }
-                if ($ev.eventAction -eq "expiration")   { Write-Host "   Ablaufdatum:  $dt" }
+            if ($data.events) {
+                foreach ($ev in $data.events) {
+                    $dt = if ($ev.eventDate) { try { ([datetime]$ev.eventDate).ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss") } catch { "$($ev.eventDate)" } } else { "" }
+                    if ($ev.eventAction -eq "registration") { Write-Host "   Registriert:  $dt" }
+                    if ($ev.eventAction -eq "last changed") { Write-Host "   Geändert:     $dt" }
+                    if ($ev.eventAction -eq "expiration")   { Write-Host "   Ablaufdatum:  $dt" }
+                }
             }
-            $ns = @($data.nameservers | ForEach-Object { $_.ldhName.ToLower() }) -join ", "
-            Write-Host ("   Nameserver:   " + $(if ($ns) { $ns } else { "keine hinterlegt" }))
+            if ($data.nameservers) {
+                $ns = @($data.nameservers | Where-Object { $_.ldhName } | ForEach-Object { $_.ldhName.ToLower() }) -join ", "
+                if ($ns) { Write-Host "   Nameserver:   $ns" }
+            }
         } catch {
             if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 404) {
                 Write-Host "   ✅ Domain ist FREI (nicht registriert)."
