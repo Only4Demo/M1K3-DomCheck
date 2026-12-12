@@ -397,16 +397,16 @@ function domchk-help {
         @("1.  ", "domchk-de", " <name1[.de]> [name2 ...]", "domchk-de meinefirma beispiel.de"),
         @("2.  ", "domchk-all", " <domain1.tld> [domain2.tld ...]", "domchk-all meinefirma.com meinefirma.eu meinefirma.ai"),
         @("3.  ", "domchk-set", " [-Dach|-Tech|-Biz] <name1> [name2 ...]", "domchk-set -Dach meinefirma"),
-        @("4.  ", "domchk-info", " <domain1.tld> [domain2 ...]", "domchk-info google.com denic.de"),
+        @("4.  ", "domchk-info", " <domain1.tld> [domain2 ...]", "domchk-info only4demo.de denic.de"),
         @("5.  ", "domchk-price", " [-Dach|-Tech|-Biz] <tld|domain> [tld2 ...]", "domchk-price de com eu io ai"),
-        @("7.  ", "domchk-dns", " <domain1.tld> [domain2 ...]", "domchk-dns only4demo.de"),
-        @("8.  ", "domchk-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
+        @("6.  ", "domchk-dns", " <domain1.tld> [domain2 ...]", "domchk-dns only4demo.de"),
+        @("7.  ", "domchk-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
         @("8.  ", "domchk-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
         @("9.  ", "domchk-file", " <pfad\zur\datei.txt> [-All]", "domchk-file C:\Users\Name\Desktop\ideen.txt -All"),
         @("10. ", "domchk-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]", "domchk-gen 6 15 -Hack de -Real -Check"),
         @("11. ", "domchk-export", " <csv|json> { <befehl> }", "domchk-export csv { domchk-set meinefirma }"),
-        @("14. ", "domchk-version", "", "domchk-version"),
-        @("14. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
+        @("12. ", "domchk-version", "", "domchk-version"),
+        @("13. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
         @("14. ", "domchk-help", "", "domchk-help")
     )
     foreach ($it in $items) {
