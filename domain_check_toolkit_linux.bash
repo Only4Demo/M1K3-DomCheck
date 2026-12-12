@@ -396,13 +396,13 @@ import json, sys
 data = json.load(open(sys.argv[1]))
 print("   Domain:      ", data.get("ldhName", sys.argv[2]))
 print("   Status:      ", ", ".join(data.get("status", [])))
-for ev in data.get("events", []):
+for ev in (data.get("events") or []):
     act = ev.get("eventAction")
     dt = ev.get("eventDate", "")[:19].replace("T", " ")
     if act == "registration": print("   Registriert: ", dt)
     elif act == "last changed": print("   Geändert:    ", dt)
     elif act == "expiration": print("   Ablauf:      ", dt)
-ns = [n.get("ldhName") for n in data.get("nameservers", []) if n.get("ldhName")]
+ns = [n.get("ldhName") for n in (data.get("nameservers") or []) if n.get("ldhName")]
 if ns: print("   Nameserver:  ", ", ".join(ns))
 ' "$tmp" "$dom"
         else

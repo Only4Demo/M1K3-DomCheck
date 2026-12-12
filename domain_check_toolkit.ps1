@@ -349,8 +349,8 @@ function domchk-info {
             $data = Invoke-RestMethod -Uri $url -Method Get -UseBasicParsing -ErrorAction Stop
             if ($data.ldhName) { Write-Host "   Domain:       $($data.ldhName)" }
             if ($data.status)  { Write-Host "   Status:       $($data.status -join ', ')" }
-            foreach ($ev in $data.events) {
-                $dt = try { ([datetime]$ev.eventDate).ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss") } catch { "$($ev.eventDate)" }
+            if ($data.events) { foreach ($ev in $data.events) {
+                $dt = if ($ev.eventDate) { try { ([datetime]$ev.eventDate).ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss") } catch { "$($ev.eventDate)" } } else { "" }
                 if ($ev.eventAction -eq "registration") { Write-Host "   Registriert:  $dt" }
                 if ($ev.eventAction -eq "last changed") { Write-Host "   Geändert:     $dt" }
                 if ($ev.eventAction -eq "expiration")   { Write-Host "   Ablaufdatum:  $dt" }
