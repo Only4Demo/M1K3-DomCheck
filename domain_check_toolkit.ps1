@@ -235,20 +235,31 @@ function domchk-update {
 
 function domchk-help {
     $v = Get-DomChkVersion
-    Write-Host "🌐 M1K3-DomCheck $v – Befehlsübersicht (PowerShell)" -ForegroundColor Cyan
-    Write-Host "Hinweis: AI GENERATED (Mit KI-Unterstützung erstellt)" -ForegroundColor DarkGray
-    Write-Host ""
-    Write-Host "  domchk-de <name1[.de]> [name2 ...]       .de-Domains via DENIC RDAP prüfen (inkl. Umlauten)"
-    Write-Host "  domchk-all <domain1.tld> [domain2 ...]   Beliebige TLDs prüfen (.de, .com, .eu, .io, .ai, .bayern ...)"
-    Write-Host "  domchk-set <name1> [name2 ...]           Prüft .de, .com, .net, .org, .info, .eu, .bayern, .io, .ai"
-    Write-Host "  domchk-info <domain1.tld> [domain2 ...]  RDAP-Details (Status, Daten, Nameserver) anzeigen"
-    Write-Host "  domchk-combo `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]  Wortlisten kombinieren & prüfen"
-    Write-Host "  domchk-th `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]     Serienabfrage & Export"
-    Write-Host "  domchk-file <datei.txt> [-All]           Domain-Liste aus Datei prüfen & exportieren"
-    Write-Host "  domchk-gen <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]  Kunstwörter generieren"
-    Write-Host "  domchk-version                           Installierte Toolkit-Version anzeigen"
-    Write-Host "  domchk-update [pfad | -Github]           Toolkit vom NAS/Ordner oder GitHub aktualisieren"
-    Write-Host "  domchk-help                              Diese Hilfe anzeigen"
+    Write-Host "🌐 M1K3-DomCheck ($v) – BEFEHLE (AI GENERATED)" -ForegroundColor Cyan
+    Write-Host "======================================================================"
+    Write-Host "1.  domchk-de <name1[.de]> [name2 ...]"
+    Write-Host "    Beispiel:  domchk-de meinefirma beispiel.de"
+    Write-Host "2.  domchk-all <domain1.tld> [domain2.tld ...]"
+    Write-Host "    Beispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai"
+    Write-Host "3.  domchk-set <name1> [name2 ...]"
+    Write-Host "    Beispiel:  domchk-set meinefirma"
+    Write-Host "4.  domchk-info <domain1.tld> [domain2 ...]"
+    Write-Host "    Beispiel:  domchk-info google.com denic.de"
+    Write-Host "5.  domchk-combo `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]"
+    Write-Host "    Beispiel:  domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""
+    Write-Host "6.  domchk-th `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]"
+    Write-Host "    Beispiel:  domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""
+    Write-Host "7.  domchk-file <pfad\zur\datei.txt> [-All]"
+    Write-Host "    Beispiel:  domchk-file C:\Users\Name\Desktop\ideen.txt -All"
+    Write-Host "8.  domchk-gen <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-All]"
+    Write-Host "    Beispiel:  domchk-gen 6 15 -Hack de -Real -Check"
+    Write-Host "9.  domchk-version"
+    Write-Host "    Beispiel:  domchk-version"
+    Write-Host "10. domchk-update [C:\Pfad | -Github]"
+    Write-Host "    Beispiel:  domchk-update -Github"
+    Write-Host "11. domchk-help"
+    Write-Host "    Beispiel:  domchk-help"
+    Write-Host "======================================================================"
 }
 
 # 8. Deutscher Kunstwort- & Markennamen-Generator (Länge n)

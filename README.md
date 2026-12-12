@@ -13,7 +13,19 @@ Kompatibel mit:
 
 ---
 
-## 🚀 Erstinstallation & Bereinigung (vom NAS oder lokal)
+## 🚀 Erstinstallation & Bereinigung
+
+### Option A: Direkt über GitHub (ohne NAS)
+**macOS & Linux:**
+```bash
+git clone https://github.com/Only4Demo/M1K3-DomCheck.git /tmp/M1K3-DomCheck && bash /tmp/M1K3-DomCheck/install.sh && rm -rf /tmp/M1K3-DomCheck
+```
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/Only4Demo/M1K3-DomCheck.git "\$env:TEMP\M1K3-DomCheck"; & "\(env:TEMP\M1K3-DomCheck\install.ps1"; Remove-Item "\)env:TEMP\M1K3-DomCheck" -Recurse -Force
+```
+
+### Option B: Vom NAS oder lokalen Ordner
 
 ### macOS & Linux
 1. Im Terminal einmalig `install.sh` direkt aus dem Ordner `_M1K3-DomCheck` (z. B. vom eingehängten NAS) starten:
