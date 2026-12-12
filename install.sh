@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# AI GENERATED (Created with AI assistance)
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TARGET_DIR="$HOME/.domcheck"
+
+echo "🧹 Bereinige alte Dateien, Ordner und Shell-Einträge..."
+mkdir -p "$TARGET_DIR"
+rm -f "$TARGET_DIR"/checkdom*.zsh
+
+cp -f "$SCRIPT_DIR"/*.zsh "$SCRIPT_DIR"/*.bash "$SCRIPT_DIR"/*.md "$SCRIPT_DIR"/*.txt "$SCRIPT_DIR"/install.sh "$TARGET_DIR/" 2>/dev/null || true
+chmod +x "$TARGET_DIR/install.sh"
+echo "$SCRIPT_DIR" > "$TARGET_DIR/.source_path"
+
+# Alte Backup-Ordner & lose Skriptdateien auf dem System entfernen (außer dem aktuellen Quellordner)
+for base in "$HOME" "$HOME/Desktop" "$HOME/Schreibtisch" "$HOME/Downloads"; do
+  for old_item in "Domain_Check_Backups" "_DomainCheckBackup" "_DomCheckSAFE" "_M1K3-DomCheck" "domain_check_toolkit.zsh"; do
+    candidate="$base/$old_item"
+    if [ -e "$candidate" ] && [ "$candidate" != "$SCRIPT_DIR" ]; then
+      rm -rf "$candidate"
+      echo "🗑️  Altlast entfernt: $candidate"
+    fi
+  done
+done
+
+OS_TYPE="$(uname -s)"
+if [ "$OS_TYPE" = "Darwin" ]; then
+  ACTIVE_FILE="$TARGET_DIR/domain_check_toolkit.zsh"
+else
+  ACTIVE_FILE="$TARGET_DIR/domain_check_toolkit_linux.bash"
+fi
+
+# Alte Funktionsblöcke (sowohl checkdom* als auch domcheck*) aus allen RC-Dateien entfernen
+for rc in "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile"; do
+  if [ -f "$rc" ]; then
+    python3 -c '
+import sys, re
+p = sys.argv[1]
+with open(p, "r", encoding="utf-8") as f: t = f.read()
+t = re.sub(r"# ={10,}.*", "", t, flags=re.DOTALL)
+t = re.sub(r"# >>> DOMCHECK TOOLKIT >>>.*?# <<< DOMCHECK TOOLKIT <<<\n*", "", t, flags=re.DOTALL)
+for fn in ["checkdomain", "checkdomde", "checkdomall", "checkdomset", "checkdomth", "checkdomfile", "checkdomhelp", "checkdomupdate", "domcheckde", "domcheckall", "domcheckset", "domcheckth", "domcheckfile", "domcheckhelp", "domcheckupdate", "_get_domcheck_outdir"]:
+    t = re.sub(rf"(#[^\n]*\n)?{fn}\(\) \{{.*?\n\}}\n*", "", t, flags=re.DOTALL)
+with open(p, "w", encoding="utf-8") as f: f.write(t.rstrip() + "\n")
+' "$rc" 2>/dev/null || true
+  fi
+done
+
+if [ -n "$ZSH_VERSION" ] || [[ "$SHELL" == */zsh ]]; then
+  RC_FILE="$HOME/.zshrc"
+elif [ "$OS_TYPE" = "Darwin" ] && [ -f "$HOME/.bash_profile" ]; then
+  RC_FILE="$HOME/.bash_profile"
+else
+  RC_FILE="$HOME/.bashrc"
+fi
+
+touch "$RC_FILE"
+cat << RC_EOF >> "$RC_FILE"
+
+# >>> DOMCHECK TOOLKIT >>>
+[ -f "$ACTIVE_FILE" ] && source "$ACTIVE_FILE"
+# <<< DOMCHECK TOOLKIT <<<
+RC_EOF
+
+echo "✅ Installation nach $TARGET_DIR abgeschlossen! Eingebunden in: $RC_FILE"
