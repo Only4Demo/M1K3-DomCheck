@@ -206,7 +206,7 @@ domchk-update() {
     local tmp_zip="/tmp/m1k3_domcheck_gh.zip"
     local tmp_dir="/tmp/m1k3_domcheck_gh_extract"
     rm -rf "$tmp_zip" "$tmp_dir"
-    /usr/bin/curl -sL "https://github.com" -o "$tmp_zip"
+    /usr/bin/curl -sL "https://github.com/Only4Demo/M1K3-DomCheck/archive/refs/heads/main.zip" -o "$tmp_zip"
     /usr/bin/unzip -q "$tmp_zip" -d "$tmp_dir"
     local extracted=$(find "$tmp_dir" -maxdepth 1 -type d -name "M1K3-DomCheck-*" | head -n 1)
     if [ -n "$extracted" ] && [ -f "$extracted/install.sh" ]; then

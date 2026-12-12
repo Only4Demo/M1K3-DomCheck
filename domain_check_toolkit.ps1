@@ -170,7 +170,7 @@ function domchk-update {
         $tmpZip = Join-Path $env:TEMP "m1k3_domchk-_gh.zip"
         $tmpDir = Join-Path $env:TEMP "m1k3_domchk-_gh_extract"
         Remove-Item -Path $tmpZip, $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
-        Invoke-WebRequest -Uri "https://github.com" -OutFile $tmpZip -UseBasicParsing
+        Invoke-WebRequest -Uri "https://github.com/Only4Demo/M1K3-DomCheck/archive/refs/heads/main.zip" -OutFile $tmpZip -UseBasicParsing
         Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
         $ext = Get-ChildItem -Path $tmpDir -Directory | Select-Object -First 1
         if ($ext -and (Test-Path (Join-Path $ext.FullName "install.ps1"))) {
