@@ -11,7 +11,7 @@ function Get-DomCheckOutDir {
 
 function Get-HttpStatusCode([string]$Url) {
     try {
-        $resp = Invoke-WebRequest -Uri $Url -Method Get -UseBasicParsing -ErrorAction Stop
+        $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{"User-Agent"="M1K3-DomCheck/1.3"} -UseBasicParsing -ErrorAction Stop
         return [int]$resp.StatusCode
     } catch {
         if ($_.Exception.Response) { return [int]$_.Exception.Response.StatusCode }
