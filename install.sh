@@ -9,7 +9,7 @@ echo "🧹 Bereinige alte Dateien, Ordner und Shell-Einträge..."
 mkdir -p "$TARGET_DIR"
 rm -f "$TARGET_DIR"/checkdom*.zsh
 
-cp -f "$SCRIPT_DIR"/*.zsh "$SCRIPT_DIR"/*.bash "$SCRIPT_DIR"/*.md "$SCRIPT_DIR"/*.txt "$SCRIPT_DIR"/install.sh "$TARGET_DIR/" 2>/dev/null || true
+cp -f "$SCRIPT_DIR"/*.zsh "$SCRIPT_DIR"/*.bash "$SCRIPT_DIR"/*.md "$SCRIPT_DIR"/*.txt "$SCRIPT_DIR"/VERSION "$SCRIPT_DIR"/install.sh "$TARGET_DIR/" 2>/dev/null || true
 chmod +x "$TARGET_DIR/install.sh"
 echo "$SCRIPT_DIR" > "$TARGET_DIR/.source_path"
 
