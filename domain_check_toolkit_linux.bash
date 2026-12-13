@@ -98,6 +98,13 @@ except Exception:
       if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
+    if [[ "$ace_domain" == *.at || "$ace_domain" == *.ag || "$ace_domain" == *.it || "$ace_domain" == *.tv || "$ace_domain" == *.tech ]]; then
+      local wh="whois.nic.${ace_domain##*.}"
+      [[ "$ace_domain" == *.tv ]] && wh="tvwhois.verisign-grs.com"
+      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
+      if echo "$w" | command grep -qiE "nothing found|NOT FOUND|AVAILABLE|No match for|is free|DOMAIN NOT FOUND"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
     case "$ace_domain" in
         *.nl) wh="whois.domain-registry.nl" ;;
         *.gg) wh="whois.gg" ;;
@@ -140,6 +147,13 @@ except Exception:
     if [[ "$ace_domain" == *.cc ]]; then
       local w=$(whois -h ccwhois.verisign-grs.com "$ace_domain" 2>/dev/null)
       if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
+    if [[ "$ace_domain" == *.at || "$ace_domain" == *.ag || "$ace_domain" == *.it || "$ace_domain" == *.tv || "$ace_domain" == *.tech ]]; then
+      local wh="whois.nic.${ace_domain##*.}"
+      [[ "$ace_domain" == *.tv ]] && wh="tvwhois.verisign-grs.com"
+      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
+      if echo "$w" | command grep -qiE "nothing found|NOT FOUND|AVAILABLE|No match for|is free|DOMAIN NOT FOUND"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
     case "$ace_domain" in
@@ -191,6 +205,13 @@ except Exception:
     if [[ "$ace_domain" == *.cc ]]; then
       local w=$(whois -h ccwhois.verisign-grs.com "$ace_domain" 2>/dev/null)
       if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
+    if [[ "$ace_domain" == *.at || "$ace_domain" == *.ag || "$ace_domain" == *.it || "$ace_domain" == *.tv || "$ace_domain" == *.tech ]]; then
+      local wh="whois.nic.${ace_domain##*.}"
+      [[ "$ace_domain" == *.tv ]] && wh="tvwhois.verisign-grs.com"
+      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
+      if echo "$w" | command grep -qiE "nothing found|NOT FOUND|AVAILABLE|No match for|is free|DOMAIN NOT FOUND"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
     case "$ace_domain" in
@@ -271,6 +292,13 @@ except Exception:
     if [[ "$ace_domain" == *.cc ]]; then
       local w=$(whois -h ccwhois.verisign-grs.com "$ace_domain" 2>/dev/null)
       if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
+    if [[ "$ace_domain" == *.at || "$ace_domain" == *.ag || "$ace_domain" == *.it || "$ace_domain" == *.tv || "$ace_domain" == *.tech ]]; then
+      local wh="whois.nic.${ace_domain##*.}"
+      [[ "$ace_domain" == *.tv ]] && wh="tvwhois.verisign-grs.com"
+      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
+      if echo "$w" | command grep -qiE "nothing found|NOT FOUND|AVAILABLE|No match for|is free|DOMAIN NOT FOUND"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
     case "$ace_domain" in
