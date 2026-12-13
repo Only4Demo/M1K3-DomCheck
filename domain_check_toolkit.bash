@@ -46,26 +46,43 @@ except Exception:
       continue
     fi
 
+    if [[ "$ace_domain" =~ \.(nl|gg|fr|pl|se|uk|cc)$ ]]; then
+      local wh=""
+      case "$ace_domain" in
+        *.nl) wh="whois.domain-registry.nl" ;;
+        *.gg) wh="whois.gg" ;;
+        *.fr) wh="whois.nic.fr" ;;
+        *.pl) wh="whois.dns.pl" ;;
+        *.se) wh="whois.iis.se" ;;
+        *.uk) wh="whois.nic.uk" ;;
+        *.cc) wh="https://verisign-grs.com" ;;
+      esac
+      local w_out=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
+      if echo "$w_out" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match for|not registered"; then
+        echo "✅ ${domain} ist FREI"
+      else
+        echo "❌ ${domain} ist BELEGT"
+      fi
+      continue
+    fi
+    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
+      local ns_out=$(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null)
+      if [[ -n "$ns_out" ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
+      continue
+    fi
+
     local target="https://"
     case "$ace_domain" in
-      *.com|*.net|*.tv|*.cc) target="${target}rdap.verisign.com/${ace_domain##*.}/v1/domain/${ace_domain}" ;;
+      *.com|*.net|*.tv) target="${target}rdap.verisign.com/${ace_domain##*.}/v1/domain/${ace_domain}" ;;
       *.org) target="${target}rdap.publicinterestregistry.org/rdap/domain/${ace_domain}" ;;
       *.info|*.io|*.ai|*.sh|*.me|*.digital|*.gmbh|*.company|*.group) target="${target}rdap.identitydigital.services/rdap/domain/${ace_domain}" ;;
       *.tech|*.cloud|*.co) target="${target}rdap.centralnic.com/${ace_domain##*.}/domain/${ace_domain}" ;;
       *.at) target="${target}rdap.nic.at/domain/${ace_domain}" ;;
       *.ch|*.li) target="${target}rdap.nic.ch/domain/${ace_domain}" ;;
       *.it) target="${target}rdap.nic.it/domain/${ace_domain}" ;;
-      *.fr) target="${target}rdap.nic.fr/domain/${ace_domain}" ;;
-      *.pl) target="${target}rdap.dns.pl/domain/${ace_domain}" ;;
-      *.se) target="${target}rdap.iip.se/domain/${ace_domain}" ;;
-      *.uk) target="${target}rdap.nominet.uk/domain/${ace_domain}" ;;
       *) target="${target}rdap.org/domain/${ace_domain}" ;;
     esac
     local code=$(/usr/bin/curl -s -L -o /dev/null -w "%{http_code}" "$target")
-    if [[ "$code" == "429" ]]; then
-      sleep 1.5
-      code=$(/usr/bin/curl -s -L -o /dev/null -w "%{http_code}" "$target")
-    fi
     case "$code" in
       404) echo "✅ ${domain} ist FREI" ;;
       200) echo "❌ ${domain} ist BELEGT" ;;

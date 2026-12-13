@@ -123,25 +123,23 @@ function domchk-all {
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $whoisHost" }
             continue
         }
-        if ($aceDomain.EndsWith(".nl")) {
+        if ($aceDomain -match '\.(nl|gg|fr|pl|se|uk|cc)$') {
+            $wh = switch ($aceDomain.Split('.')[-1]) {
+                "nl" { "whois.domain-registry.nl" }
+                "gg" { "whois.gg" }
+                "fr" { "whois.nic.fr" }
+                "pl" { "whois.dns.pl" }
+                "se" { "whois.iis.se" }
+                "uk" { "whois.nic.uk" }
+                "cc" { "https://verisign-grs.com" }
+            }
             try {
-                $c = New-Object System.Net.Sockets.TcpClient("whois.domain-registry.nl", 43)
+                $c = New-Object System.Net.Sockets.TcpClient($wh, 43)
                 $s = $c.GetStream(); $w = New-Object System.IO.StreamWriter($s); $w.WriteLine($aceDomain); $w.Flush()
                 $r = New-Object System.IO.StreamReader($s); $wOut = $r.ReadToEnd(); $c.Close()
-                if ($wOut -match "(?i)is free") { Write-Host "✅ $domain ist FREI" }
-                elseif ($wOut -match "(?i)Status:\s*active|Domain name:") { Write-Host "❌ $domain ist BELEGT" }
-                else { Write-Host "❓ $domain -> Fehler/Limit bei SIDN" }
-            } catch { Write-Host "❓ $domain -> Verbindungsfehler bei SIDN" }
-            continue
-        }
-        if ($aceDomain.EndsWith(".gg")) {
-            try {
-                $c = New-Object System.Net.Sockets.TcpClient("whois.gg", 43)
-                $s = $c.GetStream(); $w = New-Object System.IO.StreamWriter($s); $w.WriteLine($aceDomain); $w.Flush()
-                $r = New-Object System.IO.StreamReader($s); $wOut = $r.ReadToEnd(); $c.Close()
-                if ($wOut -match "(?i)NOT FOUND|No Object Found") { Write-Host "✅ $domain ist FREI" }
+                if ($wOut -match "(?i)is free|NOT FOUND|No Object Found|No entries found|No match for|not registered") { Write-Host "✅ $domain ist FREI" }
                 else { Write-Host "❌ $domain ist BELEGT" }
-            } catch { Write-Host "❓ $domain -> Verbindungsfehler bei whois.gg" }
+            } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $wh" }
             continue
         }
         if ($aceDomain -match '\.(to|es)$') {
