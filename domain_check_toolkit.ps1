@@ -22,7 +22,7 @@ function Get-HttpStatusCode([string]$Url) {
     for ($attempt = 1; $attempt -le 2; $attempt++) {
         try {
             $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ "User-Agent"="M1K3-DomCheck/2.5"; "Accept"="application/rdap+json" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
-            if ($Url -match "denic\.de" -and $resp.Content -match '"status"\s*:\s*\[\s*"free"') { return 404 }
+            if ($Url -match "denic\.de" -and $resp.Content -match '"free"') { return 404 }
             return [int]$resp.StatusCode
         } catch {
             $code = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
@@ -64,7 +64,7 @@ function Invoke-domchkdeCore {
             Write-Host "❓ $domain -> Ungültiger Umlaut-/Domainname"; continue
         }
         if ($aceDomain -notmatch '^[a-z0-9]([a-z0-9-]*[a-z0-9])?\.de$') { Write-Host "❓ $domain -> Ungültig (nur .de erlaubt)"; continue }
-        $code = Get-HttpStatusCode ($baseUrl + $aceDomain)
+        $code = Get-HttpStatusCode (Get-DomRdapUrl $aceDomain)
         switch ($code) {
             404 { Write-Host "✅ $domain ist FREI" }
             200 { Write-Host "❌ $domain ist BELEGT" }
@@ -126,7 +126,7 @@ function Invoke-domchkallCore {
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $whoisHost" }
             continue
         }
-        if ($aceDomain -match '\.(nl|gg|fr|pl|se|uk|cc|at|ag|it|tv|tech|co|cloud|ch)$') {
+        if ($aceDomain -match '\.(nl|gg|fr|pl|se|uk|cc|at|ag|it|tv|tech|cloud|ch)$') {
             $wh = switch ($aceDomain.Split('.')[-1]) {
                 "nl"    { "whois.domain-registry.nl" }
                 "gg"    { "whois.gg" }
@@ -134,12 +134,12 @@ function Invoke-domchkallCore {
                 "pl"    { "whois.dns.pl" }
                 "se"    { "whois.iis.se" }
                 "uk"    { "whois.nic.uk" }
+                "cc"    { "ccwhois.verisign-grs.com" }
                 "at"    { "whois.nic.at" }
                 "ag"    { "whois.nic.ag" }
                 "it"    { "whois.nic.it" }
                 "tv"    { "tvwhois.verisign-grs.com" }
                 "tech"  { "whois.nic.tech" }
-                "co"    { "whois.nic.co" }
                 "cloud" { "whois.nic.cloud" }
                 "ch"    { "whois.nic.ch" }
             }
@@ -147,12 +147,13 @@ function Invoke-domchkallCore {
                 $tcp = New-Object System.Net.Sockets.TcpClient($wh, 43)
                 $stream = $tcp.GetStream()
                 $writer = New-Object System.IO.StreamWriter($stream)
+                $writer.NewLine = "`r`n"
                 $writer.WriteLine($aceDomain)
                 $writer.Flush()
                 $reader = New-Object System.IO.StreamReader($stream)
                 $wOut = $reader.ReadToEnd()
                 $tcp.Close()
-                if ($wOut -match "(?i)No Object Found|NOT FOUND|AVAILABLE|No match for|is free|nothing found|No information available|do not have an entry") { Write-Host "✅ $domain ist FREI" }
+                if ($wOut -match "(?i)No Object Found|NOT FOUND|AVAILABLE|No match|is free|nothing found|No information available|do not have an entry") { Write-Host "✅ $domain ist FREI" }
                 else { Write-Host "❌ $domain ist BELEGT" }
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $wh" }
             continue
@@ -174,7 +175,7 @@ function Invoke-domchkallCore {
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei EURid" }
             continue
         }
-        $code = Get-HttpStatusCode ($baseUrl + $aceDomain)
+        $code = Get-HttpStatusCode (Get-DomRdapUrl $aceDomain)
         switch ($code) {
             404 { Write-Host "✅ $domain ist FREI" }
             200 { Write-Host "❌ $domain ist BELEGT" }
