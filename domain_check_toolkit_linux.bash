@@ -14,6 +14,7 @@ _domchk_de_core() {
     echo "Verwendung: domchk-de <domain1[.de]> [domain2[.de] ...]"
     return 1
   fi
+  local base_url="https://rdap.denic.de/domain/"
   for domain in "$@"; do
     domain=$(python3 -c 'import sys; print(sys.argv[1].strip().lower())' "$domain" 2>/dev/null || echo "$domain" | tr '[:upper:]' '[:lower:]')
     [[ "$domain" != *.* ]] && domain="${domain}.de"
@@ -32,199 +33,13 @@ except Exception:
       continue
     fi
 
-    if [[ "$ace_domain" == *.at || "$ace_domain" == *.ag || "$ace_domain" == *.it || "$ace_domain" == *.tv ]]; then
-      local wh="whois.nic.${ace_domain##*.}"
-      [[ "$ace_domain" == *.tv ]] && wh="tvwhois.verisign-grs.com"
-      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | command grep -qiE "nothing found|NOT FOUND|AVAILABLE|No match for|is free"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.nl ]]; then
-      local nl_out=$(whois -h whois.domain-registry.nl "$ace_domain" 2>/dev/null)
-      if echo "$nl_out" | grep -qi "is free"; then echo "✅ ${domain} ist FREI"
-      elif echo "$nl_out" | grep -qiE "Status:[[:space:]]*active|Domain name:"; then echo "❌ ${domain} ist BELEGT"
-      else echo "❓ ${domain} -> Fehler/Limit bei SIDN"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.gg ]]; then
-      local gg_out=$(whois -h whois.gg "$ace_domain" 2>/dev/null)
-      if echo "$gg_out" | grep -qiE "NOT FOUND|No Object Found"; then echo "✅ ${domain} ist FREI"
-      else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
-      local ns_out=$(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null)
-      if [[ -n "$ns_out" ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
-      continue
+    local raw=$(/usr/bin/curl -s -H "Accept: application/rdap+json" -A "M1K3-DomCheck/2.5" -w "\n%{http_code}" "${base_url}${ace_domain}")
+    local code="${raw##*$'\n'}"
+    local body="${raw%$'\n'*}"
+    if [[ "$code" == "200" ]] && echo "$body" | command grep -q '"free"'; then
+      code="404"
     fi
 
-    if [[ "$ace_domain" =~ \.(nl|gg|fr|pl|se|uk|cc)$ ]]; then
-      local wh=""
-      if [[ "$ace_domain" == *.nl || "$ace_domain" == *.gg || "$ace_domain" == *.fr || "$ace_domain" == *.pl || "$ace_domain" == *.se || "$ace_domain" == *.uk ]]; then
-      local wh="whois.nic.${ace_domain##*.}"
-      [[ "$ace_domain" == *.nl ]] && wh="whois.domain-registry.nl"
-      [[ "$ace_domain" == *.gg ]] && wh="whois.gg"
-      [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
-      [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
-      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | command grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
-      if [[ -n $(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null) ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.cc ]]; then
-      local w=$(whois -h ccwhois.verisign-grs.com "$ace_domain" 2>/dev/null)
-      if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.nl || "$ace_domain" == *.gg || "$ace_domain" == *.fr || "$ace_domain" == *.pl || "$ace_domain" == *.se || "$ace_domain" == *.uk ]]; then
-      local wh="whois.nic.${ace_domain##*.}"
-      [[ "$ace_domain" == *.nl ]] && wh="whois.domain-registry.nl"
-      [[ "$ace_domain" == *.gg ]] && wh="whois.gg"
-      [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
-      [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
-      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | command grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
-      if [[ -n $(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null) ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.cc ]]; then
-      local w=$(whois -h ccwhois.verisign-grs.com "$ace_domain" 2>/dev/null)
-      if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.at || "$ace_domain" == *.ag || "$ace_domain" == *.it || "$ace_domain" == *.tv || "$ace_domain" == *.tech ]]; then
-      local wh="whois.nic.${ace_domain##*.}"
-      [[ "$ace_domain" == *.tv ]] && wh="tvwhois.verisign-grs.com"
-      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | command grep -qiE "nothing found|NOT FOUND|AVAILABLE|No match for|is free|DOMAIN NOT FOUND"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    case "$ace_domain" in
-        *.nl) wh="whois.domain-registry.nl" ;;
-        *.gg) wh="whois.gg" ;;
-        *.fr) wh="whois.nic.fr" ;;
-        *.pl) wh="whois.dns.pl" ;;
-        *.se) wh="whois.iis.se" ;;
-        *.uk) wh="whois.nic.uk" ;;
-        *.cc) wh="ccwhois.verisign-grs.com" ;;
-      esac
-      local w_out=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w_out" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match for|not registered"; then
-        echo "✅ ${domain} ist FREI"
-      else
-        echo "❌ ${domain} ist BELEGT"
-      fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
-      local ns_out=$(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null)
-      if [[ -n "$ns_out" ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
-      continue
-    fi
-
-    if [[ "$ace_domain" =~ \.(nl|gg|fr|pl|se|uk)$ ]]; then
-      local wh=""
-      if [[ "$ace_domain" == *.nl || "$ace_domain" == *.gg || "$ace_domain" == *.fr || "$ace_domain" == *.pl || "$ace_domain" == *.se || "$ace_domain" == *.uk ]]; then
-      local wh="whois.nic.${ace_domain##*.}"
-      [[ "$ace_domain" == *.nl ]] && wh="whois.domain-registry.nl"
-      [[ "$ace_domain" == *.gg ]] && wh="whois.gg"
-      [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
-      [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
-      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | command grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
-      if [[ -n $(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null) ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.cc ]]; then
-      local w=$(whois -h ccwhois.verisign-grs.com "$ace_domain" 2>/dev/null)
-      if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.at || "$ace_domain" == *.ag || "$ace_domain" == *.it || "$ace_domain" == *.tv || "$ace_domain" == *.tech ]]; then
-      local wh="whois.nic.${ace_domain##*.}"
-      [[ "$ace_domain" == *.tv ]] && wh="tvwhois.verisign-grs.com"
-      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | command grep -qiE "nothing found|NOT FOUND|AVAILABLE|No match for|is free|DOMAIN NOT FOUND"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    case "$ace_domain" in
-        *.nl) wh="whois.domain-registry.nl" ;;
-        *.gg) wh="whois.gg" ;;
-        *.fr) wh="whois.nic.fr" ;;
-        *.pl) wh="whois.dns.pl" ;;
-        *.se) wh="whois.iis.se" ;;
-        *.uk) wh="whois.nic.uk" ;;
-      esac
-      local w_out=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w_out" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match for|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
-      local ns_out=$(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null)
-      if [[ -n "$ns_out" ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
-      continue
-    fi
-    if [[ "$ace_domain" =~ \.(nl|gg|fr|pl|se|uk)$ ]]; then
-      local wh="whois.nic.${ace_domain##*.}"
-      [[ "$ace_domain" == *.nl ]] && wh="whois.domain-registry.nl"
-      [[ "$ace_domain" == *.gg ]] && wh="whois.gg"
-      [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
-      [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
-      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | command grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
-      if [[ -n $(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null) ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
-      continue
-    fi
-    local target="https://"
-    if [[ "$ace_domain" == *.nl || "$ace_domain" == *.gg || "$ace_domain" == *.fr || "$ace_domain" == *.pl || "$ace_domain" == *.se || "$ace_domain" == *.uk ]]; then
-      local wh="whois.nic.${ace_domain##*.}"
-      [[ "$ace_domain" == *.nl ]] && wh="whois.domain-registry.nl"
-      [[ "$ace_domain" == *.gg ]] && wh="whois.gg"
-      [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
-      [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
-      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | command grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
-      if [[ -n $(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null) ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.cc ]]; then
-      local w=$(whois -h ccwhois.verisign-grs.com "$ace_domain" 2>/dev/null)
-      if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    if [[ "$ace_domain" == *.at || "$ace_domain" == *.ag || "$ace_domain" == *.it || "$ace_domain" == *.tv || "$ace_domain" == *.tech ]]; then
-      local wh="whois.nic.${ace_domain##*.}"
-      [[ "$ace_domain" == *.tv ]] && wh="tvwhois.verisign-grs.com"
-      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | command grep -qiE "nothing found|NOT FOUND|AVAILABLE|No match for|is free|DOMAIN NOT FOUND"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
-      continue
-    fi
-    case "$ace_domain" in
-      *.com|*.net|*.tv|*.cc) target="${target}rdap.verisign.com/${ace_domain##*.}/v1/domain/${ace_domain}" ;;
-      *.org) target="${target}rdap.publicinterestregistry.org/rdap/domain/${ace_domain}" ;;
-      *.info|*.io|*.ai|*.sh|*.me|*.digital|*.gmbh|*.company|*.group) target="${target}rdap.identitydigital.services/rdap/domain/${ace_domain}" ;;
-      *.tech|*.cloud|*.co) target="${target}rdap.centralnic.com/${ace_domain##*.}/domain/${ace_domain}" ;;
-      *.at) target="${target}rdap.nic.at/domain/${ace_domain}" ;;
-      *.ch|*.li) target="${target}rdap.nic.ch/domain/${ace_domain}" ;;
-      *.it) target="${target}rdap.nic.it/domain/${ace_domain}" ;;
-      *) target="${target}rdap.org/domain/${ace_domain}" ;;
-    esac
-    local code=$(/usr/bin/curl -s -L -H "Accept: application/rdap+json" -o /dev/null -w "%{http_code}" "$target")
     case "$code" in
       404) echo "✅ ${domain} ist FREI" ;;
       200) echo "❌ ${domain} ist BELEGT" ;;
