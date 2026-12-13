@@ -153,7 +153,7 @@ function Invoke-domchkallCore {
                 $reader = New-Object System.IO.StreamReader($stream)
                 $wOut = $reader.ReadToEnd()
                 $tcp.Close()
-                if ($wOut -match "(?i)No Object Found|NOT FOUND|AVAILABLE|No match|is free|nothing found|No information available|do not have an entry") { Write-Host "✅ $domain ist FREI" }
+                if ($wOut -match "(?i)No Object Found|NOT FOUND|Status:\s*AVAILABLE|No match|is free|nothing found|No information available|do not have an entry") { Write-Host "✅ $domain ist FREI" }
                 else { Write-Host "❌ $domain ist BELEGT" }
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $wh" }
             continue
