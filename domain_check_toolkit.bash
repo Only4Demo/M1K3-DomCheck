@@ -261,10 +261,15 @@ except Exception:
       continue
     fi
     case "$ace_domain" in
-      *.com) target="${target}rdap.verisign.com/com/v1/domain/${ace_domain}" ;;
-      *.net) target="${target}rdap.verisign.com/net/v1/domain/${ace_domain}" ;;
+      *.com|*.net|*.tv) target="${target}rdap.verisign.com/${ace_domain##*.}/v1/domain/${ace_domain}" ;;
       *.org) target="${target}rdap.publicinterestregistry.org/rdap/domain/${ace_domain}" ;;
-      *.info|*.io|*.ai) target="${target}rdap.identitydigital.services/rdap/domain/${ace_domain}" ;;
+      *.info|*.io|*.ai|*.sh|*.me|*.digital|*.gmbh|*.company|*.group) target="${target}rdap.identitydigital.services/rdap/domain/${ace_domain}" ;;
+      *.dev|*.app) target="${target}www.registry.google/rdap/domain/${ace_domain}" ;;
+      *.tech|*.cloud|*.co) target="${target}rdap.centralnic.com/${ace_domain##*.}/domain/${ace_domain}" ;;
+      *.at) target="${target}rdap.nic.at/domain/${ace_domain}" ;;
+      *.ch|*.li) target="${target}rdap.nic.ch/domain/${ace_domain}" ;;
+      *.it) target="${target}rdap.nic.it/domain/${ace_domain}" ;;
+      *.ag) target="${target}rdap.nic.ag/domain/${ace_domain}" ;;
       *) target="${target}rdap.org/domain/${ace_domain}" ;;
     esac
     local code=$(/usr/bin/curl -s -L -o /dev/null -w "%{http_code}" "$target")
