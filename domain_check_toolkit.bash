@@ -599,15 +599,19 @@ for x in sorted(sel): print(x)
   for item in "${items[@]}"; do
     ((current++))
     local domain="$item"; [[ "$domain" != *.* ]] && domain="${item}.${tld}"
-    printf "[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$actual" "$domain" "$found"
+    printf "
+[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$actual" "$domain" "$found"
     local result=$(domchk-all "$domain")
-    if [[ "$result" == *"✅"* ]]; then printf "[K%s
+    if [[ "$result" == *"✅"* ]]; then printf "
+[K%s
 " "$result"; echo "$domain" >> "$outfile"; ((found++))
-    elif [[ "$result" == *"⚠️"* || "$result" == *"❓"* || "$show_all" = true ]]; then printf "[K%s
+    elif [[ "$result" == *"⚠️"* || "$result" == *"❓"* || "$show_all" = true ]]; then printf "
+[K%s
 " "$result"; fi
     [ "$actual" -gt 5 ] && sleep 0.6
   done
-  printf "[K"
+  printf "
+[K"
   echo "🏁 Fertig (${actual} geprüft). ${found} freie Domain(s) gefunden."
   [ "$found" -gt 0 ] && echo "💾 Gespeichert unter: ${outfile}"
 }
