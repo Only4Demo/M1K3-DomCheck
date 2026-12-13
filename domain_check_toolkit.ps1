@@ -21,11 +21,12 @@ function Get-DomCheckOutDir {
 function Get-HttpStatusCode([string]$Url) {
     for ($attempt = 1; $attempt -le 2; $attempt++) {
         try {
-            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{"User-Agent"="M1K3-DomCheck/1.3"} -UseBasicParsing -ErrorAction Stop
+            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ "User-Agent"="M1K3-DomCheck/2.5"; "Accept"="application/rdap+json" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
+            if ($Url -match "denic\.de" -and $resp.Content -match '"status"\s*:\s*\[\s*"free"') { return 404 }
             return [int]$resp.StatusCode
         } catch {
             $code = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
-            if ($code -eq 429 -and $attempt -eq 1) { Start-Sleep -Milliseconds 1200; continue }
+            if ($code -eq 429 -and $attempt -eq 1) { Start-Sleep -Milliseconds 1500; continue }
             return $code
         }
     }
@@ -87,7 +88,9 @@ function Get-DomRdapUrl([string]$AceDomain) {
     if ($AceDomain -match '\.(com|net|tv|cc)$') { return "https://rdap.verisign" + ".com/" + ($AceDomain.Split('.')[-1]) + "/v1/domain/" + $AceDomain }
     if ($AceDomain.EndsWith(".org")) { return "https://rdap.publicinterestregistry" + ".org/rdap/domain/" + $AceDomain }
     if ($AceDomain -match '\.(tech|cloud)$') { return "https://rdap.centralnic" + ".com/" + ($AceDomain.Split('.')[-1]) + "/domain/" + $AceDomain }
-    if ($AceDomain -match '\.(info|sh|me)$') { return "https://rdap.identitydigital" + ".services/rdap/domain/" + $AceDomain }
+    if ($AceDomain -match '\.(info|sh|me|digital|gmbh|company|group)$') { return "https://rdap.identitydigital" + ".services/rdap/domain/" + $AceDomain }
+    if ($AceDomain -match '\.(dev|app)$') { return "https://www.registry.google" + "/rdap/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".bayern")) { return "https://rdap.nic.bayern" + "/domain/" + $AceDomain }
     return "https://rdap" + ".org/domain/" + $AceDomain
 }
 
@@ -123,25 +126,33 @@ function Invoke-domchkallCore {
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $whoisHost" }
             continue
         }
-        if ($aceDomain -match '\.(nl|gg|fr|pl|se|uk|cc|at|ag|it|tv|tech)$') {
+        if ($aceDomain -match '\.(nl|gg|fr|pl|se|uk|cc|at|ag|it|tv|tech|co|cloud|ch)$') {
             $wh = switch ($aceDomain.Split('.')[-1]) {
-                "nl" { "whois.domain-registry.nl" }
-                "gg" { "whois.gg" }
-                "fr" { "whois.nic.fr" }
-                "pl" { "whois.dns.pl" }
-                "se" { "whois.iis.se" }
-                "uk" { "whois.nic.uk" }
-                "at" { "whois.nic.at" }
-                "ag" { "whois.nic.ag" }
-                "it" { "whois.nic.it" }
-                "tv" { "tvwhois.verisign-grs.com" }
-                "cc" { "ccwhois.verisign-grs.com" }
+                "nl"    { "whois.domain-registry.nl" }
+                "gg"    { "whois.gg" }
+                "fr"    { "whois.nic.fr" }
+                "pl"    { "whois.dns.pl" }
+                "se"    { "whois.iis.se" }
+                "uk"    { "whois.nic.uk" }
+                "at"    { "whois.nic.at" }
+                "ag"    { "whois.nic.ag" }
+                "it"    { "whois.nic.it" }
+                "tv"    { "tvwhois.verisign-grs.com" }
+                "tech"  { "whois.nic.tech" }
+                "co"    { "whois.nic.co" }
+                "cloud" { "whois.nic.cloud" }
+                "ch"    { "whois.nic.ch" }
             }
             try {
-                $c = New-Object System.Net.Sockets.TcpClient($wh, 43)
-                $s = $c.GetStream(); $w = New-Object System.IO.StreamWriter($s); $w.WriteLine($aceDomain); $w.Flush()
-                $r = New-Object System.IO.StreamReader($s); $wOut = $r.ReadToEnd(); $c.Close()
-                if ($wOut -match "(?i)is free|nothing found|AVAILABLE|NOT FOUND|No Object Found|No entries found|No match for|not registered") { Write-Host "✅ $domain ist FREI" }
+                $tcp = New-Object System.Net.Sockets.TcpClient($wh, 43)
+                $stream = $tcp.GetStream()
+                $writer = New-Object System.IO.StreamWriter($stream)
+                $writer.WriteLine($aceDomain)
+                $writer.Flush()
+                $reader = New-Object System.IO.StreamReader($stream)
+                $wOut = $reader.ReadToEnd()
+                $tcp.Close()
+                if ($wOut -match "(?i)No Object Found|NOT FOUND|AVAILABLE|No match for|is free|nothing found|No information available|do not have an entry") { Write-Host "✅ $domain ist FREI" }
                 else { Write-Host "❌ $domain ist BELEGT" }
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $wh" }
             continue
