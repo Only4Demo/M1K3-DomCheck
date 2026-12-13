@@ -293,11 +293,12 @@ _domchk_set_core() {
             --tech|-tech) tlds=("io" "ai" "dev" "app" "cloud" "tech" "digital") ;;
             --biz|-biz)     tlds=("de" "com" "eu" "gmbh" "ag" "company" "group") ;;
             --short|-short) tlds=("it" "sh" "me" "co" "tv" "cc" "gg" "to" "nl" "es" "fr" "pl" "se" "uk") ;;
+            --all|-all)     tlds=("de" "com" "net" "org" "info" "eu" "at" "ch" "li" "bayern" "io" "ai" "dev" "app" "cloud" "tech" "digital" "gmbh" "ag" "company" "group" "it" "sh" "me" "co" "tv" "cc" "gg" "to" "nl" "es" "fr" "pl" "se" "uk") ;;
             *)            names+=("$arg") ;;
         esac
     done
     if [[ ${#names[@]} -eq 0 ]]; then
-        echo "Verwendung: domchk-set [--dach|--tech|--biz|--short] <name1> [name2 ...]"
+        echo "Verwendung: domchk-set [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]"
         return 1
     fi
     for n in "${names[@]}"; do
@@ -455,7 +456,7 @@ domchk-version() {
 
 _domchk_price_core() {
     if [[ $# -eq 0 ]]; then
-        echo "Verwendung: domchk-price [--dach|--tech|--biz|--short] <tld|domain> [tld2 ...]"
+        echo "Verwendung: domchk-price [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]"
         echo "Beispiel:   domchk-price de com eu io ai"
         return 1
     fi
@@ -466,6 +467,7 @@ _domchk_price_core() {
             --tech|-tech) args+=("io" "ai" "dev" "app" "cloud" "tech" "digital") ;;
             --biz|-biz)     args+=("de" "com" "eu" "gmbh" "ag" "company" "group") ;;
             --short|-short) args+=("it" "sh" "me" "co" "tv" "cc" "gg" "to" "nl" "es" "fr" "pl" "se" "uk") ;;
+            --all|-all)     args+=("de" "com" "net" "org" "info" "eu" "at" "ch" "li" "bayern" "io" "ai" "dev" "app" "cloud" "tech" "digital" "gmbh" "ag" "company" "group" "it" "sh" "me" "co" "tv" "cc" "gg" "to" "nl" "es" "fr" "pl" "se" "uk") ;;
             *)            args+=("$a") ;;
         esac
     done
@@ -631,9 +633,9 @@ _domchk_help_core() {
     printf "%s======================================================================%s\n" "$G" "$R"
     printf "1.  %sdomchk-de%s <name1[.de]> [name2 ...]\n    %sBeispiel:  domchk-de meinefirma beispiel.de%s\n" "$C" "$R" "$Y" "$R"
     printf "2.  %sdomchk-all%s <domain1.tld> [domain2.tld ...]\n    %sBeispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai%s\n" "$C" "$R" "$Y" "$R"
-    printf "3.  %sdomchk-set%s [--dach|--tech|--biz|--short] <name1> [name2 ...]\n    %sBeispiel:  domchk-set --dach meinefirma%s\n" "$C" "$R" "$Y" "$R"
+    printf "3.  %sdomchk-set%s [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]\n    %sBeispiel:  domchk-set --dach meinefirma%s\n" "$C" "$R" "$Y" "$R"
     printf "4.  %sdomchk-info%s <domain1.tld> [domain2 ...]\n    %sBeispiel:  domchk-info only4demo.de denic.de%s\n" "$C" "$R" "$Y" "$R"
-    printf "5.  %sdomchk-price%s [--dach|--tech|--biz|--short] <tld|domain> [tld2 ...]\n    %sBeispiel:  domchk-price de com eu io ai%s\n" "$C" "$R" "$Y" "$R"
+    printf "5.  %sdomchk-price%s [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]\n    %sBeispiel:  domchk-price de com eu io ai%s\n" "$C" "$R" "$Y" "$R"
     printf "6.  %sdomchk-dns%s <domain1.tld> [domain2 ...]\n    %sBeispiel:  domchk-dns only4demo.de%s\n" "$C" "$R" "$Y" "$R"
     printf "7.  %sdomchk-combo%s \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
     printf "8.  %sdomchk-th%s \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-th \"{{a..z},{0..9}}\" \"th\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
