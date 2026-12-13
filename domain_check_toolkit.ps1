@@ -126,7 +126,7 @@ function Invoke-domchkallCore {
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $whoisHost" }
             continue
         }
-        if ($aceDomain -match '\.(nl|gg|fr|pl|se|uk|cc|at|ag|it|tv|tech|cloud|ch)$') {
+        if ($aceDomain -match '\.(nl|gg|fr|se|uk|cc|at|ag|it|tv|tech|cloud|ch)$') {
             $wh = switch ($aceDomain.Split('.')[-1]) {
                 "nl"    { "whois.domain-registry.nl" }
                 "gg"    { "whois.gg" }
