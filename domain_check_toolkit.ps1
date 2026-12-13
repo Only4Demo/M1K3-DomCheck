@@ -49,7 +49,7 @@ function Expand-DomBrace([string]$Pattern) {
     return @($Pattern)
 }
 
-function domchk-de {
+function Invoke-domchkdeCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-de <domain1[.de]> [domain2 ...]"; return }
     $baseUrl = "https://" + "rdap.denic.de" + "/domain/"
@@ -91,7 +91,7 @@ function Get-DomRdapUrl([string]$AceDomain) {
     return "https://rdap" + ".org/domain/" + $AceDomain
 }
 
-function domchk-all {
+function Invoke-domchkallCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-all <domain1.tld> [domain2 ...]"; return }
     $baseUrl = "https://" + "rdap.org" + "/domain/"
@@ -169,7 +169,7 @@ function domchk-all {
     }
 }
 
-function domchk-set {
+function Invoke-domchksetCore {
     param(
         [switch]$Dach,
         [switch]$Tech,
@@ -205,7 +205,7 @@ function domchk-set {
 }
 
 
-function domchk-th {
+function Invoke-domchkthCore {
     param([string]$Prefix, [string]$Suffix = "", [string]$Tld, [switch]$All)
     if (-not $Prefix -or -not $Tld) { Write-Host 'Verwendung: domchk-th "<präfix>" "<suffix>" "<tld>" [-All]'; return }
     $cleanTld = $Tld.TrimStart('.')
@@ -227,7 +227,7 @@ function domchk-th {
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
-function domchk-file {
+function Invoke-domchkfileCore {
     param([string]$FilePath, [switch]$All)
     if (-not $FilePath) { Write-Host "Verwendung: domchk-file <pfad\zur\datei.txt> [-All]"; return }
     if (-not (Test-Path $FilePath)) { $alt = Join-Path (Get-DomCheckOutDir) $FilePath; if (Test-Path $alt) { $FilePath = $alt } }
@@ -261,7 +261,7 @@ function domchk-file {
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
-function domchk-update {
+function Invoke-domchkupdateCore {
     param([string]$SourceDir, [switch]$Github)
     $ToolkitDir = Join-Path $HOME ".domcheck"
     $SourceFile = Join-Path $ToolkitDir ".source_path"
@@ -293,7 +293,7 @@ function domchk-update {
 
 
 
-function domchk-price {
+function Invoke-domchkpriceCore {
     param(
         [switch]$Dach,
         [switch]$Tech,
@@ -340,7 +340,7 @@ function domchk-price {
     Write-Host "⚠️  Hinweis: Alle Preisangaben sind unverbindliche Richtwerte unter Vorbehalt und ohne Gewähr. Preisänderungen möglich!" -ForegroundColor DarkGray
 }
 
-function domchk-dns {
+function Invoke-domchkdnsCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-dns <domain1.tld> [domain2 ...]"; return }
     $idn = New-Object System.Globalization.IdnMapping
@@ -427,7 +427,7 @@ function domchk-export {
     Write-Host "💾 Export gespeichert ($($rows.Count) Einträge): $outFile"
 }
 
-function domchk-help {
+function Invoke-domchkhelpCore {
     $v = Get-DomChkVersion
     Write-Host "🌐 M1K3-DomCheck ($v) – BEFEHLE (AI GENERATED)" -ForegroundColor White
     Write-Host "======================================================================" -ForegroundColor DarkGray
@@ -454,10 +454,11 @@ function domchk-help {
         Write-Host "    Beispiel:  $($it[3])" -ForegroundColor Yellow
     }
     Write-Host "======================================================================" -ForegroundColor DarkGray
+    Write-Host "⚠️  AI GENERATED – Verwende Code mit Vorsicht." -ForegroundColor DarkGray
 }
 
 # 8. Deutscher Kunstwort- & Markennamen-Generator (Länge n)
-function domchk-gen {
+function Invoke-domchkgenCore {
     param([int]$Length, [int]$Count = 20, [string]$Tld = "de", [switch]$Check, [switch]$Dehack,
         [string]$Hack = "", [switch]$Real, [switch]$All)
     if ($Length -lt 2 -or $Length -gt 20) { Write-Host 'Verwendung: domchk-gen <Länge 2..20> [Anzahl=20] [Tld=de] [-Check] [-Dehack] [-All]'; return }
@@ -532,7 +533,7 @@ function domchk-gen {
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
-function domchk-info {
+function Invoke-domchkinfoCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-info <domain.tld>"; return }
     $idn = New-Object System.Globalization.IdnMapping
@@ -568,7 +569,7 @@ function domchk-info {
     }
 }
 
-function domchk-combo {
+function Invoke-domchkcomboCore {
     param([string]$List1, [string]$List2, [string]$Tld, [switch]$All)
     if (-not $List1 -or -not $List2 -or -not $Tld) { Write-Host 'Verwendung: domchk-combo "w1,w2" "w3,w4" "tld" [-All]'; return }
     $cleanTld = $Tld.TrimStart('.')
@@ -591,3 +592,21 @@ function domchk-combo {
     Write-Host "`r🏁 Fertig ($($items.Count) geprüft). $found freie Domain(s) gefunden.          "
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
+
+function Show-DomChkFooter {
+    if ($script:DomChkNested) { return }
+    $v = Get-DomChkVersion
+    Write-Host "🌐 M1K3-DomCheck $v" -ForegroundColor DarkGray
+}
+function domchk-de { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkdeCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
+function domchk-all { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkallCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
+function domchk-set { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchksetCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
+function domchk-info { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkinfoCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
+function domchk-price { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkpriceCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
+function domchk-dns { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkdnsCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
+function domchk-combo { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkcomboCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
+function domchk-th { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkthCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
+function domchk-file { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkfileCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
+function domchk-gen { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkgenCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
+function domchk-update { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkupdateCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
+function domchk-help { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkhelpCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }

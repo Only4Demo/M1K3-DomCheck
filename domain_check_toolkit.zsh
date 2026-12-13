@@ -4,7 +4,7 @@
 # ==============================================================================
 
 # 1. DENIC RDAP Domain-Check (nur .de)
-domchk-de() {
+_domchk_de_core() {
   if [ $# -eq 0 ]; then
     echo "Verwendung: domchk-de <domain1[.de]> [domain2[.de] ...]"
     return 1
@@ -202,7 +202,7 @@ except Exception:
 }
 
 # 2. Universal RDAP Domain-Check
-domchk-all() {
+_domchk_all_core() {
   if [ $# -eq 0 ]; then
     echo "Verwendung: domchk-all <domain1.tld> [domain2.tld ...]"
     return 1
@@ -278,7 +278,7 @@ except Exception:
 }
 
 # 3. Set RDAP Domain-Check
-domchk-set() {
+_domchk_set_core() {
     local tlds=("de" "com" "net" "org" "info" "eu" "bayern" "io" "ai")
     local names=()
     for arg in "$@"; do
@@ -303,7 +303,7 @@ domchk-set() {
 }
 
 # 4. Serien RDAP Domain-Check
-domchk-th() {
+_domchk_th_core() {
   if [ $# -lt 3 ]; then
     echo "Verwendung: domchk-th \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]"
     return 1
@@ -337,7 +337,7 @@ domchk-th() {
 }
 
 # 5. Datei RDAP Domain-Check
-domchk-file() {
+_domchk_file_core() {
   if [ $# -lt 1 ]; then
     echo "Verwendung: domchk-file <pfad/zur/datei.txt> [--all]"
     return 1
@@ -390,7 +390,7 @@ domchk-file() {
 }
 
 # 6. Toolkit-Update aus Quellordner
-domchk-update() {
+_domchk_update_core() {
   local src="${1:-}"
   if [ "$src" = "--github" ]; then
     echo "🐙 Lade neuestes Release von GitHub (Only4Demo/M1K3-DomCheck)..."
@@ -447,7 +447,7 @@ domchk-version() {
 
 
 
-domchk-price() {
+_domchk_price_core() {
     if [[ $# -eq 0 ]]; then
         echo "Verwendung: domchk-price [--dach|--tech|--biz|--short] <tld|domain> [tld2 ...]"
         echo "Beispiel:   domchk-price de com eu io ai"
@@ -507,7 +507,7 @@ print("⚠️  Hinweis: Alle Preisangaben sind unverbindliche Richtwerte unter V
 PYEOF
 }
 
-domchk-dns() {
+_domchk_dns_core() {
     if [[ $# -eq 0 ]]; then echo "Verwendung: domchk-dns <domain1.tld> [domain2 ...]"; return 1; fi
     for d in "$@"; do
         local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | sed -E 's|^https?://||; s|/.*$||' | xargs)
@@ -617,7 +617,7 @@ print(f"💾 Export gespeichert ({len(rows)} Einträge): {outfile}")
 PYEOF
 }
 
-domchk-help() {
+_domchk_help_core() {
     local v="v2.0.0"
     [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
     local B=$'\033[1m' C=$'\033[1;36m' Y=$'\033[0;33m' G=$'\033[0;90m' R=$'\033[0m'
@@ -638,10 +638,11 @@ domchk-help() {
     printf "13. %sdomchk-update%s [/pfad | --github]\n    %sBeispiel:  domchk-update --github%s\n" "$C" "$R" "$Y" "$R"
     printf "14. %sdomchk-help%s\n    %sBeispiel:  domchk-help%s\n" "$C" "$R" "$Y" "$R"
     printf "%s======================================================================%s\n" "$G" "$R"
+    printf "%s⚠️  AI GENERATED – Verwende Code mit Vorsicht.%s\n" "$G" "$R"
 }
 
 # 8. Deutscher Kunstwort- & Markennamen-Generator (Länge n)
-domchk-gen() {
+_domchk_gen_core() {
   if [ $# -lt 1 ]; then
     echo "Verwendung: domchk-gen <länge> [anzahl=20] [tld=de] [--check] [--dehack] [--all]"
     return 1
@@ -739,7 +740,7 @@ for x in sorted(sel): print(x)
 }
 
 # 9. Release-Automatisierung (GitHub + NAS Live-Sync + NAS ZIP-Archiv)
-domchk-release() {
+_domchk_release_core() {
   if [ $# -lt 1 ]; then
     echo "Verwendung: domchk-release <version> [commit-nachricht]"
     echo "Beispiel:   domchk-release v1.0.1 \"Neues Feature ergänzt\""
@@ -791,7 +792,7 @@ domchk-release() {
   echo "✅ Release $ver erfolgreich abgeschlossen!"
 }
 
-domchk-info() {
+_domchk_info_core() {
     if [[ $# -eq 0 ]]; then echo "Verwendung: domchk-info <domain1.tld> [domain2 ...]"; return 1; fi
     for d in "$@"; do
         local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | xargs)
@@ -826,7 +827,7 @@ if ns: print("   Nameserver:  ", ", ".join(ns))
     done
 }
 
-domchk-combo() {
+_domchk_combo_core() {
   if [ $# -lt 3 ]; then
     echo "Verwendung: domchk-combo \"<wort1,wort2>\" \"<wort3,wort4>\" \"<tld>\" [--all]"
     return 1
@@ -867,3 +868,24 @@ for w in seen: print(w)
   echo "🏁 Fertig (${count} geprüft). ${found} freie Domain(s) gefunden."
   [ "$found" -gt 0 ] && echo "💾 Gespeichert unter: ${outfile}"
 }
+
+_domchk_footer() {
+    [[ -n "${_DOMCHK_NESTED:-}" ]] && return 0
+    local v="v2.3.0"
+    [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
+    printf "\033[0;90m🌐 M1K3-DomCheck %s\033[0m\n" "$v"
+}
+
+domchk-de() { local rc=0; _DOMCHK_NESTED=1 _domchk_de_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-all() { local rc=0; _DOMCHK_NESTED=1 _domchk_all_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-set() { local rc=0; _DOMCHK_NESTED=1 _domchk_set_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-info() { local rc=0; _DOMCHK_NESTED=1 _domchk_info_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-price() { local rc=0; _DOMCHK_NESTED=1 _domchk_price_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-dns() { local rc=0; _DOMCHK_NESTED=1 _domchk_dns_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-combo() { local rc=0; _DOMCHK_NESTED=1 _domchk_combo_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-th() { local rc=0; _DOMCHK_NESTED=1 _domchk_th_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-file() { local rc=0; _DOMCHK_NESTED=1 _domchk_file_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-gen() { local rc=0; _DOMCHK_NESTED=1 _domchk_gen_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-update() { local rc=0; _DOMCHK_NESTED=1 _domchk_update_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-release() { local rc=0; _DOMCHK_NESTED=1 _domchk_release_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-help() { local rc=0; _DOMCHK_NESTED=1 _domchk_help_core "$@" || rc=$?; _domchk_footer; return $rc; }
