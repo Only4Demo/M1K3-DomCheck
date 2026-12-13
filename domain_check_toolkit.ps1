@@ -123,7 +123,7 @@ function domchk-all {
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $whoisHost" }
             continue
         }
-        if ($aceDomain -match '\.(nl|gg|fr|pl|se|uk|cc)$') {
+        if ($aceDomain -match '\.(nl|gg|fr|pl|se|uk)$') {
             $wh = switch ($aceDomain.Split('.')[-1]) {
                 "nl" { "whois.domain-registry.nl" }
                 "gg" { "whois.gg" }

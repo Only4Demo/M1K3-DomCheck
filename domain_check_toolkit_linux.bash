@@ -76,9 +76,28 @@ except Exception:
       continue
     fi
 
+    if [[ "$ace_domain" =~ \.(nl|gg|fr|pl|se|uk)$ ]]; then
+      local wh=""
+      case "$ace_domain" in
+        *.nl) wh="whois.domain-registry.nl" ;;
+        *.gg) wh="whois.gg" ;;
+        *.fr) wh="whois.nic.fr" ;;
+        *.pl) wh="whois.dns.pl" ;;
+        *.se) wh="whois.iis.se" ;;
+        *.uk) wh="whois.nic.uk" ;;
+      esac
+      local w_out=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
+      if echo "$w_out" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match for|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
+    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
+      local ns_out=$(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null)
+      if [[ -n "$ns_out" ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
+      continue
+    fi
     local target="https://"
     case "$ace_domain" in
-      *.com|*.net|*.tv) target="${target}rdap.verisign.com/${ace_domain##*.}/v1/domain/${ace_domain}" ;;
+      *.com|*.net|*.tv|*.cc) target="${target}rdap.verisign.com/${ace_domain##*.}/v1/domain/${ace_domain}" ;;
       *.org) target="${target}rdap.publicinterestregistry.org/rdap/domain/${ace_domain}" ;;
       *.info|*.io|*.ai|*.sh|*.me|*.digital|*.gmbh|*.company|*.group) target="${target}rdap.identitydigital.services/rdap/domain/${ace_domain}" ;;
       *.tech|*.cloud|*.co) target="${target}rdap.centralnic.com/${ace_domain##*.}/domain/${ace_domain}" ;;
