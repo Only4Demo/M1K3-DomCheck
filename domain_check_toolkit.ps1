@@ -325,6 +325,7 @@ function domchk-price {
         Write-Host ("{0,-10} {1,-18} {2,-18} {3,-18} {4}" -f ".$t",$info[0],$info[1],$info[2],$info[3])
     }
     Write-Host "=============================================================================================="
+    Write-Host "⚠️  Hinweis: Alle Preisangaben sind unverbindliche Richtwerte unter Vorbehalt und ohne Gewähr. Preisänderungen möglich!" -ForegroundColor DarkGray
 }
 
 function domchk-dns {

@@ -322,6 +322,7 @@ for item in sys.argv[1:]:
     r_p, n_p, u_p, note = ref.get(tld, ("auf Anfrage", "auf Anfrage", "—", "ICANN / Registry-abhängig"))
     print(f".{tld:<9} {r_p:<18} {n_p:<18} {u_p:<18} {note}")
 print("==============================================================================================")
+print("⚠️  Hinweis: Alle Preisangaben sind unverbindliche Richtwerte unter Vorbehalt und ohne Gewähr. Preisänderungen möglich!")
 PYEOF
 }
 
