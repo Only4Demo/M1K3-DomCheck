@@ -132,7 +132,6 @@ function domchk-all {
                 "se" { "whois.iis.se" }
                 "uk" { "whois.nic.uk" }
                 "cc" { "ccwhois.verisign-grs.com" }
-                "cc" { "https://verisign-grs.com" }
             }
             try {
                 $c = New-Object System.Net.Sockets.TcpClient($wh, 43)
