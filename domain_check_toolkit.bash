@@ -67,6 +67,25 @@ except Exception:
       if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
+    if [[ "$ace_domain" == *.nl || "$ace_domain" == *.gg || "$ace_domain" == *.fr || "$ace_domain" == *.pl || "$ace_domain" == *.se || "$ace_domain" == *.uk ]]; then
+      local wh="whois.nic.${ace_domain##*.}"
+      [[ "$ace_domain" == *.nl ]] && wh="whois.domain-registry.nl"
+      [[ "$ace_domain" == *.gg ]] && wh="whois.gg"
+      [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
+      [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
+      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
+      if echo "$w" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
+    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
+      if [[ -n $(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null) ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
+      continue
+    fi
+    if [[ "$ace_domain" == *.cc ]]; then
+      local w=$(whois -h https://verisign-grs.com "$ace_domain" 2>/dev/null)
+      if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
     case "$ace_domain" in
         *.nl) wh="whois.domain-registry.nl" ;;
         *.gg) wh="whois.gg" ;;
@@ -92,7 +111,26 @@ except Exception:
 
     if [[ "$ace_domain" =~ \.(nl|gg|fr|pl|se|uk)$ ]]; then
       local wh=""
-      case "$ace_domain" in
+      if [[ "$ace_domain" == *.nl || "$ace_domain" == *.gg || "$ace_domain" == *.fr || "$ace_domain" == *.pl || "$ace_domain" == *.se || "$ace_domain" == *.uk ]]; then
+      local wh="whois.nic.${ace_domain##*.}"
+      [[ "$ace_domain" == *.nl ]] && wh="whois.domain-registry.nl"
+      [[ "$ace_domain" == *.gg ]] && wh="whois.gg"
+      [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
+      [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
+      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
+      if echo "$w" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
+    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
+      if [[ -n $(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null) ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
+      continue
+    fi
+    if [[ "$ace_domain" == *.cc ]]; then
+      local w=$(whois -h https://verisign-grs.com "$ace_domain" 2>/dev/null)
+      if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
+    case "$ace_domain" in
         *.nl) wh="whois.domain-registry.nl" ;;
         *.gg) wh="whois.gg" ;;
         *.fr) wh="whois.nic.fr" ;;
@@ -124,6 +162,25 @@ except Exception:
       continue
     fi
     local target="https://"
+    if [[ "$ace_domain" == *.nl || "$ace_domain" == *.gg || "$ace_domain" == *.fr || "$ace_domain" == *.pl || "$ace_domain" == *.se || "$ace_domain" == *.uk ]]; then
+      local wh="whois.nic.${ace_domain##*.}"
+      [[ "$ace_domain" == *.nl ]] && wh="whois.domain-registry.nl"
+      [[ "$ace_domain" == *.gg ]] && wh="whois.gg"
+      [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
+      [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
+      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
+      if echo "$w" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
+    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
+      if [[ -n $(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null) ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
+      continue
+    fi
+    if [[ "$ace_domain" == *.cc ]]; then
+      local w=$(whois -h https://verisign-grs.com "$ace_domain" 2>/dev/null)
+      if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
     case "$ace_domain" in
       *.com|*.net|*.tv|*.cc) target="${target}rdap.verisign.com/${ace_domain##*.}/v1/domain/${ace_domain}" ;;
       *.org) target="${target}rdap.publicinterestregistry.org/rdap/domain/${ace_domain}" ;;
@@ -184,6 +241,25 @@ except Exception:
     fi
 
     local target="https://"
+    if [[ "$ace_domain" == *.nl || "$ace_domain" == *.gg || "$ace_domain" == *.fr || "$ace_domain" == *.pl || "$ace_domain" == *.se || "$ace_domain" == *.uk ]]; then
+      local wh="whois.nic.${ace_domain##*.}"
+      [[ "$ace_domain" == *.nl ]] && wh="whois.domain-registry.nl"
+      [[ "$ace_domain" == *.gg ]] && wh="whois.gg"
+      [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
+      [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
+      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
+      if echo "$w" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
+    if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
+      if [[ -n $(dig +short +time=2 +tries=1 "$ace_domain" NS 2>/dev/null) ]]; then echo "❌ ${domain} ist BELEGT"; else echo "✅ ${domain} ist FREI"; fi
+      continue
+    fi
+    if [[ "$ace_domain" == *.cc ]]; then
+      local w=$(whois -h https://verisign-grs.com "$ace_domain" 2>/dev/null)
+      if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
     case "$ace_domain" in
       *.com) target="${target}rdap.verisign.com/com/v1/domain/${ace_domain}" ;;
       *.net) target="${target}rdap.verisign.com/net/v1/domain/${ace_domain}" ;;
