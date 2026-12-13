@@ -90,11 +90,11 @@ except Exception:
     fi
 
     local target="https://"
-    if [[ "$ace_domain" == *.nl || "$ace_domain" == *.gg || "$ace_domain" == *.fr || "$ace_domain" == *.pl || "$ace_domain" == *.se || "$ace_domain" == *.uk ]]; then
+    if [[ "$ace_domain" == *.nl || "$ace_domain" == *.gg || "$ace_domain" == *.fr || "$ace_domain" == *.se || "$ace_domain" == *.uk ]]; then
       local wh="whois.nic.${ace_domain##*.}"
       [[ "$ace_domain" == *.nl ]] && wh="whois.domain-registry.nl"
       [[ "$ace_domain" == *.gg ]] && wh="whois.gg"
-      [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
+      
       [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
       local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
       if echo "$w" | command grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
