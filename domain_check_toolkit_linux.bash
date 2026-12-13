@@ -495,206 +495,155 @@ _domchk_help_core() {
     printf "7.  %sdomchk-combo%s \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
     printf "8.  %sdomchk-th%s \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-th \"{{a..z},{0..9}}\" \"th\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
     printf "9.  %sdomchk-file%s <datei.txt> [--all]\n    %sBeispiel:  domchk-file ~/Desktop/ideen.txt --all%s\n" "$C" "$R" "$Y" "$R"
-    printf "10. %sdomchk-gen%s <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]\n    %sBeispiel:  domchk-gen 6 15 --hack de --real --check%s\n" "$C" "$R" "$Y" "$R"
+    printf "10. %sdomchk-gen%s <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--icao] [--din] [--all]\n    %sBeispiel:  domchk-gen 6 15 --hack de --real --check%s\n" "$C" "$R" "$Y" "$R"
     printf "11. %sdomchk-export%s <csv|json> <domchk-befehl ...>\n    %sBeispiel:  domchk-export csv domchk-set meinefirma%s\n" "$C" "$R" "$Y" "$R"
     printf "12. %sdomchk-version%s\n    %sBeispiel:  domchk-version%s\n" "$C" "$R" "$Y" "$R"
     printf "13. %sdomchk-update%s [/pfad | --github]\n    %sBeispiel:  domchk-update --github%s\n" "$C" "$R" "$Y" "$R"
-    printf "14. %sdomchk-help%s\n    %sBeispiel:  domchk-help%s\n" "$C" "$R" "$Y" "$R"
+    printf "14. %sdomchk-fav%s <add|list|check|del|clear> [domain ...]
+    %sBeispiel:  domchk-fav add wunschname.de && domchk-fav check%s
+" "$C" "$R" "$Y" "$R"
+  printf "15. %sdomchk-help%s\n    %sBeispiel:  domchk-help%s\n" "$C" "$R" "$Y" "$R"
     printf "%s======================================================================%s\n" "$G" "$R"
     printf "%s⚠️  AI GENERATED – Verwende Code mit Vorsicht.%s\n" "$G" "$R"
 }
 
-# 8. Deutscher Kunstwort- & Markennamen-Generator (Länge n)
+# 8. Deutscher Kunstwort-, Buchstabieralphabet- & Markennamen-Generator
 _domchk_gen_core() {
   if [ $# -lt 1 ]; then
-    echo "Verwendung: domchk-gen <länge> [anzahl=20] [tld=de] [--check] [--dehack] [--all]"
+    echo "Verwendung: domchk-gen [länge] [anzahl=20] [tld=de] [--check] [--hack <tld>] [--real] [--icao] [--din] [--all]"
     return 1
   fi
-  local len="$1" count="20" tld="de" do_check=false do_dehack=false show_all=false
-  shift
-  for arg in "$@"; do
-    case "$arg" in
+  local len="" count="20" tld="de" do_check=false hack_tld="" do_real=false do_icao=false do_din=false show_all=false
+  while [ $# -gt 0 ]; do
+    case "$1" in
       --check)  do_check=true ;;
-      --hack) shift; hack_tld="${1:-de}" ;;
+      --hack)   shift; hack_tld="${1:-de}" ;;
       --dehack) hack_tld="de" ;;
       --real)   do_real=true ;;
+      --icao|--nato) do_icao=true ;;
+      --din)    do_din=true ;;
       --all)    show_all=true ;;
-      *) [[ "$arg" =~ ^[0-9]+$ ]] && count="$arg" || tld="${arg#.}" ;;
+      *) [[ "$1" =~ ^[0-9]+$ ]] && { [ -z "$len" ] && len="$1" || count="$1"; } || tld="${1#.}" ;;
     esac
+    shift
   done
-  if [[ ! "$len" =~ ^[0-9]+$ ]] || [ "$len" -lt 2 ] || [ "$len" -gt 20 ]; then
-    echo "❓ Bitte eine gültige Zeichenlänge zwischen 2 und 20 angeben."; return 1
-  fi
-  if [ -n "$hack_tld" ] && [ "$len" -le "${#hack_tld}" ]; then
-    echo "❓ Für --dehack muss die Gesamtlänge mindestens 3 Zeichen betragen."; return 1
-  fi
+  [ -z "$len" ] && { { [ "$do_icao" = true ] || [ "$do_din" = true ]; } && len="0" || { echo "❓ Bitte Zeichenlänge (2..20) oder --icao / --din angeben."; return 1; }; }
+  if [ "$len" != "0" ] && { [[ ! "$len" =~ ^[0-9]+$ ]] || [ "$len" -lt 2 ] || [ "$len" -gt 20 ]; }; then echo "❓ Bitte gültige Länge (2..20) angeben."; return 1; fi
+  if [ -n "$hack_tld" ] && [ "$len" != "0" ] && [ "$len" -le "${#hack_tld}" ]; then echo "❓ Für --hack ${hack_tld} muss Länge > ${#hack_tld} sein."; return 1; fi
 
   local words_raw=$(python3 -c '
 import sys, os, random
-t_len, t_cnt, hack_tld, only_real = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], (sys.argv[4] == "true")
-words = set()
-for dp in [os.path.expanduser("~/.domcheck/de_words.txt"), "/usr/share/dict/ngerman", "/usr/share/dict/german"]:
-    if os.path.exists(dp):
-        try:
-            with open(dp, "r", encoding="utf-8", errors="ignore") as f:
-                for line in f:
+t_len, t_cnt, hack_tld = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
+only_real, use_icao, use_din = (sys.argv[4] == "true"), (sys.argv[5] == "true"), (sys.argv[6] == "true")
+icao = ["alpha","bravo","charlie","delta","echo","foxtrot","golf","hotel","india","juliett","kilo","lima","mike","november","oscar","papa","quebec","romeo","sierra","tango","uniform","victor","whiskey","xray","yankee","zulu"]
+din  = ["anton","berta","caesar","dora","emil","friedrich","gustav","heinrich","ida","julius","kaufmann","ludwig","martha","nordpol","otto","paula","quelle","richard","samuel","theodor","ulrich","viktor","wilhelm","xanthippe","ypsilon","zacharias"]
+hlen, sel = len(hack_tld), set()
+if use_icao or use_din:
+    alpha = (icao if use_icao else []) + (din if use_din else [])
+    pool = set(alpha) | {f"{a}-{b}" for a in alpha for b in alpha if a != b} | {f"{a}{b}" for a in alpha for b in alpha if a != b}
+    cand = [f"{w[:-hlen]}.{hack_tld}" if hack_tld else w for w in pool if (t_len == 0 or len(w) == t_len) and (not hack_tld or (w.endswith(hack_tld) and len(w) > hlen))]
+    random.shuffle(cand); sel.update(cand[:t_cnt])
+else:
+    words = set()
+    for dp in [os.path.expanduser("~/.domcheck/de_words.txt"), "/usr/share/dict/ngerman", "/usr/share/dict/german"]:
+        if os.path.exists(dp):
+            try:
+                for line in open(dp, encoding="utf-8", errors="ignore"):
                     for w in line.strip().lower().split():
                         if len(w) == t_len and w.isalpha(): words.add(w)
-        except Exception: pass
-
-hlen = len(hack_tld)
-matched = sorted({f"{w[:-hlen]}.{hack_tld}" if hack_tld else w for w in words if (not hack_tld or (w.endswith(hack_tld) and len(w) > hlen))})
-random.shuffle(matched)
-sel = set(matched[:t_cnt])
-
-if len(sel) < t_cnt and not only_real:
-    eff = (t_len - len(hack_tld)) if hack_tld else t_len
-    onsets = ["b","d","f","g","h","j","k","l","m","n","p","r","s","t","v","w","z","br","dr","fl","fr","gl","gr","kl","kr","pl","pr","sch","sp","st","tr"]
-    nuclei = ["a","e","i","o","u","ä","ö","ü","au","ei","eu"]
-    codas  = ["l","m","n","r","s","ß","t","x","el","en","er","es","ik","in","io","is","it","ix","on","or","os","um","us"]
-    att = 0
-    while len(sel) < t_cnt and att < t_cnt * 500:
-        att += 1; w = ""
-        while len(w) < eff:
-            rem = eff - len(w)
-            pool = [x for x in ((onsets+nuclei) if not w else ((onsets+codas) if w[-1] in "aeiouäöü" else nuclei)) if len(x) <= rem]
-            if not pool: break
-            w += random.choice(pool)
-        if len(w) == eff and not any(b in w for b in ["aa","ee","ii","oo","uu","yy","ää","öö","üü","ßß"]):
-            sel.add(f"{w}.{hack_tld}" if hack_tld else w)
+            except Exception: pass
+    matched = sorted({f"{w[:-hlen]}.{hack_tld}" if hack_tld else w for w in words if (not hack_tld or (w.endswith(hack_tld) and len(w) > hlen))})
+    random.shuffle(matched); sel.update(matched[:t_cnt])
+    if len(sel) < t_cnt and not only_real:
+        eff = (t_len - hlen) if hack_tld else t_len
+        onsets = ["b","d","f","g","h","j","k","l","m","n","p","r","s","t","v","w","z","br","dr","fl","fr","gl","gr","kl","kr","pl","pr","sch","sp","st","tr"]
+        nuclei = ["a","e","i","o","u","ä","ö","ü","au","ei","eu"]
+        codas  = ["l","m","n","r","s","ß","t","x","el","en","er","es","ik","in","io","is","it","ix","on","or","os","um","us"]
+        att = 0
+        while len(sel) < t_cnt and att < t_cnt * 500:
+            att += 1; w = ""
+            while len(w) < eff:
+                rem = eff - len(w)
+                pool = [x for x in ((onsets+nuclei) if not w else ((onsets+codas) if w[-1] in "aeiouäöü" else nuclei)) if len(x) <= rem]
+                if not pool: break
+                w += random.choice(pool)
+            if len(w) == eff and not any(b in w for b in ["aa","ee","ii","oo","uu","yy","ää","öö","üü","ßß"]):
+                sel.add(f"{w}.{hack_tld}" if hack_tld else w)
 for x in sorted(sel): print(x)
-' "$len" "$count" "$hack_tld" "$do_real" 2>/dev/null)
+' "$len" "$count" "$hack_tld" "$do_real" "$do_icao" "$do_din" 2>/dev/null)
 
   local items=()
   while IFS= read -r line; do [ -n "$line" ] && items+=("$line"); done <<< "$words_raw"
   local actual=${#items[@]}
   [ "$actual" -eq 0 ] && echo "⚠️  Keine Wörter erzeugt." && return 1
 
-  local timestamp=$(date +"%Y-%m-%d_%H-%M-%S")
-  local tag="woerter"; [ -n "$hack_tld" ] && tag="hack_${hack_tld}"
+  local timestamp=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
+  local tag="woerter"; [ "$do_icao" = true ] && tag="icao"; [ "$do_din" = true ] && tag="din"; [ -n "$hack_tld" ] && tag="hack_${hack_tld}"
+  local len_label="${len} Zeichen"; [ "$len" = "0" ] && len_label="variable Länge"
 
   if [ "$do_check" = false ]; then
-    local outdir=$(_get_domcheck_outdir)
+    local outdir="$HOME/_/DomCheck"; mkdir -p "$outdir"
     local listfile="${outdir}/generierte_${tag}_${len}z_${actual}x_${timestamp}.txt"
-    echo "🇩🇪 ${actual} generierte Einträge (${len} Zeichen):"
+    echo "🇩🇪 ${actual} generierte Einträge (${len_label}):"
     for item in "${items[@]}"; do echo "   $item"; echo "$item" >> "$listfile"; done
-    echo "💾 Wortliste gespeichert unter: ${listfile}"; return 0
+    echo "💾 Wortliste gespeichert unter: ${listfile}"
+    if [ -t 0 ]; then
+      printf "
+❓ Möchtest du die %d generierten Namen jetzt mit domchk-set (Standard-Set) prüfen? [j/N]: " "$actual"
+      local ans=""; read -r ans
+      if [[ "$ans" =~ ^[jJyY]$ ]]; then
+        local bases=(); for item in "${items[@]}"; do bases+=("${item%%.*}"); done
+        _domchk_set_core "${bases[@]}"
+      fi
+    fi
+    return 0
   fi
 
-  local current=0 found=0
-  local outdir=$(_get_domcheck_outdir)
+  local current=0 found=0 outdir="$HOME/_/DomCheck"; mkdir -p "$outdir"
   local outfile="${outdir}/freie_gen_${tag}_${len}z_${actual}x_${timestamp}.txt"
-  echo "🔍 Prüfe ${actual} generierte Einträge (${len} Zeichen) ..."
+  echo "🔍 Prüfe ${actual} generierte Einträge (${len_label}) ..."
   for item in "${items[@]}"; do
     ((current++))
     local domain="$item"; [[ "$domain" != *.* ]] && domain="${item}.${tld}"
-    printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$actual" "$domain" "$found"
+    printf "[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$actual" "$domain" "$found"
     local result=$(domchk-all "$domain")
-    if [[ "$result" == *"✅"* ]]; then
-      printf "\r\033[K%s\n" "$result"; echo "$domain" >> "$outfile"; ((found++))
-    elif [[ "$result" == *"⚠️"* || "$result" == *"❓"* || "$show_all" = true ]]; then
-      printf "\r\033[K%s\n" "$result"
-    fi
+    if [[ "$result" == *"✅"* ]]; then printf "[K%s
+" "$result"; echo "$domain" >> "$outfile"; ((found++))
+    elif [[ "$result" == *"⚠️"* || "$result" == *"❓"* || "$show_all" = true ]]; then printf "[K%s
+" "$result"; fi
     [ "$actual" -gt 5 ] && sleep 0.6
   done
-  printf "\r\033[K"
+  printf "[K"
   echo "🏁 Fertig (${actual} geprüft). ${found} freie Domain(s) gefunden."
   [ "$found" -gt 0 ] && echo "💾 Gespeichert unter: ${outfile}"
 }
 
-_domchk_info_core() {
-    if [[ $# -eq 0 ]]; then echo "Verwendung: domchk-info <domain1.tld> [domain2 ...]"; return 1; fi
-    for d in "$@"; do
-        local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | xargs)
-        local ace="$dom"
-        if command -v idn2 >/dev/null 2>&1; then ace=$(idn2 "$dom" 2>/dev/null || echo "$dom"); fi
-        local url="https://rdap.org/domain/$ace"
-        [[ "$ace" == *.de ]] && url="https://rdap.denic.de/domain/$ace"
-        local tmp=$(mktemp)
-        local code=$(curl -sS -L -H "Accept: application/rdap+json" -w "%{http_code}" -o "$tmp" "$url")
-        echo "🔎 RDAP-Details für $dom:"
-        if [[ "$code" == "404" ]]; then
-            echo "   Status:       ✅ Domain ist FREI (nicht registriert)"
-        elif [[ "$code" == "200" ]]; then
-            python3 -c '
-import json, sys
-data = json.load(open(sys.argv[1]))
-print("   Domain:      ", data.get("ldhName", sys.argv[2]))
-print("   Status:      ", ", ".join(data.get("status", [])))
-for ev in (data.get("events") or []):
-    act = ev.get("eventAction")
-    dt = ev.get("eventDate", "")[:19].replace("T", " ")
-    if act == "registration": print("   Registriert: ", dt)
-    elif act == "last changed": print("   Geändert:    ", dt)
-    elif act == "expiration": print("   Ablauf:      ", dt)
-ns = [n.get("ldhName") for n in (data.get("nameservers") or []) if n.get("ldhName")]
-if ns: print("   Nameserver:  ", ", ".join(ns))
-' "$tmp" "$dom"
-        else
-            echo "   Status:       ⚠️  Abfrage-Fehler (HTTP $code)"
-        fi
-        rm -f "$tmp"
-    done
+# 8b. Favoriten-Merkliste (domchk-fav)
+_domchk_fav_core() {
+  local favfile="$HOME/.domcheck/favorites.txt"; mkdir -p "$HOME/.domcheck"; touch "$favfile"
+  local sub="${1:-list}"
+  case "$sub" in
+    add) shift; [ $# -eq 0 ] && echo "Verwendung: domchk-fav add <domain.tld> [...]" && return 1
+      for d in "$@"; do
+        d=$(echo "$d" | tr '[:upper:]' '[:lower:]' | xargs); [[ "$d" != *.* ]] && d="${d}.de"
+        command grep -qxF "$d" "$favfile" 2>/dev/null && echo "ℹ️  Bereits gespeichert: $d" || { echo "$d" >> "$favfile"; echo "⭐ Gespeichert: $d"; }
+      done ;;
+    del|rm|remove) shift; [ $# -eq 0 ] && echo "Verwendung: domchk-fav del <domain.tld>" && return 1
+      for d in "$@"; do
+        d=$(echo "$d" | tr '[:upper:]' '[:lower:]' | xargs); [[ "$d" != *.* ]] && d="${d}.de"
+        python3 -c 'import sys, pathlib; p=pathlib.Path(sys.argv[1]); l=[x for x in p.read_text("utf-8").splitlines() if x.strip() and x.strip()!=sys.argv[2]]; p.write_text("
+".join(l)+("
+" if l else ""),"utf-8")' "$favfile" "$d"
+        echo "🗑️  Entfernt: $d"
+      done ;;
+    clear) : > "$favfile"; echo "🧹 Favoritenliste geleert." ;;
+    check) local favs=(); while IFS= read -r l; do [ -n "$l" ] && favs+=("$l"); done < "$favfile"
+      [ ${#favs[@]} -eq 0 ] && echo "📭 Keine Favoriten gespeichert." && return 0
+      echo "🔍 Prüfe ${#favs[@]} Favorit(en)..."; _domchk_all_core "${favs[@]}" ;;
+    *) local cnt=$(wc -l < "$favfile" | tr -d ' ')
+      [ "$cnt" -eq 0 ] && echo "📭 Keine Favoriten gespeichert (domchk-fav add <domain.tld>)." && return 0
+      echo "⭐ Gespeicherte Favoriten ($cnt):"; nl -w2 -s'. ' "$favfile" ;;
+  esac
 }
 
-_domchk_combo_core() {
-  if [ $# -lt 3 ]; then
-    echo "Verwendung: domchk-combo \"<wort1,wort2>\" \"<wort3,wort4>\" \"<tld>\" [--all]"
-    return 1
-  fi
-  local list1="$1" list2="$2" tld="${3#.}" show_all=false
-  [[ "$4" == "--all" ]] && show_all=true
-  local combos_raw=$(python3 -c '
-import sys
-a = [x.strip().lower() for x in sys.argv[1].split(",") if x.strip()]
-b = [x.strip().lower() for x in sys.argv[2].split(",") if x.strip()]
-seen = []
-for x in a:
-    for y in b:
-        w = f"{x}{y}"
-        if w not in seen: seen.append(w)
-for w in seen: print(w)
-' "$list1" "$list2")
-  local items=()
-  while IFS= read -r l; do [ -n "$l" ] && items+=("$l"); done <<< "$combos_raw"
-  local count=${#items[@]} current=0 found=0
-  local ts=$(date +"%Y-%m-%d_%H-%M-%S")
-  local outdir=$(_get_domcheck_outdir)
-  local outfile="${outdir}/freie_combo_${tld}_${ts}.txt"
-  echo "🔍 Prüfe ${count} Kombination(en) unter .${tld} ..."
-  for w in "${items[@]}"; do
-    ((current++))
-    local domain="${w}.${tld}"
-    printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$count" "$domain" "$found"
-    local res=$(domchk-all "$domain")
-    if [[ "$res" == *"✅"* ]]; then
-      printf "\r\033[K%s\n" "$res"; echo "$domain" >> "$outfile"; ((found++))
-    elif [[ "$res" == *"⚠️"* || "$res" == *"❓"* || "$show_all" = true ]]; then
-      printf "\r\033[K%s\n" "$res"
-    fi
-    [ "$count" -gt 5 ] && sleep 0.6
-  done
-  printf "\r\033[K"
-  echo "🏁 Fertig (${count} geprüft). ${found} freie Domain(s) gefunden."
-  [ "$found" -gt 0 ] && echo "💾 Gespeichert unter: ${outfile}"
-}
 
-_domchk_footer() {
-    [[ -n "${_DOMCHK_NESTED:-}" ]] && return 0
-    local v="v2.3.0"
-    [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
-    printf "\033[0;90m🌐 M1K3-DomCheck %s\033[0m\n" "$v"
-}
-
-domchk-de() { local rc=0; _DOMCHK_NESTED=1 _domchk_de_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-all() { local rc=0; _DOMCHK_NESTED=1 _domchk_all_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-set() { local rc=0; _DOMCHK_NESTED=1 _domchk_set_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-info() { local rc=0; _DOMCHK_NESTED=1 _domchk_info_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-price() { local rc=0; _DOMCHK_NESTED=1 _domchk_price_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-dns() { local rc=0; _DOMCHK_NESTED=1 _domchk_dns_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-combo() { local rc=0; _DOMCHK_NESTED=1 _domchk_combo_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-th() { local rc=0; _DOMCHK_NESTED=1 _domchk_th_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-file() { local rc=0; _DOMCHK_NESTED=1 _domchk_file_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-gen() { local rc=0; _DOMCHK_NESTED=1 _domchk_gen_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-update() { local rc=0; _DOMCHK_NESTED=1 _domchk_update_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-help() { local rc=0; _DOMCHK_NESTED=1 _domchk_help_core "$@" || rc=$?; _domchk_footer; return $rc; }

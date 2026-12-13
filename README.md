@@ -66,4 +66,5 @@ domchk-update
 12. **domchk-version** – Zeigt die installierte Toolkit-Version an.
 13. **domchk-update [/pfad | --github | -Github]** – Aktualisiert `~/.domcheck/` lokal/vom NAS oder von GitHub.
 14. **domchk-release <version> [nachricht]** – *(Entwicklungs-Mac)* Aktualisiert Version/Doku, pusht zu GitHub und archiviert auf dem NAS.
-15. **domchk-help** – Zeigt die farbige Befehlsübersicht im Terminal.
+15. **domchk-fav <add|list|check|del|clear> [domain ...]** – Verwaltet deine dauerhafte Domain-Merkliste (`~/.domcheck/favorites.txt`) und prüft sie auf Wunsch erneut.
+16. **domchk-help** – Zeigt die farbige Befehlsübersicht im Terminal.
