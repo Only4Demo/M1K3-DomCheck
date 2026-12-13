@@ -77,10 +77,17 @@ function Get-DomRdapUrl([string]$AceDomain) {
     if ($AceDomain.EndsWith(".de")) { return "https://rdap.denic" + ".de/domain/" + $AceDomain }
     if ($AceDomain.EndsWith(".at")) { return "https://rdap.nic" + ".at/domain/" + $AceDomain }
     if ($AceDomain -match '\.(ch|li)$') { return "https://rdap.nic" + ".ch/domain/" + $AceDomain }
-    if ($AceDomain -match '\.(com|net)$') { return "https://rdap.verisign" + ".com/" + ($AceDomain.Split('.')[-1]) + "/v1/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".it")) { return "https://rdap.nic" + ".it/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".nl")) { return "https://rdap.sidn" + ".nl/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".fr")) { return "https://rdap.nic" + ".fr/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".pl")) { return "https://rdap.dns" + ".pl/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".se")) { return "https://rdap.iis" + ".se/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".uk")) { return "https://rdap.nominet" + ".uk/domain/" + $AceDomain }
+    if ($AceDomain.EndsWith(".co")) { return "https://rdap.centralnic" + ".com/co/domain/" + $AceDomain }
+    if ($AceDomain -match '\.(com|net|tv|cc)$') { return "https://rdap.verisign" + ".com/" + ($AceDomain.Split('.')[-1]) + "/v1/domain/" + $AceDomain }
     if ($AceDomain.EndsWith(".org")) { return "https://rdap.publicinterestregistry" + ".org/rdap/domain/" + $AceDomain }
     if ($AceDomain -match '\.(tech|cloud)$') { return "https://rdap.centralnic" + ".com/" + ($AceDomain.Split('.')[-1]) + "/domain/" + $AceDomain }
-    if ($AceDomain.EndsWith(".info")) { return "https://rdap.identitydigital" + ".services/rdap/domain/" + $AceDomain }
+    if ($AceDomain -match '\.(info|sh|me)$') { return "https://rdap.identitydigital" + ".services/rdap/domain/" + $AceDomain }
     return "https://rdap" + ".org/domain/" + $AceDomain
 }
 
@@ -116,6 +123,18 @@ function domchk-all {
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $whoisHost" }
             continue
         }
+        if ($aceDomain -match '\.(gg|to|es)$') {
+            $wh = if ($aceDomain.EndsWith(".to")) { "whois.tonic.to" } elseif ($aceDomain.EndsWith(".es")) { "whois.nic.es" } else { "whois.gg" }
+            try {
+                $c = New-Object System.Net.Sockets.TcpClient($wh, 43)
+                $s = $c.GetStream(); $w = New-Object System.IO.StreamWriter($s); $w.WriteLine($aceDomain); $w.Flush()
+                $r = New-Object System.IO.StreamReader($s); $wOut = $r.ReadToEnd(); $c.Close()
+                if ($wOut -match "(?i)NOT FOUND|No Object Found|No match|LIBRE|not registered") { Write-Host "✅ $domain ist FREI" }
+                elseif ($wOut -match "(?i)Domain Name:|Domain:|Registrant:|Name Server:|ns1\.") { Write-Host "❌ $domain ist BELEGT" }
+                else { Write-Host "❓ $domain -> Fehler/Limit bei $wh" }
+            } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $wh" }
+            continue
+        }
         if ($aceDomain.EndsWith(".eu")) {
             try {
                 $client = New-Object System.Net.Sockets.TcpClient("whois.eu", 43)
@@ -143,6 +162,7 @@ function domchk-set {
         [switch]$Dach,
         [switch]$Tech,
         [switch]$Biz,
+        [switch]$Short,
         [Parameter(ValueFromRemainingArguments=$true)][string[]]$Names
     )
     $tlds = @(".de", ".com", ".net", ".org", ".info", ".eu", ".bayern", ".io", ".ai")
@@ -151,13 +171,15 @@ function domchk-set {
         switch ($n.ToLower().Trim()) {
             "--dach" { $Dach = $true }
             "--tech" { $Tech = $true }
-            "--biz"  { $Biz  = $true }
+            "--biz"   { $Biz   = $true }
+            "--short" { $Short = $true }
             default  { $cleanNames += $n }
         }
     }
     if ($Dach) { $tlds = @(".de", ".at", ".ch", ".li", ".eu") }
     elseif ($Tech) { $tlds = @(".io", ".ai", ".dev", ".app", ".cloud", ".tech", ".digital") }
-    elseif ($Biz)  { $tlds = @(".de", ".com", ".eu", ".gmbh", ".ag", ".company", ".group") }
+    elseif ($Biz)   { $tlds = @(".de", ".com", ".eu", ".gmbh", ".ag", ".company", ".group") }
+    elseif ($Short) { $tlds = @(".it", ".sh", ".me", ".co", ".tv", ".cc", ".gg", ".to", ".nl", ".es", ".fr", ".pl", ".se", ".uk") }
 
     if (-not $cleanNames -or $cleanNames.Count -eq 0) {
         Write-Host "Verwendung: domchk-set [-Dach|-Tech|-Biz] <name1> [name2 ...]"
@@ -264,6 +286,7 @@ function domchk-price {
         [switch]$Dach,
         [switch]$Tech,
         [switch]$Biz,
+        [switch]$Short,
         [Parameter(ValueFromRemainingArguments=$true)][string[]]$Items
     )
     $list = @()
@@ -271,13 +294,15 @@ function domchk-price {
         switch ($it.ToLower().Trim()) {
             "--dach" { $Dach = $true }
             "--tech" { $Tech = $true }
-            "--biz"  { $Biz  = $true }
+            "--biz"   { $Biz   = $true }
+            "--short" { $Short = $true }
             default  { $list += $it }
         }
     }
     if ($Dach) { $list += @("de","at","ch","li","eu") }
     if ($Tech) { $list += @("io","ai","dev","app","cloud","tech","digital") }
-    if ($Biz)  { $list += @("de","com","eu","gmbh","ag","company","group") }
+    if ($Biz)   { $list += @("de","com","eu","gmbh","ag","company","group") }
+    if ($Short) { $list += @("it","sh","me","co","tv","cc","gg","to","nl","es","fr","pl","se","uk") }
     if (-not $list -or $list.Count -eq 0) {
         Write-Host "Verwendung: domchk-price [-Dach|-Tech|-Biz] <tld|domain> [tld2 ...]"
         Write-Host "Beispiel:   domchk-price de com eu io ai"

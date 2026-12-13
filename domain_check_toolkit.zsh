@@ -104,7 +104,8 @@ domchk-set() {
         case "$(echo "$arg" | tr '[:upper:]' '[:lower:]')" in
             --dach|-dach) tlds=("de" "at" "ch" "li" "eu") ;;
             --tech|-tech) tlds=("io" "ai" "dev" "app" "cloud" "tech" "digital") ;;
-            --biz|-biz)   tlds=("de" "com" "eu" "gmbh" "ag" "company" "group") ;;
+            --biz|-biz)     tlds=("de" "com" "eu" "gmbh" "ag" "company" "group") ;;
+            --short|-short) tlds=("it" "sh" "me" "co" "tv" "cc" "gg" "to" "nl" "es" "fr" "pl" "se" "uk") ;;
             *)            names+=("$arg") ;;
         esac
     done
@@ -276,7 +277,8 @@ domchk-price() {
         case "$(echo "$a" | tr '[:upper:]' '[:lower:]')" in
             --dach|-dach) args+=("de" "at" "ch" "li" "eu") ;;
             --tech|-tech) args+=("io" "ai" "dev" "app" "cloud" "tech" "digital") ;;
-            --biz|-biz)   args+=("de" "com" "eu" "gmbh" "ag" "company" "group") ;;
+            --biz|-biz)     args+=("de" "com" "eu" "gmbh" "ag" "company" "group") ;;
+            --short|-short) args+=("it" "sh" "me" "co" "tv" "cc" "gg" "to" "nl" "es" "fr" "pl" "se" "uk") ;;
             *)            args+=("$a") ;;
         esac
     done
