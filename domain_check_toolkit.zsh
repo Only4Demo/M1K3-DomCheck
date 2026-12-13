@@ -55,7 +55,7 @@ except Exception:
       [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
       [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
       local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      if echo "$w" | command grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
     if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
@@ -74,7 +74,7 @@ except Exception:
       [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
       [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
       local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      if echo "$w" | command grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
     if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
@@ -118,7 +118,7 @@ except Exception:
       [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
       [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
       local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      if echo "$w" | command grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
     if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
@@ -154,7 +154,7 @@ except Exception:
       [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
       [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
       local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      if echo "$w" | command grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
     if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
@@ -169,7 +169,7 @@ except Exception:
       [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
       [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
       local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      if echo "$w" | command grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
     if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
@@ -248,7 +248,7 @@ except Exception:
       [[ "$ace_domain" == *.pl ]] && wh="whois.dns.pl"
       [[ "$ace_domain" == *.se ]] && wh="whois.iis.se"
       local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      if echo "$w" | command grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match|not registered"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
     if [[ "$ace_domain" == *.to || "$ace_domain" == *.es ]]; then
