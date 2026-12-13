@@ -27,6 +27,13 @@ except Exception:
       continue
     fi
 
+    if [[ "$ace_domain" == *.at || "$ace_domain" == *.ag || "$ace_domain" == *.it || "$ace_domain" == *.tv ]]; then
+      local wh="whois.nic.${ace_domain##*.}"
+      [[ "$ace_domain" == *.tv ]] && wh="tvwhois.verisign-grs.com"
+      local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
+      if echo "$w" | command grep -qiE "nothing found|NOT FOUND|AVAILABLE|No match for|is free"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      continue
+    fi
     if [[ "$ace_domain" == *.nl ]]; then
       local nl_out=$(whois -h whois.domain-registry.nl "$ace_domain" 2>/dev/null)
       if echo "$nl_out" | grep -qi "is free"; then echo "✅ ${domain} ist FREI"
@@ -191,7 +198,7 @@ except Exception:
       *.it) target="${target}rdap.nic.it/domain/${ace_domain}" ;;
       *) target="${target}rdap.org/domain/${ace_domain}" ;;
     esac
-    local code=$(/usr/bin/curl -s -L -o /dev/null -w "%{http_code}" "$target")
+    local code=$(/usr/bin/curl -s -L -H "Accept: application/rdap+json" -o /dev/null -w "%{http_code}" "$target")
     case "$code" in
       404) echo "✅ ${domain} ist FREI" ;;
       200) echo "❌ ${domain} ist BELEGT" ;;
@@ -272,7 +279,7 @@ except Exception:
       *.ag) target="${target}rdap.nic.ag/domain/${ace_domain}" ;;
       *) target="${target}rdap.org/domain/${ace_domain}" ;;
     esac
-    local code=$(/usr/bin/curl -s -L -o /dev/null -w "%{http_code}" "$target")
+    local code=$(/usr/bin/curl -s -L -H "Accept: application/rdap+json" -o /dev/null -w "%{http_code}" "$target")
     case "$code" in
       404) echo "✅ ${domain} ist FREI" ;;
       200) echo "❌ ${domain} ist BELEGT" ;;

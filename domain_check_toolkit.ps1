@@ -123,7 +123,7 @@ function Invoke-domchkallCore {
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $whoisHost" }
             continue
         }
-        if ($aceDomain -match '\.(nl|gg|fr|pl|se|uk|cc)$') {
+        if ($aceDomain -match '\.(nl|gg|fr|pl|se|uk|cc|at|ag|it|tv)$') {
             $wh = switch ($aceDomain.Split('.')[-1]) {
                 "nl" { "whois.domain-registry.nl" }
                 "gg" { "whois.gg" }
@@ -131,13 +131,17 @@ function Invoke-domchkallCore {
                 "pl" { "whois.dns.pl" }
                 "se" { "whois.iis.se" }
                 "uk" { "whois.nic.uk" }
+                "at" { "whois.nic.at" }
+                "ag" { "whois.nic.ag" }
+                "it" { "whois.nic.it" }
+                "tv" { "tvwhois.verisign-grs.com" }
                 "cc" { "ccwhois.verisign-grs.com" }
             }
             try {
                 $c = New-Object System.Net.Sockets.TcpClient($wh, 43)
                 $s = $c.GetStream(); $w = New-Object System.IO.StreamWriter($s); $w.WriteLine($aceDomain); $w.Flush()
                 $r = New-Object System.IO.StreamReader($s); $wOut = $r.ReadToEnd(); $c.Close()
-                if ($wOut -match "(?i)is free|NOT FOUND|No Object Found|No entries found|No match for|not registered") { Write-Host "✅ $domain ist FREI" }
+                if ($wOut -match "(?i)is free|nothing found|AVAILABLE|NOT FOUND|No Object Found|No entries found|No match for|not registered") { Write-Host "✅ $domain ist FREI" }
                 else { Write-Host "❌ $domain ist BELEGT" }
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $wh" }
             continue
