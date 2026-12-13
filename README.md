@@ -54,9 +54,9 @@ domchk-update
 
 1. **domchk-de <name1[.de]> [name2 ...]** – Prüft `.de`-Domains via DENIC RDAP (inkl. Umlauten).
 2. **domchk-all <domain1.tld> [domain2.tld ...]** – Prüft beliebige Endungen über direkte Registry-RDAP- & WHOIS-Schnittstellen.
-3. **domchk-set [--dach | --tech | --biz] <name1> [name2 ...]** – Prüft TLD-Sets (Standard, DACH, Tech, Business).
+3. **domchk-set [--dach | --tech | --biz | --short] <name1> [name2 ...]** – Prüft TLD-Sets (Standard, DACH, Tech, Business, Short 2-Buchstaben-ccTLDs).
 4. **domchk-info <domain1.tld> [domain2 ...]** – Zeigt RDAP-Status, Zeitstempel und Nameserver an.
-5. **domchk-price [--dach | --tech | --biz] <tld|domain> [tld2 ...]** – Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD).
+5. **domchk-price [--dach | --tech | --biz | --short] <tld|domain> [tld2 ...]** – Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD).
 6. **domchk-dns <domain1.tld> [domain2 ...]** – Prüft DNS-Records (`A`, `AAAA`, `MX`, `NS`) sowie SSL/TLS-Zertifikat und Restlaufzeit.
 7. **domchk-combo "<w1,w2>" "<w3,w4>" "<tld>" [--all | -All]** – Kombiniert Wortlisten und prüft alle Varianten.
 8. **domchk-th "<präfix>" "<suffix>" "<tld>" [--all | -All]** – Serienabfrage mit Fortschritt und Export nach `~/_/DomCheck`.

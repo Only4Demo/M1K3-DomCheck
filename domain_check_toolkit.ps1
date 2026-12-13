@@ -194,7 +194,7 @@ function domchk-set {
     elseif ($Short) { $tlds = @(".it", ".sh", ".me", ".co", ".tv", ".cc", ".gg", ".to", ".nl", ".es", ".fr", ".pl", ".se", ".uk") }
 
     if (-not $cleanNames -or $cleanNames.Count -eq 0) {
-        Write-Host "Verwendung: domchk-set [-Dach|-Tech|-Biz] <name1> [name2 ...]"
+        Write-Host "Verwendung: domchk-set [-Dach|-Tech|-Biz|-Short] <name1> [name2 ...]"
         return
     }
     foreach ($n in $cleanNames) {
@@ -316,7 +316,7 @@ function domchk-price {
     if ($Biz)   { $list += @("de","com","eu","gmbh","ag","company","group") }
     if ($Short) { $list += @("it","sh","me","co","tv","cc","gg","to","nl","es","fr","pl","se","uk") }
     if (-not $list -or $list.Count -eq 0) {
-        Write-Host "Verwendung: domchk-price [-Dach|-Tech|-Biz] <tld|domain> [tld2 ...]"
+        Write-Host "Verwendung: domchk-price [-Dach|-Tech|-Biz|-Short] <tld|domain> [tld2 ...]"
         Write-Host "Beispiel:   domchk-price de com eu io ai"
         return
     }
@@ -434,9 +434,9 @@ function domchk-help {
     $items = @(
         @("1.  ", "domchk-de", " <name1[.de]> [name2 ...]", "domchk-de meinefirma beispiel.de"),
         @("2.  ", "domchk-all", " <domain1.tld> [domain2.tld ...]", "domchk-all meinefirma.com meinefirma.eu meinefirma.ai"),
-        @("3.  ", "domchk-set", " [-Dach|-Tech|-Biz] <name1> [name2 ...]", "domchk-set -Dach meinefirma"),
+        @("3.  ", "domchk-set", " [-Dach|-Tech|-Biz|-Short] <name1> [name2 ...]", "domchk-set -Dach meinefirma"),
         @("4.  ", "domchk-info", " <domain1.tld> [domain2 ...]", "domchk-info only4demo.de denic.de"),
-        @("5.  ", "domchk-price", " [-Dach|-Tech|-Biz] <tld|domain> [tld2 ...]", "domchk-price de com eu io ai"),
+        @("5.  ", "domchk-price", " [-Dach|-Tech|-Biz|-Short] <tld|domain> [tld2 ...]", "domchk-price de com eu io ai"),
         @("6.  ", "domchk-dns", " <domain1.tld> [domain2 ...]", "domchk-dns only4demo.de"),
         @("7.  ", "domchk-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
         @("8.  ", "domchk-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
