@@ -68,7 +68,7 @@ except Exception:
       continue
     fi
     if [[ "$ace_domain" == *.cc ]]; then
-      local w=$(whois -h https://verisign-grs.com "$ace_domain" 2>/dev/null)
+      local w=$(whois -h ccwhois.verisign-grs.com "$ace_domain" 2>/dev/null)
       if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
@@ -87,7 +87,7 @@ except Exception:
       continue
     fi
     if [[ "$ace_domain" == *.cc ]]; then
-      local w=$(whois -h https://verisign-grs.com "$ace_domain" 2>/dev/null)
+      local w=$(whois -h ccwhois.verisign-grs.com "$ace_domain" 2>/dev/null)
       if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
@@ -98,7 +98,7 @@ except Exception:
         *.pl) wh="whois.dns.pl" ;;
         *.se) wh="whois.iis.se" ;;
         *.uk) wh="whois.nic.uk" ;;
-        *.cc) wh="https://verisign-grs.com" ;;
+        *.cc) wh="ccwhois.verisign-grs.com" ;;
       esac
       local w_out=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
       if echo "$w_out" | grep -qiE "is free|NOT FOUND|No Object Found|No entries found|No match for|not registered"; then
@@ -131,7 +131,7 @@ except Exception:
       continue
     fi
     if [[ "$ace_domain" == *.cc ]]; then
-      local w=$(whois -h https://verisign-grs.com "$ace_domain" 2>/dev/null)
+      local w=$(whois -h ccwhois.verisign-grs.com "$ace_domain" 2>/dev/null)
       if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
@@ -182,7 +182,7 @@ except Exception:
       continue
     fi
     if [[ "$ace_domain" == *.cc ]]; then
-      local w=$(whois -h https://verisign-grs.com "$ace_domain" 2>/dev/null)
+      local w=$(whois -h ccwhois.verisign-grs.com "$ace_domain" 2>/dev/null)
       if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
@@ -262,7 +262,7 @@ except Exception:
       continue
     fi
     if [[ "$ace_domain" == *.cc ]]; then
-      local w=$(whois -h https://verisign-grs.com "$ace_domain" 2>/dev/null)
+      local w=$(whois -h ccwhois.verisign-grs.com "$ace_domain" 2>/dev/null)
       if echo "$w" | grep -qi "No match for"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi

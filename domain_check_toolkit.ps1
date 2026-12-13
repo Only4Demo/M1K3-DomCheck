@@ -123,7 +123,7 @@ function domchk-all {
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $whoisHost" }
             continue
         }
-        if ($aceDomain -match '\.(nl|gg|fr|pl|se|uk)$') {
+        if ($aceDomain -match '\.(nl|gg|fr|pl|se|uk|cc)$') {
             $wh = switch ($aceDomain.Split('.')[-1]) {
                 "nl" { "whois.domain-registry.nl" }
                 "gg" { "whois.gg" }
@@ -131,6 +131,7 @@ function domchk-all {
                 "pl" { "whois.dns.pl" }
                 "se" { "whois.iis.se" }
                 "uk" { "whois.nic.uk" }
+                "cc" { "ccwhois.verisign-grs.com" }
                 "cc" { "https://verisign-grs.com" }
             }
             try {
