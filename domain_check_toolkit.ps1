@@ -781,6 +781,11 @@ function Invoke-DomChkRun {
     if (-not $noLog -and -not (Test-Path $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
     $logFile = Join-Path $outDir ("verlauf_" + $CmdTag + "_" + (Get-Date -Format "yyyy-MM-dd_HH-mm-ss") + ".log")
     $wroteLog = $false
+    $dispCmd = "domchk-$CmdTag"
+    if ($cleanArgs.Count -gt 0) { $dispCmd += " " + ($cleanArgs -join " ") }
+    Write-Host ""
+    Write-Host "▶ $dispCmd" -ForegroundColor Cyan
+    Write-Host ("─" * 70) -ForegroundColor DarkGray
     $prev = $script:DomChkNested; $script:DomChkNested = $true
     try {
         & $Target @cleanArgs 6>&1 | ForEach-Object {

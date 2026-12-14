@@ -911,6 +911,9 @@ _domchk_run() {
     local outdir="$HOME/_/DomCheck"
     local logfile="${outdir}/verlauf_${cmd_tag}_$(/bin/date +"%Y-%m-%d_%H-%M-%S").log"
     [ "$no_log" = false ] && mkdir -p "$outdir"
+    local _disp_cmd="domchk-${cmd_tag}"
+    [ ${#args[@]} -gt 0 ] && _disp_cmd="${_disp_cmd} ${args[*]}"
+    printf "\n\033[1;36m▶ %s\033[0m\n\033[0;90m──────────────────────────────────────────────────────────────────────\033[0m\n" "$_disp_cmd"
     local rc=0
     _DOMCHK_NESTED=1 "$fn" "${args[@]}" | while IFS= read -r line; do
         printf "%s\n" "$line"
