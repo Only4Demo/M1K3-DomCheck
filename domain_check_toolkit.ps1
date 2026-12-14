@@ -463,7 +463,7 @@ function Invoke-domchkhelpCore {
         @("7.  ", "domchk-file", " <pfad\zur\datei.txt> [-All]", "domchk-file C:\Users\Name\Desktop\ideen.txt -All"),
         @("8.  ", "domchk-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-Icao] [-Din] [-All]", "domchk-gen 6 15 -Hack de -Real -Check"),
         @("9.  ", "domchk-help", " [-Belegt] [-NoLog]", "domchk-set -All firma -Belegt -NoLog"),
-        @("10. ", "domchk-info", " <domain1.tld> [domain2 ...]", "domchk-info only4demo.de denic.de"),
+        @("10. ", "domchk-info", " <domain1[.de|.tld]> [domain2 ...]", "domchk-info only4demo.de denic.de"),
         @("11. ", "domchk-price", " [-Dach|-Tech|-Biz|-Short|-All] <tld|domain> [tld2 ...]", "domchk-price de com eu io ai"),
         @("12. ", "domchk-set", " [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]", "domchk-set -Dach meinefirma"),
         @("13. ", "domchk-test", " [basisname]", "domchk-test meinprojekt"),

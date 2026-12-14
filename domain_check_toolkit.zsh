@@ -523,7 +523,7 @@ _domchk_help_core() {
     printf "9.  %sdomchk-help%s
     %sGlobale Flags: --belegt (BELEGT nur im Log ausblenden) · --nolog (Protokoll deaktivieren)%s
 " "$C" "$R" "$Y" "$R"
-    printf "10. %sdomchk-info%s <domain1.tld> [domain2 ...]
+    printf "10. %sdomchk-info%s <domain1[.de|.tld]> [domain2 ...]
     %sBeispiel:  domchk-info only4demo.de denic.de%s
 " "$C" "$R" "$Y" "$R"
     printf "11. %sdomchk-price%s [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]
