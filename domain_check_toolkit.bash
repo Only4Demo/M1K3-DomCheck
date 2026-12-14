@@ -629,9 +629,7 @@ _domchk_fav_core() {
     del|rm|remove) shift; [ $# -eq 0 ] && echo "Verwendung: domchk-fav del <domain.tld>" && return 1
       for d in "$@"; do
         d=$(echo "$d" | tr '[:upper:]' '[:lower:]' | xargs); [[ "$d" != *.* ]] && d="${d}.de"
-        python3 -c 'import sys, pathlib; p=pathlib.Path(sys.argv[1]); l=[x for x in p.read_text("utf-8").splitlines() if x.strip() and x.strip()!=sys.argv[2]]; p.write_text("
-".join(l)+("
-" if l else ""),"utf-8")' "$favfile" "$d"
+        python3 -c 'import sys, pathlib; p=pathlib.Path(sys.argv[1]); l=[x for x in p.read_text("utf-8").splitlines() if x.strip() and x.strip()!=sys.argv[2]]; p.write_text("\n".join(l)+("\n" if l else ""),"utf-8")' "$favfile" "$d"
         echo "🗑️  Entfernt: $d"
       done ;;
     clear) : > "$favfile"; echo "🧹 Favoritenliste geleert." ;;
