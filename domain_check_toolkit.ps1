@@ -468,7 +468,8 @@ function Invoke-domchkhelpCore {
         @("12. ", "domchk-version", "", "domchk-version"),
         @("13. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
         @("14. ", "domchk-fav", " <add|list|check|del|clear> [domain ...]", "domchk-fav add wunschname.de; domchk-fav check"),
-        @("15. ", "domchk-help", " [--belegt] [--nolog]", "domchk-set --all firma --belegt --nolog")
+        @("15. ", "domchk-test", "", "domchk-test"),
+        @("16. ", "domchk-help", " [--belegt] [--nolog]", "domchk-set --all firma --belegt --nolog")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
@@ -657,26 +658,58 @@ function Invoke-domchkcomboCore {
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
+# 10. Automatisierter Selbsttest über alle Befehle (domchk-test)
+function Invoke-domchktestCore {
+    $outDir = Join-Path $env:USERPROFILE "_\DomCheck"
+    if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
+    $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
+    $testLog = Join-Path $outDir "testlauf_${ts}.log"
+    $script:TestOk = 0; $script:TestFail = 0
+
+    function Write-TestLog([string]$msg) { Write-Host $msg; Add-Content -Path $testLog -Value $msg -Encoding UTF8 }
+    function Invoke-SingleTest([string]$Label, [scriptblock]$Sb) {
+        Write-TestLog ""; Write-TestLog "▶ TEST: $Label"
+        try {
+            $out = & $Sb 6>&1 | Out-String
+            if ($out.Trim()) { Add-Content -Path $testLog -Value $out.TrimEnd() -Encoding UTF8 }
+            Write-TestLog "   ✔ OK: $Label"; $script:TestOk++
+        } catch {
+            Add-Content -Path $testLog -Value "$_"; Write-TestLog "   ✖ FEHLER: $Label"; $script:TestFail++
+        }
+    }
+
+    Write-TestLog "🧪 Starte M1K3-DomCheck Selbsttest ($ts)..."
+    Invoke-SingleTest "domchk-de (meinefirma.de)" { Invoke-domchkdeCore "meinefirma.de" }
+    Invoke-SingleTest "domchk-all (meinefirma.pl & mike.ag)" { Invoke-domchkallCore "meinefirma.pl" "mike.ag" }
+    Invoke-SingleTest "domchk-set (Standard-Set: meinefirma)" { Invoke-domchksetCore "meinefirma" }
+    Invoke-SingleTest "domchk-info (meinefirma.de)" { Invoke-domchkinfoCore "meinefirma.de" }
+    Invoke-SingleTest "domchk-price (de com ag)" { Invoke-domchkpriceCore "de" "com" "ag" }
+    Invoke-SingleTest "domchk-dns (meinefirma.de)" { Invoke-domchkdnsCore "meinefirma.de" }
+    Invoke-SingleTest "domchk-combo (m1k3,demo + test)" { Invoke-domchkcomboCore "m1k3,demo" "test" "" }
+    Invoke-SingleTest "domchk-th (m1k3t)" { Invoke-domchkthCore "m1k3t" "" "" }
+    Invoke-SingleTest "domchk-gen (-Icao 3)" { Invoke-domchkgenCore -Icao -Count 3 -Check }
+    Invoke-SingleTest "domchk-fav (add/list/del)" { Invoke-domchkfavCore "add" "test-selfcheck-xyz.li"; Invoke-domchkfavCore "list"; Invoke-domchkfavCore "del" "test-selfcheck-xyz.li" }
+    Invoke-SingleTest "domchk-help" { Invoke-domchkhelpCore }
+
+    Write-TestLog ""; Write-TestLog "🏁 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
+    $script:DomChkLastLog = $testLog
+}
+
 function Show-DomChkFooter {
     if ($script:DomChkNested) { return }
     $v = Get-DomChkVersion
-    if ($script:DomChkLastLog) {
-        Write-Host "📄 Protokoll: $($script:DomChkLastLog) · 🌐 M1K3-DomCheck $v · Abfrageergebnisse unter Vorbehalt!" -ForegroundColor DarkGray
-    } else {
-        Write-Host "🌐 M1K3-DomCheck $v · Abfrageergebnisse unter Vorbehalt!" -ForegroundColor DarkGray
+    if ($script:DomChkLastLog -and (Test-Path $script:DomChkLastLog)) {
+        Write-Host "📋 Protokoll-Vorschau (max. 20 Zeilen):" -ForegroundColor DarkGray
+        Get-Content -Path $script:DomChkLastLog -TotalCount 20 -Encoding UTF8 | ForEach-Object { Write-Host $_ }
+        Write-Host "📄 Protokoll: $($script:DomChkLastLog)" -ForegroundColor DarkGray
     }
+    Write-Host "🌐 M1K3-DomCheck $v · Abfrageergebnisse unter Vorbehalt!" -ForegroundColor DarkGray
 }
 
 function Invoke-DomChkRun {
     param([scriptblock]$Target, [object[]]$CallArgs)
-    if ($script:DomChkNested) {
-        & $Target @CallArgs
-        return
-    }
-    $script:DomChkLastLog = ""
-    $noLog = $false
-    $hideBelegtFile = $false
-    $cleanArgs = @()
+    if ($script:DomChkNested) { & $Target @CallArgs; return }
+    $script:DomChkLastLog = ""; $noLog = $false; $hideBelegtFile = $false; $cleanArgs = @()
     foreach ($a in $CallArgs) {
         $s = "$a"
         if ($s -match '^(?i)--?no-?log$') { $noLog = $true }
@@ -685,25 +718,20 @@ function Invoke-DomChkRun {
     }
     $outDir = Join-Path $env:USERPROFILE "_\DomCheck"
     if (-not $noLog -and -not (Test-Path $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
-    $logFile = Join-Path $outDir ("verlauf_" + (Get-Date -Format "yyyy-MM-dd") + ".log")
+    $logFile = Join-Path $outDir ("verlauf_" + (Get-Date -Format "yyyy-MM-dd_HH-mm-ss") + ".log")
     $wroteLog = $false
-
-    $prev = $script:DomChkNested
-    $script:DomChkNested = $true
+    $prev = $script:DomChkNested; $script:DomChkNested = $true
     try {
         & $Target @cleanArgs 6>&1 | ForEach-Object {
             $line = "$_"
             Write-Host $line
             if (-not $noLog -and ($line -match '✅|❌|⚠️|❓')) {
                 if ($hideBelegtFile -and $line -match 'BELEGT') { return }
-                $ts = Get-Date -Format "HH:mm:ss"
-                Add-Content -Path $logFile -Value "[$ts] $line" -Encoding UTF8
+                Add-Content -Path $logFile -Value "[$(Get-Date -Format 'HH:mm:ss')] $line" -Encoding UTF8
                 $wroteLog = $true
             }
         }
-    } finally {
-        $script:DomChkNested = $prev
-    }
+    } finally { $script:DomChkNested = $prev }
     if ($wroteLog) { $script:DomChkLastLog = $logFile }
     Show-DomChkFooter
     $script:DomChkLastLog = ""
@@ -720,5 +748,6 @@ function domchk-th      { Invoke-DomChkRun ${function:Invoke-domchkthCore} $args
 function domchk-file    { Invoke-DomChkRun ${function:Invoke-domchkfileCore} $args }
 function domchk-gen     { Invoke-DomChkRun ${function:Invoke-domchkgenCore} $args }
 function domchk-fav     { Invoke-DomChkRun ${function:Invoke-domchkfavCore} $args }
+function domchk-test    { $script:DomChkLastLog = ""; $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchktestCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter; $script:DomChkLastLog = "" }
 function domchk-update  { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkupdateCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
 function domchk-help    { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkhelpCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
