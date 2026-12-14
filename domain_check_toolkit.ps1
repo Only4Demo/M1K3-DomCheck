@@ -691,7 +691,7 @@ function Invoke-domchktestCore {
     Invoke-SingleTest "domchk-fav (add/list/del)" { Invoke-domchkfavCore "add" "test-selfcheck-xyz.li"; Invoke-domchkfavCore "list"; Invoke-domchkfavCore "del" "test-selfcheck-xyz.li" }
     Invoke-SingleTest "domchk-help" { Invoke-domchkhelpCore }
 
-    Write-TestLog ""; Write-TestLog "🏁 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
+    Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
     Add-Content -Path $testLog -Value "🌐 M1K3-DomCheck $(Get-DomChkVersion) · Abfrageergebnisse unter Vorbehalt!" -Encoding UTF8
     $script:DomChkLastLog = $testLog
 }

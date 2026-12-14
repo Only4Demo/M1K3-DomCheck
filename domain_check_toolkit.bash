@@ -808,7 +808,7 @@ _domchk_test_core() {
   _run_t "domchk-help" _domchk_help_core
 
   echo "" | tee -a "$testlog"
-  echo "🏁 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
+  echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
   local tv="v2.9.2"; [[ -f "$HOME/.domcheck/VERSION" ]] && tv="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
   echo "🌐 M1K3-DomCheck ${tv} · Abfrageergebnisse unter Vorbehalt!" >> "$testlog"
   _DOMCHK_LAST_LOG="$testlog"
