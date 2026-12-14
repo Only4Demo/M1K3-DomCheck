@@ -660,7 +660,10 @@ function Invoke-domchkcomboCore {
 
 # 10. Automatisierter Selbsttest über alle Befehle (domchk-test [basisname])
 function Invoke-domchktestCore {
-    $outDir = Join-Path $env:USERPROFILE "_\DomCheck"
+        param([string]\$TestDomain = "meinefirma")
+    \$baseName = (\$TestDomain -split "\.")[0]
+    if ([string]::IsNullOrWhiteSpace(\$baseName)) { \$baseName = "meinefirma" }
+$outDir = Join-Path $env:USERPROFILE "_\DomCheck"
     if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
     $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
     $testLog = Join-Path $outDir "testlauf_test_${ts}.log"
@@ -687,7 +690,7 @@ function Invoke-domchktestCore {
     Invoke-SingleTest "domchk-dns ($baseName.de)" { Invoke-domchkdnsCore "$baseName.de" }
     Invoke-SingleTest "domchk-combo (m1k3,demo + test.li)" { Invoke-domchkcomboCore "m1k3,demo" "test" "li" }
     Invoke-SingleTest "domchk-th (m1k3t + z.li)" { Invoke-domchkthCore "m1k3t" "z" "li" }
-    Invoke-SingleTest "domchk-gen (-Icao 4 2)" { Invoke-domchkgenCore -Length 4 -Count 2 -Icao }
+    Invoke-SingleTest "domchk-gen (-Icao 4 2)" { Invoke-domchkgenCore -Length 4 -Count 2 -Icao -Check }
     Invoke-SingleTest "domchk-fav (add/list/del)" { Invoke-domchkfavCore "add" "test-selfcheck-xyz.li"; Invoke-domchkfavCore "list"; Invoke-domchkfavCore "del" "test-selfcheck-xyz.li" }
     Invoke-SingleTest "domchk-help" { Invoke-domchkhelpCore }
 
@@ -754,11 +757,5 @@ function domchk-file    { Invoke-DomChkRun ${function:Invoke-domchkfileCore} $ar
 function domchk-gen     { Invoke-DomChkRun ${function:Invoke-domchkgenCore} $args "gen" }
 function domchk-fav     { Invoke-DomChkRun ${function:Invoke-domchkfavCore} $args "fav" }
 function domchk-test    { $script:DomChkLastLog = ""; $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchktestCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter; $script:DomChkLastLog = "" }
-param([string]$TestDomain = "meinefirma")
-$baseName = ($TestDomain -split "\.")[0]
-if ([string]::IsNullOrWhiteSpace($baseName)) { $baseName = "meinefirma" }
-param([string]$TestDomain = "meinefirma")
-$baseName = ($TestDomain -split "\.")[0]
-if ([string]::IsNullOrWhiteSpace($baseName)) { $baseName = "meinefirma" }
 function domchk-update  { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkupdateCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
 function domchk-help    { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkhelpCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
