@@ -468,9 +468,9 @@ function Invoke-domchkdpmaCore {
     foreach ($raw in $terms) {
         $term = ($raw -split '\.')[0]
         $enc = [System.Uri]::EscapeDataString($term)
-        $uDpma  = "https://dpma.de$enc"
-        $uEuipo = "https://europa.eu$enc"
-        $uWipo  = "https://wipo.int$enc"
+        $uDpma  = "https://dpma.de"
+        $uEuipo = "https://europa.eu"
+        $uWipo  = "https://wipo.int"
         Write-Host "⚖️  Markenrecherche für '$term':" -ForegroundColor Cyan
         Write-Host "   🇩🇪 DPMA (DE):   $uDpma"
         Write-Host "   🇪🇺 EUIPO (EU):  $uEuipo"

@@ -596,12 +596,12 @@ _domchk_gen_core() {
       --check)  do_check=true ;;
       --hack)   shift; hack_tld="${1:-de}" ;;
       --dehack) hack_tld="de" ;;
-      --word)   shift; word_stem=$(echo "${1:-}" | tr "[:upper:]" "[:lower:]") ;;
+      --word)   shift; word_stem=$(echo "${1:-}" | tr "[:upper:]" "[:lower:]"); len="0" ;;
       --real)   do_real=true ;;
       --icao|--nato) do_icao=true ;;
       --din)    do_din=true ;;
       --all)    show_all=true ;;
-      *) [[ "$1" =~ ^[0-9]+$ ]] && { [ -z "$len" ] && len="$1" || count="$1"; } || tld="${1#.}" ;;
+      *) [[ "$1" =~ ^[0-9]+$ ]] && { { [ -z "$len" ] && [ -z "$word_stem" ]; } && len="$1" || count="$1"; } || tld="${1#.}" ;;
     esac
     shift
   done
@@ -613,7 +613,7 @@ _domchk_gen_core() {
 import sys, os, random
 t_len, t_cnt, hack_tld = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 only_real, use_icao, use_din = (sys.argv[4] == "true"), (sys.argv[5] == "true"), (sys.argv[6] == "true")
-w_stem = sys.argv[7] if len(sys.argv) > 7 else ""
+w_stem = sys.argv[7].strip().lower() if len(sys.argv) > 7 else ""
 icao = ["alpha","bravo","charlie","delta","echo","foxtrot","golf","hotel","india","juliett","kilo","lima","mike","november","oscar","papa","quebec","romeo","sierra","tango","uniform","victor","whiskey","xray","yankee","zulu"]
 din  = ["anton","berta","caesar","dora","emil","friedrich","gustav","heinrich","ida","julius","kaufmann","ludwig","martha","nordpol","otto","paula","quelle","richard","samuel","theodor","ulrich","viktor","wilhelm","xanthippe","ypsilon","zacharias"]
 hlen, sel = len(hack_tld), set()
@@ -629,15 +629,19 @@ else:
             try:
                 for line in open(dp, encoding="utf-8", errors="ignore"):
                     for w in line.strip().lower().split():
-                        if w.isalpha() and ((w_stem and w.startswith(w_stem) and (t_len == 0 or len(w) == t_len)) or (not w_stem and len(w) == t_len)): words.add(w)
+                        if not w.isalpha(): continue
+                        if w_stem:
+                            if w.startswith(w_stem) and (t_len == 0 or len(w) == t_len): words.add(w)
+                        elif len(w) == t_len:
+                            words.add(w)
+            except Exception: pass
     if w_stem:
         for suf in ["app","check","cloud","de","desk","digital","direct","fix","fox","go","hub","io","it","lab","link","live","ly","mail","max","net","now","online","pilot","plus","pro","scout","service","shop","smart","soft","space","spot","start","sys","tech","tool","top","up","web","welt","werk","zone"]:
-            cand_w = w_stem + suf
-            if t_len == 0 or len(cand_w) == t_len: words.add(cand_w)
-            except Exception: pass
+            cw = w_stem + suf
+            if t_len == 0 or len(cw) == t_len: words.add(cw)
     matched = sorted({f"{w[:-hlen]}.{hack_tld}" if hack_tld else w for w in words if (not hack_tld or (w.endswith(hack_tld) and len(w) > hlen))})
     random.shuffle(matched); sel.update(matched[:t_cnt])
-    if len(sel) < t_cnt and not only_real:
+    if len(sel) < t_cnt and not only_real and not w_stem:
         eff = (t_len - hlen) if hack_tld else t_len
         onsets = ["b","d","f","g","h","j","k","l","m","n","p","r","s","t","v","w","z","br","dr","fl","fr","gl","gr","kl","kr","pl","pr","sch","sp","st","tr"]
         nuclei = ["a","e","i","o","u","ä","ö","ü","au","ei","eu"]
