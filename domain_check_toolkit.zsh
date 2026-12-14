@@ -260,7 +260,8 @@ _domchk_update_core() {
       bash "$extracted/install.sh"
       rm -rf "$tmp_zip" "$tmp_dir"
       [ -n "$ZSH_VERSION" ] && source "$HOME/.zshrc" || source "$HOME/.bashrc"
-      echo "🔄 GitHub-Update erfolgreich eingespielt!"
+      rm -f "$HOME/.domcheck/PROMPT_FORTSETZUNG.md" "$HOME/.domcheck/PROMPT_FORTSETZUNGS.md"
+  echo "🔄 GitHub-Update erfolgreich eingespielt!"
       return 0
     fi
     echo "❌ GitHub-Download fehlgeschlagen."; return 1
@@ -653,8 +654,7 @@ for x in sorted(sel): print(x)
 
 # 8b. Favoriten-Merkliste (domchk-fav)
 _domchk_fav_core() {
-  local favfile="$HOME/.domcheck/favorites.txt"; mkdir -p "$HOME/.domcheck"
-  rm -f "$HOME/.domcheck/PROMPT_FORTSETZUNG.md" "$HOME/.domcheck/PROMPT_FORTSETZUNGS.md"; touch "$favfile"
+  local favfile="$HOME/.domcheck/favorites.txt"; mkdir -p "$HOME/.domcheck"; touch "$favfile"
   local sub="${1:-list}"
   case "$sub" in
     add) shift; [ $# -eq 0 ] && echo "Verwendung: domchk-fav add <domain.tld> [...]" && return 1
