@@ -779,7 +779,7 @@ _domchk_test_core() {
   mkdir -p "$outdir"
   local ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local testlog="${outdir}/testlauf_test_${ts}.log"
-  echo "🧪 Starte M1K3-DomCheck Selbsttest (${ts})..." | tee -a "$testlog"
+  echo "🧪 Starte M1K3-DomCheck Selbsttest (${ts} · Basis: ${base_name})..." | tee -a "$testlog"
   local ok=0 fail=0
 
   _run_t() {
@@ -883,6 +883,8 @@ domchk-file()    { _domchk_run _domchk_file_core "$@"; }
 domchk-gen()     { _domchk_run _domchk_gen_core "$@"; }
 domchk-fav()     { _domchk_run _domchk_fav_core "$@"; }
 domchk-test()    { local rc=0; _DOMCHK_LAST_LOG=""; _DOMCHK_NESTED=1 _domchk_test_core "$@" || rc=$?; _domchk_footer; _DOMCHK_LAST_LOG=""; return $rc; }
+local base_name="${1:-meinefirma}"
+base_name="${base_name%%.*}"
 domchk-update()  { local rc=0; _DOMCHK_NESTED=1 _domchk_update_core "$@" || rc=$?; _domchk_footer; return $rc; }
 domchk-release() { local rc=0; _DOMCHK_NESTED=1 _domchk_release_core "$@" || rc=$?; _domchk_footer; return $rc; }
 domchk-help()    { local rc=0; _DOMCHK_NESTED=1 _domchk_help_core "$@" || rc=$?; _domchk_footer; return $rc; }

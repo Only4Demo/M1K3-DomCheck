@@ -678,13 +678,13 @@ function Invoke-domchktestCore {
         }
     }
 
-    Write-TestLog "🧪 Starte M1K3-DomCheck Selbsttest ($ts)..."
-    Invoke-SingleTest "domchk-de (meinefirma.de)" { Invoke-domchkdeCore "meinefirma.de" }
+    Write-TestLog "🧪 Starte M1K3-DomCheck Selbsttest ($ts · Basis: $baseName)..."
+    Invoke-SingleTest "domchk-de ($baseName.de)" { Invoke-domchkdeCore "$baseName.de" }
     Invoke-SingleTest "domchk-all (meinefirma.pl & mike.ag)" { Invoke-domchkallCore "meinefirma.pl" "mike.ag" }
-    Invoke-SingleTest "domchk-set (Standard-Set: meinefirma)" { Invoke-domchksetCore "meinefirma" }
-    Invoke-SingleTest "domchk-info (meinefirma.de)" { Invoke-domchkinfoCore "meinefirma.de" }
+    Invoke-SingleTest "domchk-set (Standard-Set: $baseName)" { Invoke-domchksetCore $baseName }
+    Invoke-SingleTest "domchk-info ($baseName.de)" { Invoke-domchkinfoCore "$baseName.de" }
     Invoke-SingleTest "domchk-price (de com ag)" { Invoke-domchkpriceCore "de" "com" "ag" }
-    Invoke-SingleTest "domchk-dns (meinefirma.de)" { Invoke-domchkdnsCore "meinefirma.de" }
+    Invoke-SingleTest "domchk-dns ($baseName.de)" { Invoke-domchkdnsCore "$baseName.de" }
     Invoke-SingleTest "domchk-combo (m1k3,demo + test.li)" { Invoke-domchkcomboCore "m1k3,demo" "test" "li" }
     Invoke-SingleTest "domchk-th (m1k3t + z.li)" { Invoke-domchkthCore "m1k3t" "z" "li" }
     Invoke-SingleTest "domchk-gen (-Icao 4 2)" { Invoke-domchkgenCore -Length 4 -Count 2 -Icao }
@@ -754,5 +754,8 @@ function domchk-file    { Invoke-DomChkRun ${function:Invoke-domchkfileCore} $ar
 function domchk-gen     { Invoke-DomChkRun ${function:Invoke-domchkgenCore} $args "gen" }
 function domchk-fav     { Invoke-DomChkRun ${function:Invoke-domchkfavCore} $args "fav" }
 function domchk-test    { $script:DomChkLastLog = ""; $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchktestCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter; $script:DomChkLastLog = "" }
+param([string]\$TestDomain = "meinefirma")
+\$baseName = (\$TestDomain -split "\.")[0]
+if ([string]::IsNullOrWhiteSpace(\$baseName)) { \$baseName = "meinefirma" }
 function domchk-update  { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkupdateCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
 function domchk-help    { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkhelpCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
