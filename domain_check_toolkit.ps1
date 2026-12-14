@@ -299,6 +299,28 @@ function Invoke-domqfileCore {
 function Invoke-domqupdateCore {
     param([string]$SourceDir, [switch]$Github)
     $ToolkitDir = Join-Path $HOME ".domquery"
+    $oldDomChkDir = Join-Path $HOME ".domcheck"
+    if (-not (Test-Path $ToolkitDir)) { New-Item -ItemType Directory -Force -Path $ToolkitDir | Out-Null }
+    $oldFav = Join-Path $oldDomChkDir "favorites.txt"
+    $newFav = Join-Path $ToolkitDir "favorites.txt"
+    if (Test-Path $oldFav) {
+        if (-not (Test-Path $newFav)) { New-Item -ItemType File -Force -Path $newFav | Out-Null }
+        $merged = @(Get-Content $newFav -Encoding UTF8 -ErrorAction SilentlyContinue) + @(Get-Content $oldFav -Encoding UTF8 -ErrorAction SilentlyContinue) | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Unique
+        Set-Content -Path $newFav -Value $merged -Encoding UTF8
+    }
+    if (Test-Path $oldDomChkDir) { Remove-Item $oldDomChkDir -Recurse -Force -ErrorAction SilentlyContinue }
+    $oldLogDir = Join-Path (Join-Path $HOME "_") "DomCheck"
+    $newLogDir = Join-Path (Join-Path $HOME "_") "DomQuery"
+    if (Test-Path $oldLogDir) {
+        if (-not (Test-Path $newLogDir)) { New-Item -ItemType Directory -Force -Path $newLogDir | Out-Null }
+        Get-ChildItem -Path $oldLogDir -File -ErrorAction SilentlyContinue | ForEach-Object {
+            $dest = Join-Path $newLogDir $_.Name
+            if (-not (Test-Path $dest)) { Move-Item -Path $_.FullName -Destination $dest -ErrorAction SilentlyContinue }
+        }
+        if ((Get-ChildItem -Path $oldLogDir -Force -ErrorAction SilentlyContinue).Count -eq 0) {
+            Remove-Item -Path $oldLogDir -Force -ErrorAction SilentlyContinue
+        }
+    }
     $SourceFile = Join-Path $ToolkitDir ".source_path"
     if ($Github -or $SourceDir -eq "--github" -or $SourceDir -eq "-Github") {
         $zip = Join-Path $env:TEMP "m1k3_domcheck_gh.zip"

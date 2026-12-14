@@ -16,6 +16,18 @@ $oldDomChkDir = Join-Path $env:USERPROFILE ".domcheck"
         Set-Content -Path $newFav -Value $merged -Encoding UTF8
     }
     if (Test-Path $oldDomChkDir) { Remove-Item $oldDomChkDir -Recurse -Force -ErrorAction SilentlyContinue }
+    $oldLogDir = Join-Path (Join-Path $env:USERPROFILE "_") "DomCheck"
+    $newLogDir = Join-Path (Join-Path $env:USERPROFILE "_") "DomQuery"
+    if (Test-Path $oldLogDir) {
+        if (-not (Test-Path $newLogDir)) { New-Item -ItemType Directory -Force -Path $newLogDir | Out-Null }
+        Get-ChildItem -Path $oldLogDir -File -ErrorAction SilentlyContinue | ForEach-Object {
+            $dest = Join-Path $newLogDir $_.Name
+            if (-not (Test-Path $dest)) { Move-Item -Path $_.FullName -Destination $dest -ErrorAction SilentlyContinue }
+        }
+        if ((Get-ChildItem -Path $oldLogDir -Force -ErrorAction SilentlyContinue).Count -eq 0) {
+            Remove-Item -Path $oldLogDir -Force -ErrorAction SilentlyContinue
+        }
+    }
 Remove-Item "$env:USERPROFILE\.domquery\PROMPT_FORTSETZUNG.md","$env:USERPROFILE\.domquery\PROMPT_FORTSETZUNGS.md" -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path (Join-Path $env:USERPROFILE "_\DomQuery") | Out-Null
 Set-Content -Path (Join-Path $TargetDir ".source_path") -Value $ScriptDir -Encoding UTF8

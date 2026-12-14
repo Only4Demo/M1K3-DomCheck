@@ -12,7 +12,12 @@ if [ -f "$HOME/.domcheck/favorites.txt" ]; then
   cat "$HOME/.domcheck/favorites.txt" >> "$TARGET_DIR/favorites.txt"
   awk '!seen[$0]++' "$TARGET_DIR/favorites.txt" > "$TARGET_DIR/favorites.txt.tmp" && mv "$TARGET_DIR/favorites.txt.tmp" "$TARGET_DIR/favorites.txt"
 fi
-rm -rf "$HOME/.domcheck" "$HOME/_/DomQuery"
+rm -rf "$HOME/.domcheck"
+if [ -d "$HOME/_/DomCheck" ]; then
+  mkdir -p "$HOME/_/DomQuery"
+  mv -n "$HOME/_/DomCheck/"* "$HOME/_/DomQuery/" 2>/dev/null || true
+  rmdir "$HOME/_/DomCheck" 2>/dev/null || true
+fi "$HOME/_/DomQuery"
 rm -f "$TARGET_DIR"/checkdom*.zsh "$TARGET_DIR"/domcheck*.zsh
 
 cp -f "$SCRIPT_DIR"/*.zsh "$SCRIPT_DIR"/*.bash "$SCRIPT_DIR"/*.md "$SCRIPT_DIR"/*.txt "$SCRIPT_DIR"/VERSION "$SCRIPT_DIR"/install.sh "$TARGET_DIR/" 2>/dev/null || true

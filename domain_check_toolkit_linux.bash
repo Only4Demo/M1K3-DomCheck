@@ -45,7 +45,12 @@ _domq_de_core() {
     cat "$HOME/.domcheck/favorites.txt" >> "$HOME/.domquery/favorites.txt"
     awk '!seen[$0]++' "$HOME/.domquery/favorites.txt" > "$HOME/.domquery/favorites.txt.tmp" && mv "$HOME/.domquery/favorites.txt.tmp" "$HOME/.domquery/favorites.txt"
   fi
-  rm -rf "$HOME/.domcheck"; touch "$fav_file"
+  rm -rf "$HOME/.domcheck"
+  if [ -d "$HOME/_/DomCheck" ]; then
+    mkdir -p "$HOME/_/DomQuery"
+    mv -n "$HOME/_/DomCheck/"* "$HOME/_/DomQuery/" 2>/dev/null || true
+    rmdir "$HOME/_/DomCheck" 2>/dev/null || true
+  fi; touch "$fav_file"
           grep -qxF "$domain" "$fav_file" || echo "$domain" >> "$fav_file"
           echo "   ⏳ REDEMPTION PERIOD aktiv! Automatisch in Favoriten vorgemerkt (domq-fav list)."
         fi ;;
