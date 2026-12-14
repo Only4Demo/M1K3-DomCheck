@@ -530,28 +530,28 @@ _domchk_help_core() {
 " "$B" "$v" "$R"
     printf "%s======================================================================%s
 " "$G" "$R"
-    printf "1.  %sdomchk-all%s <domain1.tld> [domain2.tld ...]
+    printf " 1. %sdomchk-all%s <domain1.tld> [domain2.tld ...]
     %sBeispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai%s
 " "$C" "$R" "$Y" "$R"
-    printf "2.  %sdomchk-combo%s \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]
+    printf " 2. %sdomchk-combo%s \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]
     %sBeispiel:  domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"%s
 " "$C" "$R" "$Y" "$R"
-    printf "3.  %sdomchk-de%s <name1[.de]> [name2 ...]
+    printf " 3. %sdomchk-de%s <name1[.de]> [name2 ...]
     %sBeispiel:  domchk-de meinefirma beispiel.de%s
 " "$C" "$R" "$Y" "$R"
-    printf "4.  %sdomchk-dns%s <domain1.tld> [domain2 ...]
+    printf " 4. %sdomchk-dns%s <domain1.tld> [domain2 ...]
     %sBeispiel:  domchk-dns only4demo.de%s
 " "$C" "$R" "$Y" "$R"
-    printf "5.  %sdomchk-export%s <csv|json> <domchk-befehl ...>
+    printf " 5. %sdomchk-export%s <csv|json> <domchk-befehl ...>
     %sBeispiel:  domchk-export csv domchk-set meinefirma%s
 " "$C" "$R" "$Y" "$R"
-    printf "7.  %sdomchk-fav%s <add|list|check|del|clear> [domain ...]
+    printf " 7. %sdomchk-fav%s <add|list|check|del|clear> [domain ...]
     %sBeispiel:  domchk-fav add wunschname.de && domchk-fav check%s
 " "$C" "$R" "$Y" "$R"
-    printf "8.  %sdomchk-file%s <datei.txt> [--all]
+    printf " 8. %sdomchk-file%s <datei.txt> [--all]
     %sBeispiel:  domchk-file ~/Desktop/ideen.txt --all%s
 " "$C" "$R" "$Y" "$R"
-    printf "9.  %sdomchk-gen%s <länge> [anzahl] [tld] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]
+    printf " 9. %sdomchk-gen%s <länge> [anzahl] [tld] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]
     %sBeispiel:  domchk-gen 6 15 --hack de --real --check%s
 " "$C" "$R" "$Y" "$R"
     printf "10.  %sdomchk-help%s
