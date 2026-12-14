@@ -803,12 +803,12 @@ local outdir="$HOME/_/DomCheck"
     fi
   }
 
-  _run_t "domchk-de (meinefirma.de)" _domchk_de_core meinefirma.de
-  _run_t "domchk-all (meinefirma.pl & mike.ag)" _domchk_all_core meinefirma.pl mike.ag
-  _run_t "domchk-set (Standard-Set: meinefirma)" _domchk_set_core meinefirma
-  _run_t "domchk-info (meinefirma.de)" _domchk_info_core meinefirma.de
+  _run_t "domchk-de (${base_name}.de)" _domchk_de_core ${base_name}.de
+  _run_t "domchk-all (${base_name}.pl & mike.ag)" _domchk_all_core ${base_name}.pl mike.ag
+  _run_t "domchk-set (Standard-Set: ${base_name})" _domchk_set_core ${base_name}
+  _run_t "domchk-info (${base_name}.de)" _domchk_info_core ${base_name}.de
   _run_t "domchk-price (de com ag)" _domchk_price_core de com ag
-  _run_t "domchk-dns (meinefirma.de)" _domchk_dns_core meinefirma.de
+  _run_t "domchk-dns (${base_name}.de)" _domchk_dns_core ${base_name}.de
   _run_t "domchk-combo (m1k3,demo + test.li)" _domchk_combo_core "m1k3,demo" "test" "li"
   _run_t "domchk-th (m1k3t + z.li)" _domchk_th_core "m1k3t" "z" "li"
   _run_t "domchk-gen (--icao 4 2)" _domchk_gen_core --icao 4 2 < /dev/null
