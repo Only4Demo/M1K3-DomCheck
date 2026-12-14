@@ -113,7 +113,7 @@ except Exception:
       local wh="whois.nic.${ace_domain##*.}"
       [[ "$ace_domain" == *.tv ]] && wh="tvwhois.verisign-grs.com"
       local w=$(whois -h "$wh" "$ace_domain" 2>/dev/null)
-      if echo "$w" | command grep -qiE "nothing found|NOT FOUND|AVAILABLE|No match for|is free|DOMAIN NOT FOUND"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
+      if echo "$w" | command grep -qiE "^(nothing found|NOT FOUND|DOMAIN NOT FOUND|No match for)|Status:[[:space:]]*AVAILABLE|is free"; then echo "✅ ${domain} ist FREI"; else echo "❌ ${domain} ist BELEGT"; fi
       continue
     fi
     case "$ace_domain" in
