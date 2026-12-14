@@ -54,21 +54,22 @@ domchk-update
 
 1. **domchk-all <domain1.tld> [domain2.tld ...]** – Prüft beliebige Endungen über direkte Registry-RDAP- & WHOIS-Schnittstellen.
 2. **domchk-combo "<w1,w2>" "<w3,w4>" "<tld>" [--all | -All]** – Kombiniert Wortlisten und prüft alle Varianten.
-3. **domchk-de <name1[.de]> [name2 ...]** – Prüft `.de`-Domains via DENIC RDAP (inkl. Umlauten).
+3. **domchk-de <name1[.de]> [name2 ...]** – Prüft `.de`-Domains via DENIC RDAP (inkl. Umlauten, automatischer `redemptionPeriod`-Erkennung & Auto-Favoriten-Vormerkung).
 4. **domchk-dns <domain1.tld> [domain2 ...]** – Prüft DNS-Records (`A`, `AAAA`, `MX`, `NS`) sowie SSL/TLS-Zertifikat und Restlaufzeit.
-5. **domchk-export <csv|json> <befehl>** – Speichert Prüfergebnisse als CSV oder JSON nach `~/_/DomCheck`.
-6. **domchk-fav <add|list|check|del|clear> [domain ...]** – Verwaltet deine dauerhafte Domain-Merkliste (`~/.domcheck/favorites.txt`) und prüft sie auf Wunsch erneut.
-7. **domchk-file <datei.txt> [--all | -All]** – Prüft Domain-Listen aus Textdateien inkl. Export.
-8. **domchk-gen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]** – Generiert deutsche Kunstwörter und prüft sie optional.
-9. **domchk-help** – Zeigt die farbige Befehlsübersicht im Terminal.
-10. **domchk-info <domain1[.de|.tld]> [domain2 ...]** – Zeigt RDAP-Status, Zeitstempel und Nameserver an.
-11. **domchk-price [--dach | --tech | --biz | --short | --all] <tld|domain> [tld2 ...]** – Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD).
-12. **domchk-release <version> [nachricht]** – *(Entwicklungs-Mac)* Aktualisiert Version/Doku, pusht zu GitHub und archiviert auf dem NAS.
-13. **domchk-set [--dach | --tech | --biz | --short | --all] <name1> [name2 ...]** – Prüft TLD-Sets (Standard, DACH, Tech, Business, Short 2-Buchstaben-ccTLDs, All = alle 35 TLDs).
-14. **domchk-test [basisname]** – Führt einen automatisierten Selbsttest aller Befehle durch (inkl. direkter Fehler-Detailausgabe im Terminal) und speichert das Ergebnis in `~/_/DomCheck/testlauf_test_YYYY-MM-DD_HH-MM-SS.log`.
-15. **domchk-th "<präfix>" "<suffix>" "<tld>" [--all | -All]** – Serienabfrage mit Fortschritt und Export nach `~/_/DomCheck`.
-16. **domchk-update [/pfad | --github | -Github]** – Aktualisiert `~/.domcheck/` lokal/vom NAS oder von GitHub.
-17. **domchk-version** – Zeigt die installierte Toolkit-Version an.
+5. **domchk-dpma <marke1> [marke2 ...] [--open | -Open]** – Erzeugt direkte Markenrecherche-Links für DPMA (DE), EUIPO (EU) & WIPO (Int.) und öffnet sie optional im Browser.
+7. **domchk-export <csv|json> <befehl>** – Speichert Prüfergebnisse als CSV oder JSON nach `~/_/DomCheck`.
+7. **domchk-fav <add|list|check|del|clear> [domain ...]** – Verwaltet deine dauerhafte Domain-Merkliste (`~/.domcheck/favorites.txt`) und prüft sie auf Wunsch erneut.
+8. **domchk-file <datei.txt> [--all | -All]** – Prüft Domain-Listen aus Textdateien inkl. Export.
+9. **domchk-gen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--word <stamm>] [--real] [--all]** – Generiert deutsche Kunstwörter und prüft sie optional.
+10. **domchk-help** – Zeigt die farbige Befehlsübersicht im Terminal.
+11. **domchk-info <domain1[.de|.tld]> [domain2 ...]** – Zeigt RDAP-Status, Zeitstempel und Nameserver an.
+12. **domchk-price [--dach | --tech | --biz | --short | --all] <tld|domain> [tld2 ...]** – Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD).
+13. **domchk-release <version> [nachricht]** – *(Entwicklungs-Mac)* Aktualisiert Version/Doku, pusht zu GitHub und archiviert auf dem NAS.
+14. **domchk-set [--dach | --tech | --biz | --short | --all] <name1> [name2 ...]** – Prüft TLD-Sets (Standard, DACH, Tech, Business, Short 2-Buchstaben-ccTLDs, All = alle 35 TLDs).
+15. **domchk-test [basisname]** – Führt einen automatisierten Selbsttest aller Befehle durch (inkl. direkter Fehler-Detailausgabe im Terminal) und speichert das Ergebnis in `~/_/DomCheck/testlauf_test_YYYY-MM-DD_HH-MM-SS.log`.
+16. **domchk-th "<präfix>" "<suffix>" "<tld>" [--all | -All]** – Serienabfrage mit Fortschritt und Export nach `~/_/DomCheck`.
+17. **domchk-update [/pfad | --github | -Github]** – Aktualisiert `~/.domcheck/` lokal/vom NAS oder von GitHub.
+18. **domchk-version** – Zeigt die installierte Toolkit-Version an.
 
 > **Globale Parameter & Auto-Protokollierung:** Alle Domain-Meldungen (`✅ FREI`, `❌ BELEGT`, `⚠️`, `❓`) werden automatisch in `~/_/DomCheck/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log` protokolliert. Mit **`--belegt`** (`-Belegt`) werden `BELEGT`-Meldungen nur in der Protokolldatei ausgeblendet (im Terminal bleiben alle Meldungen sichtbar), mit **`--nolog`** (`-NoLog`) wird die Datei-Protokollierung deaktiviert. Jede Terminal-Ausgabe und jede Logdatei endet zudem mit einem kompakten Vorbehalts- und Rechtshinweis auf diese Bestimmungen.
 

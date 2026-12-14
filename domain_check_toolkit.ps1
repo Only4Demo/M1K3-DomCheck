@@ -53,23 +53,31 @@ function Expand-DomBrace([string]$Pattern) {
 function Invoke-domchkdeCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-de <domain1[.de]> [domain2 ...]"; return }
-    $baseUrl = "https://" + "rdap.denic.de" + "/domain/"
     $idn = New-Object System.Globalization.IdnMapping
+    $favFile = Join-Path $env:USERPROFILE ".domcheck\favorites.txt"
     foreach ($d in $Domains) {
         $domain = $d.ToLower().Trim()
         if ($domain -notmatch '\.') { $domain = "$domain.de" }
-        try {
-            $aceDomain = $idn.GetAscii($domain)
-        } catch {
-            Write-Host "❓ $domain -> Ungültiger Umlaut-/Domainname"; continue
-        }
+        try { $aceDomain = $idn.GetAscii($domain) } catch { Write-Host "❓ $domain -> Ungültiger Umlaut-/Domainname"; continue }
         if ($aceDomain -notmatch '^[a-z0-9]([a-z0-9-]*[a-z0-9])?\.de$') { Write-Host "❓ $domain -> Ungültig (nur .de erlaubt)"; continue }
-        $code = Get-HttpStatusCode (Get-DomRdapUrl $aceDomain)
-        switch ($code) {
-            404 { Write-Host "✅ $domain ist FREI" }
-            200 { Write-Host "❌ $domain ist BELEGT" }
-            429 { Write-Host "⚠️  $domain -> Rate-Limit erreicht" }
-            default { Write-Host "❓ $domain -> Fehler (HTTP-Code: $code)" }
+        $url = Get-DomRdapUrl $aceDomain
+        try {
+            $resp = Invoke-WebRequest -Uri $url -Method Get -UseBasicParsing -ErrorAction Stop
+            if ($resp.Content -match '"free"') { Write-Host "✅ $domain ist FREI"; continue }
+            Write-Host "❌ $domain ist BELEGT"
+            if ($resp.Content -match 'redemption') {
+                $favDir = Split-Path $favFile -Parent
+                if (-not (Test-Path $favDir)) { New-Item -ItemType Directory -Force -Path $favDir | Out-Null }
+                if (-not (Test-Path $favFile)) { New-Item -ItemType File -Force -Path $favFile | Out-Null }
+                $curFavs = @(Get-Content $favFile -Encoding UTF8 -ErrorAction SilentlyContinue)
+                if ($curFavs -notcontains $domain) { Add-Content -Path $favFile -Value $domain -Encoding UTF8 }
+                Write-Host "   ⏳ REDEMPTION PERIOD aktiv! Automatisch in Favoriten vorgemerkt (domchk-fav list)." -ForegroundColor Yellow
+            }
+        } catch {
+            $sc = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
+            if ($sc -eq 404) { Write-Host "✅ $domain ist FREI" }
+            elseif ($sc -eq 429) { Write-Host "⚠️  $domain -> Rate-Limit erreicht" }
+            else { Write-Host "❓ $domain -> Fehler (HTTP-Code: $sc)" }
         }
     }
 }
@@ -449,6 +457,32 @@ function domchk-export {
     Write-Host "💾 Export gespeichert ($($rows.Count) Einträge): $outFile"
 }
 
+function Invoke-domchkdpmaCore {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $openBrowser = $false; $terms = @()
+    foreach ($a in $ArgsList) {
+        if ($a -match '^(-Open|--open)$') { $openBrowser = $true }
+        elseif ($a) { $terms += $a }
+    }
+    if ($terms.Count -eq 0) { Write-Host "Verwendung: domchk-dpma <marke1> [marke2 ...] [-Open]"; return }
+    foreach ($raw in $terms) {
+        $term = ($raw -split '\.')[0]
+        $enc = [System.Uri]::EscapeDataString($term)
+        $uDpma  = "https://dpma.de$enc"
+        $uEuipo = "https://europa.eu$enc"
+        $uWipo  = "https://wipo.int$enc"
+        Write-Host "⚖️  Markenrecherche für '$term':" -ForegroundColor Cyan
+        Write-Host "   🇩🇪 DPMA (DE):   $uDpma"
+        Write-Host "   🇪🇺 EUIPO (EU):  $uEuipo"
+        Write-Host "   🌍 WIPO (Int.): $uWipo"
+        if ($openBrowser) {
+            Start-Process $uDpma; Start-Process $uEuipo
+            Write-Host "   🌐 Recherche-Links im Standardbrowser geöffnet." -ForegroundColor Green
+        }
+    }
+}
+function domchk-dpma { Invoke-DomChkRun -Target ${function:Invoke-domchkdpmaCore} -CallArgs $args -CmdTag "dpma" }
+
 function Invoke-domchkhelpCore {
     $v = Get-DomChkVersion
     Write-Host "🌐 M1K3-DomCheck ($v) – BEFEHLE (AI GENERATED)" -ForegroundColor White
@@ -458,18 +492,19 @@ function Invoke-domchkhelpCore {
         @("2.  ", "domchk-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
         @("3.  ", "domchk-de", " <name1[.de]> [name2 ...]", "domchk-de meinefirma beispiel.de"),
         @("4.  ", "domchk-dns", " <domain1.tld> [domain2 ...]", "domchk-dns only4demo.de"),
-        @("5.  ", "domchk-export", " <csv|json> { <befehl> }", "domchk-export csv { domchk-set meinefirma }"),
-        @("6.  ", "domchk-fav", " <add|list|check|del|clear> [domain ...]", "domchk-fav add wunschname.de; domchk-fav check"),
-        @("7.  ", "domchk-file", " <pfad\zur\datei.txt> [-All]", "domchk-file C:\Users\Name\Desktop\ideen.txt -All"),
-        @("8.  ", "domchk-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-Icao] [-Din] [-All]", "domchk-gen 6 15 -Hack de -Real -Check"),
-        @("9.  ", "domchk-help", " [-Belegt] [-NoLog]", "domchk-set -All firma -Belegt -NoLog"),
-        @("10. ", "domchk-info", " <domain1[.de|.tld]> [domain2 ...]", "domchk-info only4demo.de denic.de"),
-        @("11. ", "domchk-price", " [-Dach|-Tech|-Biz|-Short|-All] <tld|domain> [tld2 ...]", "domchk-price de com eu io ai"),
-        @("12. ", "domchk-set", " [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]", "domchk-set -Dach meinefirma"),
-        @("13. ", "domchk-test", " [basisname]", "domchk-test meinprojekt"),
-        @("14. ", "domchk-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
-        @("15. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
-        @("16. ", "domchk-version", "", "domchk-version")
+        @("5.  ", "domchk-dpma", " <marke1> [marke2 ...] [-Open]", "domchk-dpma meinefirma -Open"),
+        @("7.  ", "domchk-export", " <csv|json> { <befehl> }", "domchk-export csv { domchk-set meinefirma }"),
+        @("7.  ", "domchk-fav", " <add|list|check|del|clear> [domain ...]", "domchk-fav add wunschname.de; domchk-fav check"),
+        @("8.  ", "domchk-file", " <pfad\zur\datei.txt> [-All]", "domchk-file C:\Users\Name\Desktop\ideen.txt -All"),
+        @("9.  ", "domchk-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Word <stamm>] [-Real] [-Icao] [-Din] [-All]", "domchk-gen 6 15 -Hack de -Real -Check"),
+        @("10.  ", "domchk-help", " [-Belegt] [-NoLog]", "domchk-set -All firma -Belegt -NoLog"),
+        @("11. ", "domchk-info", " <domain1[.de|.tld]> [domain2 ...]", "domchk-info only4demo.de denic.de"),
+        @("12. ", "domchk-price", " [-Dach|-Tech|-Biz|-Short|-All] <tld|domain> [tld2 ...]", "domchk-price de com eu io ai"),
+        @("13. ", "domchk-set", " [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]", "domchk-set -Dach meinefirma"),
+        @("14. ", "domchk-test", " [basisname]", "domchk-test meinprojekt"),
+        @("15. ", "domchk-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
+        @("16. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
+        @("17. ", "domchk-version", "", "domchk-version")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
@@ -484,9 +519,9 @@ function Invoke-domchkhelpCore {
 # 8. Deutscher Kunstwort-, Buchstabieralphabet- & Markennamen-Generator
 function Invoke-domchkgenCore {
     param([int]$Length = 0, [int]$Count = 20, [string]$Tld = "de", [switch]$Check, [switch]$Dehack,
-        [string]$Hack = "", [switch]$Real, [switch]$Icao, [switch]$Nato, [switch]$Din, [switch]$All)
+        [string]$Hack = "", [string]$Word = "", [switch]$Real, [switch]$Icao, [switch]$Nato, [switch]$Din, [switch]$All)
     if ($Nato) { $Icao = $true }
-    if ($Length -eq 0 -and -not ($Icao -or $Din)) { Write-Host 'Verwendung: domchk-gen [Länge 2..20] [Anzahl=20] [Tld=de] [-Check] [-Hack <tld>] [-Real] [-Icao] [-Din] [-All]'; return }
+    if ($Length -eq 0 -and -not ($Icao -or $Din -or $Word)) { Write-Host 'Verwendung: domchk-gen [Länge 2..20] [Anzahl=20] [Tld=de] [-Check] [-Hack <tld>] [-Word <stamm>] [-Real] [-Icao] [-Din] [-All]'; return }
     if ($Length -ne 0 -and ($Length -lt 2 -or $Length -gt 20)) { Write-Host '❓ Bitte eine gültige Zeichenlänge zwischen 2 und 20 angeben.'; return }
     if ($Dehack -and -not $Hack) { $Hack = "de" }
     $Hack = $Hack.TrimStart(".")
@@ -512,11 +547,18 @@ function Invoke-domchkgenCore {
         if (Test-Path $dictFile) {
             foreach ($line in (Get-Content $dictFile -Encoding UTF8)) {
                 foreach ($w in ($line.ToLower() -split '\s+')) {
-                    if ($w.Length -eq $Length -and $w -match '^[a-zäöüß]+$') {
+                    $wLow = $Word.ToLower().Trim(); if ($w -match '^[a-zäöüß]+$' -and (($wLow -and $w.StartsWith($wLow) -and ($Length -eq 0 -or $w.Length -eq $Length)) -or (-not $wLow -and $w.Length -eq $Length))) {
                         if ($Hack) { if ($w.EndsWith($Hack) -and $w.Length -gt $Hack.Length) { [void]$matched.Add(($w.Substring(0, $w.Length - $Hack.Length)) + ".$Hack") } }
                         else { [void]$matched.Add($w) }
                     }
                 }
+            }
+        }
+        if ($Word) {
+            $wLow = $Word.ToLower().Trim()
+            foreach ($suf in @("app","check","cloud","de","desk","digital","direct","fix","fox","go","hub","io","it","lab","link","live","ly","mail","max","net","now","online","pilot","plus","pro","scout","service","shop","smart","soft","space","spot","start","sys","tech","tool","top","up","web","welt","werk","zone")) {
+                $candW = "$wLow$suf"
+                if ($Length -eq 0 -or $candW.Length -eq $Length) { [void]$matched.Add($candW) }
             }
         }
         if ($matched.Count -gt 0) { foreach ($m in ($matched | Get-Random -Count ([Math]::Min($Count, $matched.Count)))) { [void]$results.Add($m) } }
@@ -546,7 +588,7 @@ function Invoke-domchkgenCore {
     $items = @($results | Sort-Object)
     if ($items.Count -eq 0) { Write-Host "⚠️  Keine Wörter erzeugt."; return }
     $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
-    $tag = if ($Hack) { "hack_$Hack" } elseif ($Icao) { "icao" } elseif ($Din) { "din" } else { "woerter" }
+    $tag = if ($Word) { "wort_$($Word.ToLower())" } elseif ($Hack) { "hack_$Hack" } elseif ($Icao) { "icao" } elseif ($Din) { "din" } else { "woerter" }
     $lenLabel = if ($Length -gt 0) { "$Length Zeichen" } else { "variable Länge" }
 
     if (-not $Check) {
@@ -696,6 +738,8 @@ $outDir = Join-Path $env:USERPROFILE "_\DomCheck"
     Invoke-SingleTest "domchk-th (m1k3t + z.li)" { Invoke-domchkthCore "m1k3t" "z" "li" }
     Invoke-SingleTest "domchk-gen (-Icao 4 2)" { Invoke-domchkgenCore -Length 4 -Count 2 -Icao -Check }
     Invoke-SingleTest "domchk-fav (add/list/del)" { Invoke-domchkfavCore "add" "test-selfcheck-xyz.li"; Invoke-domchkfavCore "list"; Invoke-domchkfavCore "del" "test-selfcheck-xyz.li" }
+    Invoke-SingleTest "domchk-dpma (meinefirma)" { Invoke-domchkdpmaCore "meinefirma" }
+    Invoke-SingleTest "domchk-gen (-Word dom 3)" { Invoke-domchkgenCore -Word "dom" -Count 3 }
     Invoke-SingleTest "domchk-help" { Invoke-domchkhelpCore }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
