@@ -16,6 +16,7 @@ $oldDomChkDir = Join-Path $env:USERPROFILE ".domcheck"
         Set-Content -Path $newFav -Value $merged -Encoding UTF8
     }
     if (Test-Path $oldDomChkDir) { Remove-Item $oldDomChkDir -Recurse -Force -ErrorAction SilentlyContinue }
+    Remove-Item (Join-Path (Join-Path $HOME ".domquery") "domain_check_toolkit.*") -Force -ErrorAction SilentlyContinue
     $oldLogDir = Join-Path (Join-Path $env:USERPROFILE "_") "DomCheck"
     $newLogDir = Join-Path (Join-Path $env:USERPROFILE "_") "DomQuery"
     if (Test-Path $oldLogDir) {
@@ -51,7 +52,7 @@ $Profiles = @(
     (Join-Path $Docs "PowerShell\Microsoft.PowerShell_profile.ps1")
 ) | Select-Object -Unique
 
-$ActivePs1 = Join-Path $TargetDir "domain_check_toolkit.ps1"
+$ActivePs1 = Join-Path $TargetDir "domquery.ps1"
 $Block = "`r`n# >>> DOMCHECK TOOLKIT >>>`r`nif (Test-Path `"$ActivePs1`") { . `"$ActivePs1`" }`r`n# <<< DOMCHECK TOOLKIT <<<"
 
 foreach ($prof in $Profiles) {

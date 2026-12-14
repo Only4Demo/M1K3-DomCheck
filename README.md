@@ -50,28 +50,30 @@ domq-update
 
 ---
 
-## 🛠 Befehlsübersicht
+## 🛠 Befehlsübersicht (Befehle & Beispiele)
 
-1. **domq-all <domain1.tld> [domain2.tld ...]** – Prüft beliebige Endungen über direkte Registry-RDAP- & WHOIS-Schnittstellen.
-2. **domq-combo "<w1,w2>" "<w3,w4>" "<tld>" [--all | -All]** – Kombiniert Wortlisten und prüft alle Varianten.
-3. **domq-de <name1[.de]> [name2 ...]** – Prüft `.de`-Domains via DENIC RDAP (inkl. Umlauten, automatischer `redemptionPeriod`-Erkennung & Auto-Favoriten-Vormerkung).
-4. **domq-dns <domain1.tld> [domain2 ...]** – Prüft DNS-Records (`A`, `AAAA`, `MX`, `NS`) sowie SSL/TLS-Zertifikat und Restlaufzeit.
-5. **domq-dpma <marke1> [marke2 ...] [--open | -Open]** – Erzeugt direkte Markenrecherche-Links für DPMA (DE), EUIPO (EU) & WIPO (Int.) und öffnet sie optional im Browser.
-7. **domq-export <csv|json> <befehl>** – Speichert Prüfergebnisse als CSV oder JSON nach `~/_/DomQuery`.
-7. **domq-fav <add|list|check|del|clear> [domain ...]** – Verwaltet deine dauerhafte Domain-Merkliste (`~/.domquery/favorites.txt`) und prüft sie auf Wunsch erneut.
-8. **domq-file <datei.txt> [--all | -All]** – Prüft Domain-Listen aus Textdateien inkl. Export.
-9. **domq-gen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--word <stamm>] [--real] [--all]** – Generiert deutsche Kunstwörter und prüft sie optional.
-10. **domq-help** – Zeigt die farbige Befehlsübersicht im Terminal.
-11. **domq-info <domain1[.de|.tld]> [domain2 ...]** – Zeigt RDAP-Status, Zeitstempel und Nameserver an.
-12. **domq-price [--dach | --tech | --biz | --short | --all] <tld|domain> [tld2 ...]** – Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD).
-13. **domq-release <version> [nachricht]** – *(Entwicklungs-Mac)* Aktualisiert Version/Doku, pusht zu GitHub und archiviert auf dem NAS.
-14. **domq-set [--dach | --tech | --biz | --short | --all] <name1> [name2 ...]** – Prüft TLD-Sets (Standard, DACH, Tech, Business, Short 2-Buchstaben-ccTLDs, All = alle 35 TLDs).
-15. **domq-test [basisname]** – Führt einen automatisierten Selbsttest aller Befehle durch (inkl. direkter Fehler-Detailausgabe im Terminal) und speichert das Ergebnis in `~/_/DomQuery/testlauf_test_YYYY-MM-DD_HH-MM-SS.log`.
-16. **domq-th "<präfix>" "<suffix>" "<tld>" [--all | -All]** – Serienabfrage mit Fortschritt und Export nach `~/_/DomQuery`.
-17. **domq-update [/pfad | --github | -Github]** – Aktualisiert `~/.domquery/` lokal/vom NAS oder von GitHub.
-18. **domq-version** – Zeigt die installierte Toolkit-Version an.
+| Nr. | Befehl & Funktion | Beispiel-Aufruf |
+| :--- | :--- | :--- |
+| **1** | **`domq-all`** `<domain1.tld> [domain2 ...]`<br>Prüft beliebige Endungen via RDAP & WHOIS | `domq-all meinefirma.com meinefirma.eu meinefirma.ai` |
+| **2** | **`domq-combo`** `"<w1,w2>" "<w3,w4>" "<tld>" [--all]`<br>Kombiniert Wortlisten und prüft alle Varianten | `domq-combo "smart,cloud,pro" "app,hub,lab" "de"` |
+| **3** | **`domq-de`** `<name1[.de]> [name2 ...]`<br>Prüft `.de`-Domains via DENIC RDAP (inkl. `redemptionPeriod`-Auto-Fav) | `domq-de meinefirma beispiel.de` |
+| **4** | **`domq-dns`** `<domain1.tld> [domain2 ...]`<br>Prüft DNS-Records (`A`, `AAAA`, `MX`, `NS`) & SSL/TLS-Zertifikat | `domq-dns domquery.de` |
+| **5** | **`domq-dpma`** `<marke1> [marke2 ...] [--open]`<br>Erzeugt Markenrecherche-Links für DPMA (DE), EUIPO (EU) & WIPO (Int.) | `domq-dpma meinefirma --open` |
+| **6** | **`domq-export`** `<csv\|json> <domq-befehl ...>`<br>Speichert Prüfergebnisse als CSV oder JSON nach `~/_/DomQuery` | `domq-export csv domq-set meinefirma` |
+| **7** | **`domq-fav`** `<add\|list\|check\|del\|clear> [domain ...]`<br>Verwaltet & prüft deine dauerhafte Domain-Merkliste (`favorites.txt`) | `domq-fav add wunschname.de && domq-fav check` |
+| **8** | **`domq-file`** `<datei.txt> [--all]`<br>Prüft Domain-Listen aus Textdateien inkl. Export | `domq-file ~/Desktop/ideen.txt --all` |
+| **9** | **`domq-gen`** `<länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]`<br>Generiert deutsche Kunstwörter oder Wortergänzungen & prüft sie | `domq-gen --word dom 10 de --check` |
+| **10** | **`domq-help`**<br>Zeigt die farbige Befehlsübersicht im Terminal | `domq-help` |
+| **11** | **`domq-info`** `<domain1[.de\|.tld]> [domain2 ...]`<br>Zeigt RDAP-Status, Zeitstempel und Nameserver an | `domq-info domquery.de denic.de` |
+| **12** | **`domq-price`** `[--dach\|--tech\|--biz\|--short\|--all] <tld\|domain>`<br>Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD) | `domq-price de com eu io ai` |
+| **13** | **`domq-release`** `<version> [nachricht]`<br>*(Entwicklungs-Mac)* Aktualisiert Version/Doku, pusht & archiviert | `domq-release v3.1.0 "Release-Notiz"` |
+| **14** | **`domq-set`** `[--dach\|--tech\|--biz\|--short\|--all] <name1> [name2 ...]`<br>Prüft TLD-Sets (Standard, DACH, Tech, Business, Short, All = 35 TLDs) | `domq-set --dach meinefirma` |
+| **15** | **`domq-test`** `[basisname]`<br>Führt Selbsttest aller Befehle inkl. Fehler-Detailausgabe aus | `domq-test meinprojekt` |
+| **16** | **`domq-th`** `"<präfix>" "<suffix>" "<tld>" [--all]`<br>Serienabfrage mit Fortschritt und Export nach `~/_/DomQuery` | `domq-th "{{a..z},{0..9}}" "th" "de"` |
+| **17** | **`domq-update`** `[/pfad \| --github \| -Github]`<br>Aktualisiert `~/.domquery/` lokal/vom NAS oder von GitHub | `domq-update --github` |
+| **18** | **`domq-version`**<br>Zeigt die installierte Toolkit-Version an | `domq-version` |
 
-> **Globale Parameter & Auto-Protokollierung:** Alle Domain-Meldungen (`✅ FREI`, `❌ BELEGT`, `⚠️`, `❓`) werden automatisch in `~/_/DomQuery/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log` protokolliert. Mit **`--belegt`** (`-Belegt`) werden `BELEGT`-Meldungen nur in der Protokolldatei ausgeblendet (im Terminal bleiben alle Meldungen sichtbar), mit **`--nolog`** (`-NoLog`) wird die Datei-Protokollierung deaktiviert. Jeder Befehlsaufruf beginnt zudem mit einem optischen Prompt-Header (`▶ domq-...`) samt Trennlinie (ideal bei verketteten Befehlen) und endet – ebenso wie jede Logdatei – mit einem kompakten Vorbehalts- und Rechtshinweis auf diese Bestimmungen.
+**Globale Parameter & Auto-Protokollierung:** Alle Domain-Meldungen (`✅ FREI`, `❌ BELEGT`, `⚠️`, `❓`) werden automatisch in `~/_/DomQuery/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log` protokolliert. Mit **`--belegt`** (`-Belegt`) werden `BELEGT`-Meldungen nur in der Protokolldatei ausgeblendet (im Terminal bleiben alle Meldungen sichtbar), mit **`--nolog`** (`-NoLog`) wird die Datei-Protokollierung deaktiviert. Jeder Befehlsaufruf beginnt zudem mit einem optischen Prompt-Header (`▶ domq-...`) samt Trennlinie (ideal bei verketteten Befehlen) und endet – ebenso wie jede Logdatei – mit einem kompakten Vorbehalts- und Rechtshinweis auf diese Bestimmungen.
 
 > **⚖️ Hinweis zum Marken- & Namensrecht (Haftungsausschluss):** Dieses Toolkit prüft ausschließlich die **technische Verfügbarkeit** von Domains über RDAP-, WHOIS- und DNS-Schnittstellen. Eine als `✅ FREI` gemeldete Domain kann dennoch gegen bestehende **Marken-, Unternehmens-, Namens- oder Titelrechte** verstoßen. Vor einer Registrierung oder geschäftlichen Nutzung sollte stets eine eigenständige Recherche in einschlägigen Registern (z. B. **DPMA**, **EUIPO**, **WIPO** sowie Handelsregister) erfolgen. Alle Angaben und Abfrageergebnisse erfolgen ohne Gewähr.
 

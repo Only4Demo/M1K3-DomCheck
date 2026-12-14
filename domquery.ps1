@@ -309,6 +309,7 @@ function Invoke-domqupdateCore {
         Set-Content -Path $newFav -Value $merged -Encoding UTF8
     }
     if (Test-Path $oldDomChkDir) { Remove-Item $oldDomChkDir -Recurse -Force -ErrorAction SilentlyContinue }
+    Remove-Item (Join-Path (Join-Path $HOME ".domquery") "domain_check_toolkit.*") -Force -ErrorAction SilentlyContinue
     $oldLogDir = Join-Path (Join-Path $HOME "_") "DomCheck"
     $newLogDir = Join-Path (Join-Path $HOME "_") "DomQuery"
     if (Test-Path $oldLogDir) {
@@ -332,7 +333,7 @@ function Invoke-domqupdateCore {
         Expand-Archive -Path $zip -DestinationPath $ext -Force
         & (Join-Path $ext "M1K3-DomQuery-main\install.ps1")
         . $PROFILE
-        . (Join-Path $env:USERPROFILE ".domcheck\domain_check_toolkit.ps1"); Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
+        . (Join-Path $env:USERPROFILE ".domcheck\domquery.ps1"); Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
         return
     }
     if (-not $SourceDir -and (Test-Path $SourceFile)) {
@@ -344,7 +345,7 @@ function Invoke-domqupdateCore {
     }
     & (Join-Path $SourceDir "install.ps1")
     . $PROFILE
-    . (Join-Path $env:USERPROFILE ".domcheck\domain_check_toolkit.ps1"); Write-Host "🔄 Lokales/NAS-Update erfolgreich eingespielt!"
+    . (Join-Path $env:USERPROFILE ".domcheck\domquery.ps1"); Write-Host "🔄 Lokales/NAS-Update erfolgreich eingespielt!"
 }
 
 

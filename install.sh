@@ -18,7 +18,7 @@ if [ -d "$HOME/_/DomCheck" ]; then
   mv -n "$HOME/_/DomCheck/"* "$HOME/_/DomQuery/" 2>/dev/null || true
   rmdir "$HOME/_/DomCheck" 2>/dev/null || true
 fi
-rm -f "$TARGET_DIR"/checkdom*.zsh "$TARGET_DIR"/domcheck*.zsh
+rm -f "$TARGET_DIR"/checkdom*.zsh "$TARGET_DIR"/domcheck*.zsh "$TARGET_DIR"/domain_check_toolkit.*
 
 cp -f "$SCRIPT_DIR"/*.zsh "$SCRIPT_DIR"/*.bash "$SCRIPT_DIR"/*.md "$SCRIPT_DIR"/*.txt "$SCRIPT_DIR"/VERSION "$SCRIPT_DIR"/install.sh "$TARGET_DIR/" 2>/dev/null || true
 rm -f "$TARGET_DIR/PROMPT_FORTSETZUNG.md" "$TARGET_DIR/PROMPT_FORTSETZUNGS.md"
@@ -27,7 +27,7 @@ echo "$SCRIPT_DIR" > "$TARGET_DIR/.source_path"
 
 # Alte Backup-Ordner & lose Skriptdateien auf dem System entfernen (außer dem aktuellen Quellordner)
 for base in "$HOME" "$HOME/Desktop" "$HOME/Schreibtisch" "$HOME/Downloads"; do
-  for old_item in "Domain_Check_Backups" "_DomainCheckBackup" "_DomCheckSAFE" "_M1K3-DomQuery" "domain_check_toolkit.zsh"; do
+  for old_item in "Domain_Check_Backups" "_DomainCheckBackup" "_DomCheckSAFE" "_M1K3-DomQuery" "domquery.zsh"; do
     candidate="$base/$old_item"
     if [ -e "$candidate" ] && [ "$candidate" != "$SCRIPT_DIR" ]; then
       rm -rf "$candidate"
@@ -38,9 +38,9 @@ done
 
 OS_TYPE="$(uname -s)"
 if [ "$OS_TYPE" = "Darwin" ]; then
-  ACTIVE_FILE="$TARGET_DIR/domain_check_toolkit.zsh"
+  ACTIVE_FILE="$TARGET_DIR/domquery.zsh"
 else
-  ACTIVE_FILE="$TARGET_DIR/domain_check_toolkit_linux.bash"
+  ACTIVE_FILE="$TARGET_DIR/domquery_linux.bash"
 fi
 
 # Alte Funktionsblöcke (sowohl checkdom* als auch domcheck*) aus allen RC-Dateien entfernen
