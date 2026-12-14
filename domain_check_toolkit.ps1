@@ -696,6 +696,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomCheck"
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
     Add-Content -Path $testLog -Value "🌐 M1K3-DomCheck $(Get-DomChkVersion) · Abfrageergebnisse unter Vorbehalt!" -Encoding UTF8
+    Add-Content -Path $testLog -Value "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -Encoding UTF8
     $script:DomChkLastLog = $testLog
 }
 
@@ -708,6 +709,7 @@ function Show-DomChkFooter {
         Write-Host "📄 Protokoll: $($script:DomChkLastLog)" -ForegroundColor DarkGray
     }
     Write-Host "🌐 M1K3-DomCheck $v · Abfrageergebnisse unter Vorbehalt!" -ForegroundColor DarkGray
+    Write-Host "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -ForegroundColor DarkGray
 }
 
 function Invoke-DomChkRun {
@@ -739,6 +741,7 @@ function Invoke-DomChkRun {
     if ($wroteLog) {
         $v = Get-DomChkVersion
         Add-Content -Path $logFile -Value "🌐 M1K3-DomCheck $v · Abfrageergebnisse unter Vorbehalt!" -Encoding UTF8
+        Add-Content -Path $logFile -Value "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -Encoding UTF8
         $script:DomChkLastLog = $logFile
     }
     Show-DomChkFooter

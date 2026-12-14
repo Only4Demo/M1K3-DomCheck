@@ -853,6 +853,7 @@ local outdir="$HOME/_/DomCheck"
   echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
   local tv="v2.9.2"; [[ -f "$HOME/.domcheck/VERSION" ]] && tv="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
   echo "🌐 M1K3-DomCheck ${tv} · Abfrageergebnisse unter Vorbehalt!" >> "$testlog"
+  echo "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" >> "$testlog"
   _DOMCHK_LAST_LOG="$testlog"
 }
 
@@ -865,8 +866,10 @@ _domchk_footer() {
         head -n 20 "$_DOMCHK_LAST_LOG"
         [ $(wc -l < "$_DOMCHK_LAST_LOG") -gt 20 ] && printf "\033[0;90m... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)\033[0m\n"
         printf "\033[0;90m📄 Protokoll: %s\n🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$_DOMCHK_LAST_LOG" "$v"
+        printf "\033[0;90m⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\033[0m\n"
     else
         printf "\033[0;90m🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$v"
+        printf "\033[0;90m⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\033[0m\n"
     fi
 }
 
@@ -906,6 +909,7 @@ _domchk_run() {
         local v="v2.9.2"
         [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
         printf "🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\n" "$v" >> "$logfile"
+        printf "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\n" >> "$logfile"
         _DOMCHK_LAST_LOG="$logfile"
     fi
     _domchk_footer
