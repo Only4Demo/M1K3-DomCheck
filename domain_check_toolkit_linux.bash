@@ -1,21 +1,21 @@
 # AI GENERATED (Created with AI assistance)
 # ==============================================================================
-# M1K3-DomCheck – DOMAIN-CHECK TOOLKIT FÜR LINUX (Ubuntu, Debian, Mint, Kali, Mageia)
+# M1K3-DomQuery – DOMAIN-CHECK TOOLKIT FÜR LINUX (Ubuntu, Debian, Mint, Kali, Mageia)
 # ==============================================================================
 
 _get_domcheck_outdir() {
-  local d="$HOME/_/DomCheck"
+  local d="$HOME/_/DomQuery"
   mkdir -p "$d"
   echo "$d"
 }
 
-_domchk_de_core() {
+_domq_de_core() {
   if [ $# -eq 0 ]; then
-    echo "Verwendung: domchk-de <domain1[.de]> [domain2[.de] ...]"
+    echo "Verwendung: domq-de <domain1[.de]> [domain2[.de] ...]"
     return 1
   fi
   local base_url="https://rdap.denic.de/domain/"
-  local fav_file="$HOME/.domcheck/favorites.txt"
+  local fav_file="$HOME/.domquery/favorites.txt"
   for domain in "$@"; do
     domain=$(python3 -c 'import sys; print(sys.argv[1].strip().lower())' "$domain" 2>/dev/null || echo "$domain" | tr '[:upper:]' '[:lower:]')
     [[ "$domain" != *.* ]] && domain="${domain}.de"
@@ -24,7 +24,7 @@ _domchk_de_core() {
       echo "❓ ${domain} -> Ungültiger Name oder falsche Endung (nur .de erlaubt)"
       continue
     fi
-    local raw=$(/usr/bin/curl -s -H "Accept: application/rdap+json" -A "M1K3-DomCheck/2.10" -w "\n%{http_code}" "${base_url}${ace_domain}")
+    local raw=$(/usr/bin/curl -s -H "Accept: application/rdap+json" -A "M1K3-DomQuery/2.10" -w "\n%{http_code}" "${base_url}${ace_domain}")
     local code="${raw##*$'
 '}"
     local body="${raw%$'
@@ -35,9 +35,15 @@ _domchk_de_core() {
       200)
         echo "❌ ${domain} ist BELEGT"
         if echo "$body" | command grep -qi 'redemption'; then
-          mkdir -p "$HOME/.domcheck"; touch "$fav_file"
+          mkdir -p "$HOME/.domquery"
+  if [ -f "$HOME/.domcheck/favorites.txt" ]; then
+    touch "$HOME/.domquery/favorites.txt"
+    cat "$HOME/.domcheck/favorites.txt" >> "$HOME/.domquery/favorites.txt"
+    awk '!seen[$0]++' "$HOME/.domquery/favorites.txt" > "$HOME/.domquery/favorites.txt.tmp" && mv "$HOME/.domquery/favorites.txt.tmp" "$HOME/.domquery/favorites.txt"
+  fi
+  rm -rf "$HOME/.domcheck"; touch "$fav_file"
           grep -qxF "$domain" "$fav_file" || echo "$domain" >> "$fav_file"
-          echo "   ⏳ REDEMPTION PERIOD aktiv! Automatisch in Favoriten vorgemerkt (domchk-fav list)."
+          echo "   ⏳ REDEMPTION PERIOD aktiv! Automatisch in Favoriten vorgemerkt (domq-fav list)."
         fi ;;
       429) echo "⚠️  ${domain} -> Rate-Limit erreicht (bitte kurz warten)" ;;
       *)   echo "❓ ${domain} -> Fehler/Unbekannt (HTTP-Code: $code)" ;;
@@ -46,15 +52,15 @@ _domchk_de_core() {
 }
 
 # 2. Universal RDAP Domain-Check
-_domchk_all_core() {
+_domq_all_core() {
   if [ $# -eq 0 ]; then
-    echo "Verwendung: domchk-all <domain1.tld> [domain2.tld ...]"
+    echo "Verwendung: domq-all <domain1.tld> [domain2.tld ...]"
     return 1
   fi
   for domain in "$@"; do
     domain=$(python3 -c 'import sys; print(sys.argv[1].strip().lower())' "$domain" 2>/dev/null || echo "$domain" | tr '[:upper:]' '[:lower:]')
     if [[ "$domain" == *.de ]]; then
-      domchk-de "$domain"
+      domq-de "$domain"
       continue
     fi
 
@@ -135,7 +141,7 @@ except Exception:
 }
 
 # 3. Set RDAP Domain-Check
-_domchk_set_core() {
+_domq_set_core() {
     local tlds=("de" "com" "net" "org" "info" "eu" "bayern" "io" "ai")
     local names=()
     for arg in "$@"; do
@@ -149,21 +155,21 @@ _domchk_set_core() {
         esac
     done
     if [[ ${#names[@]} -eq 0 ]]; then
-        echo "Verwendung: domchk-set [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]"
+        echo "Verwendung: domq-set [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]"
         return 1
     fi
     for n in "${names[@]}"; do
         local base="${n%%.*}"
         local list=()
         for t in "${tlds[@]}"; do list+=("${base}.${t}"); done
-        domchk-all "${list[@]}"
+        domq-all "${list[@]}"
     done
 }
 
 # 4. Serien RDAP Domain-Check
-_domchk_th_core() {
+_domq_th_core() {
   if [ $# -lt 3 ]; then
-    echo "Verwendung: domchk-th \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]"
+    echo "Verwendung: domq-th \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]"
     return 1
   fi
   local prefix="$1" suffix="$2" tld="${3#.}" show_all=false
@@ -179,7 +185,7 @@ _domchk_th_core() {
     ((current++))
     local domain="${p}${suffix}.${tld}"
     printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$count" "$domain" "$found"
-    local result=$(domchk-all "$domain")
+    local result=$(domq-all "$domain")
     if [[ "$result" == *"✅"* ]]; then
       printf "\r\033[K%s\n" "$result"
       echo "$domain" >> "$outfile"
@@ -195,14 +201,14 @@ _domchk_th_core() {
 }
 
 # 5. Datei RDAP Domain-Check
-_domchk_file_core() {
+_domq_file_core() {
   if [ $# -lt 1 ]; then
-    echo "Verwendung: domchk-file <pfad/zur/datei.txt> [--all]"
+    echo "Verwendung: domq-file <pfad/zur/datei.txt> [--all]"
     return 1
   fi
   local infile="$1" show_all=false
   [[ "$2" == "--all" ]] && show_all=true
-  [ ! -f "$infile" ] && [ -f "$HOME/_/DomCheck/$infile" ] && infile="$HOME/_/DomCheck/$infile"
+  [ ! -f "$infile" ] && [ -f "$HOME/_/DomQuery/$infile" ] && infile="$HOME/_/DomQuery/$infile"
   [ ! -f "$infile" ] && echo "❌ Datei nicht gefunden: ${infile}" && return 1
   local domains=()
   local raw_lines=0 dups=0
@@ -232,7 +238,7 @@ _domchk_file_core() {
     ((current++))
     [[ "$domain" != *.* ]] && domain="${domain}.de"
     printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$count" "$domain" "$found"
-    local result=$(domchk-all "$domain")
+    local result=$(domq-all "$domain")
     if [[ "$result" == *"✅"* ]]; then
       printf "\r\033[K%s\n" "$result"
       echo "$domain" >> "$outfile"
@@ -248,32 +254,32 @@ _domchk_file_core() {
 }
 
 # 6. Toolkit-Update aus Quellordner
-_domchk_update_core() {
+_domq_update_core() {
   local src="${1:-}"
   if [ "$src" = "--github" ]; then
-    echo "🐙 Lade neuestes Release von GitHub (Only4Demo/M1K3-DomCheck)..."
+    echo "🐙 Lade neuestes Release von GitHub (Only4Demo/M1K3-DomQuery)..."
     local tmp_zip="/tmp/m1k3_domcheck_gh.zip"
     local tmp_dir="/tmp/m1k3_domcheck_gh_extract"
     rm -rf "$tmp_zip" "$tmp_dir"
-    curl -sL "https://github.com/Only4Demo/M1K3-DomCheck/archive/refs/heads/main.zip" -o "$tmp_zip"
+    curl -sL "https://github.com/Only4Demo/M1K3-DomQuery/archive/refs/heads/main.zip" -o "$tmp_zip"
     unzip -q "$tmp_zip" -d "$tmp_dir"
-    local extracted=$(find "$tmp_dir" -maxdepth 1 -type d -name "M1K3-DomCheck-*" | head -n 1)
+    local extracted=$(find "$tmp_dir" -maxdepth 1 -type d -name "M1K3-DomQuery-*" | head -n 1)
     if [ -n "$extracted" ] && [ -f "$extracted/install.sh" ]; then
       bash "$extracted/install.sh"
       rm -rf "$tmp_zip" "$tmp_dir"
       [ -n "$ZSH_VERSION" ] && source "$HOME/.zshrc" || source "$HOME/.bashrc"
-      rm -f "$HOME/.domcheck/PROMPT_FORTSETZUNG.md" "$HOME/.domcheck/PROMPT_FORTSETZUNGS.md"
+      rm -f "$HOME/.domquery/PROMPT_FORTSETZUNG.md" "$HOME/.domquery/PROMPT_FORTSETZUNGS.md"
   echo "🔄 GitHub-Update erfolgreich eingespielt!"
       return 0
     fi
     echo "❌ GitHub-Download fehlgeschlagen."; return 1
   fi
-  if [ -z "$src" ] && [ -f "$HOME/.domcheck/.source_path" ]; then
-    local saved_src=$(cat "$HOME/.domcheck/.source_path" 2>/dev/null)
+  if [ -z "$src" ] && [ -f "$HOME/.domquery/.source_path" ]; then
+    local saved_src=$(cat "$HOME/.domquery/.source_path" 2>/dev/null)
     [ -f "$saved_src/install.sh" ] && src="$saved_src"
   fi
   if [ -z "$src" ]; then
-    for candidate in "$HOME/Developer/_M1K3-DomCheck" "$HOME/Desktop/_M1K3-DomCheck" "$HOME/Schreibtisch/_M1K3-DomCheck" "$HOME/Downloads/_M1K3-DomCheck"; do
+    for candidate in "$HOME/Developer/_M1K3-DomQuery" "$HOME/Desktop/_M1K3-DomQuery" "$HOME/Schreibtisch/_M1K3-DomQuery" "$HOME/Downloads/_M1K3-DomQuery"; do
       if [ -f "$candidate/install.sh" ]; then
         src="$candidate"
         break
@@ -281,8 +287,8 @@ _domchk_update_core() {
     done
   fi
   if [ -z "$src" ] || [ ! -f "$src/install.sh" ]; then
-    echo "❌ Kein Update-Ordner (_M1K3-DomCheck mit install.sh) gefunden."
-    echo "Verwendung: domchk-update [/pfad/zu/_M1K3-DomCheck]"
+    echo "❌ Kein Update-Ordner (_M1K3-DomQuery mit install.sh) gefunden."
+    echo "Verwendung: domq-update [/pfad/zu/_M1K3-DomQuery]"
     return 1
   fi
   bash "$src/install.sh"
@@ -297,19 +303,19 @@ _domchk_update_core() {
 }
 
 # 7. Domain-Check Hilfe
-domchk-version() {
+domq-version() {
     local v="v1.5.2"
-    [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
-    echo "🌐 M1K3-DomCheck $v"
+    [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
+    echo "🌐 M1K3-DomQuery $v"
 }
 
 
 
 
-_domchk_price_core() {
+_domq_price_core() {
     if [[ $# -eq 0 ]]; then
-        echo "Verwendung: domchk-price [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]"
-        echo "Beispiel:   domchk-price de com eu io ai"
+        echo "Verwendung: domq-price [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]"
+        echo "Beispiel:   domq-price de com eu io ai"
         return 1
     fi
     local args=()
@@ -367,8 +373,8 @@ print("⚠️  Hinweis: Alle Preisangaben sind unverbindliche Richtwerte unter V
 PYEOF
 }
 
-_domchk_dns_core() {
-    if [[ $# -eq 0 ]]; then echo "Verwendung: domchk-dns <domain1.tld> [domain2 ...]"; return 1; fi
+_domq_dns_core() {
+    if [[ $# -eq 0 ]]; then echo "Verwendung: domq-dns <domain1.tld> [domain2 ...]"; return 1; fi
     for d in "$@"; do
         local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | sed -E 's|^https?://||; s|/.*$||' | xargs)
         local ace="$dom"
@@ -440,15 +446,15 @@ PYEOF
     done
 }
 
-domchk-export() {
+domq-export() {
     local fmt=$(echo "$1" | tr '[:upper:]' '[:lower:]')
     if [[ "$fmt" != "csv" && "$fmt" != "json" ]] || [[ $# -lt 2 ]]; then
-        echo "Verwendung: domchk-export <csv|json> <domchk-befehl ...>"
-        echo "Beispiel:   domchk-export csv domchk-set meinefirma"
+        echo "Verwendung: domq-export <csv|json> <domq-befehl ...>"
+        echo "Beispiel:   domq-export csv domq-set meinefirma"
         return 1
     fi
     shift
-    local outdir="$HOME/_/DomCheck"
+    local outdir="$HOME/_/DomQuery"
     mkdir -p "$outdir"
     local outfile="$outdir/export_$(date +%Y-%m-%d_%H-%M-%S).$fmt"
     local raw
@@ -490,7 +496,7 @@ print(f"💾 Export gespeichert ({len(rows)} Einträge): {outfile}")
 PYEOF
 }
 
-_domchk_dpma_core() {
+_domq_dpma_core() {
   local open_browser=false terms=()
   while [ $# -gt 0 ]; do
     case "$1" in
@@ -500,7 +506,7 @@ _domchk_dpma_core() {
     shift
   done
   if [ ${#terms[@]} -eq 0 ]; then
-    echo "Verwendung: domchk-dpma <marke1> [marke2 ...] [--open]"
+    echo "Verwendung: domq-dpma <marke1> [marke2 ...] [--open]"
     return 1
   fi
   for raw_term in "${terms[@]}"; do
@@ -520,39 +526,39 @@ _domchk_dpma_core() {
     fi
   done
 }
-domchk-dpma() { _domchk_run _domchk_dpma_core "$@"; }
+domq-dpma() { _domq_run _domq_dpma_core "$@"; }
 
-_domchk_help_core() {
+_domq_help_core() {
   local c="\033[1;36m" y="\033[0;33m" g="\033[1;32m" b="\033[1;34m" r="\033[0m"
   local v="v2.10.5"
-  [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
-  printf "${b}🌐 M1K3-DomCheck (${v}) – BEFEHLE (AI GENERATED)${r}\n"
+  [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
+  printf "${b}🌐 M1K3-DomQuery (${v}) – BEFEHLE (AI GENERATED)${r}\n"
   echo "======================================================================"
-  printf " 1. ${c}domchk-all${r} <domain1.tld> [domain2.tld ...]\n    Beispiel:  ${y}domchk-all meinefirma.com meinefirma.eu meinefirma.ai${r}\n"
-  printf " 2. ${c}domchk-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"${r}\n"
-  printf " 3. ${c}domchk-de${r} <name1[.de]> [name2 ...]\n    Beispiel:  ${y}domchk-de meinefirma beispiel.de${r}\n"
-  printf " 4. ${c}domchk-dns${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domchk-dns only4demo.de${r}\n"
-  printf " 5. ${c}domchk-dpma${r} <marke1> [marke2 ...] [--open]\n    Beispiel:  ${y}domchk-dpma meinefirma --open${r}\n"
-  printf " 6. ${c}domchk-export${r} <csv|json> <domchk-befehl ...>\n    Beispiel:  ${y}domchk-export csv domchk-set meinefirma${r}\n"
-  printf " 7. ${c}domchk-fav${r} <add|list|check|del|clear> [domain ...]\n    Beispiel:  ${y}domchk-fav add wunschname.de && domchk-fav check${r}\n"
-  printf " 8. ${c}domchk-file${r} <datei.txt> [--all]\n    Beispiel:  ${y}domchk-file ~/Desktop/ideen.txt --all${r}\n"
-  printf " 9. ${c}domchk-gen${r} <länge> [anzahl] [tld] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]\n    Beispiel:  ${y}domchk-gen 6 15 --hack de --real --check${r}\n"
-  printf "10. ${c}domchk-help${r}\n    Globale Flags: ${g}--belegt${r} (BELEGT nur im Log ausblenden) · ${g}--nolog${r} (Protokoll deaktivieren)\n"
-  printf "11. ${c}domchk-info${r} <domain1[.de|.tld]> [domain2 ...]\n    Beispiel:  ${y}domchk-info only4demo.de denic.de${r}\n"
-  printf "12. ${c}domchk-price${r} [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]\n    Beispiel:  ${y}domchk-price de com eu io ai${r}\n"
-  printf "13. ${c}domchk-set${r} [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]\n    Beispiel:  ${y}domchk-set --dach meinefirma${r}\n"
-  printf "14. ${c}domchk-test${r} [basisname]\n    Beispiel:  ${y}domchk-test meinprojekt (führt Selbsttest aller Befehle inkl. Testlog aus)${r}\n"
-  printf "15. ${c}domchk-th${r} \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domchk-th \"{{a..z},{0..9}}\" \"th\" \"de\"${r}\n"
-  printf "16. ${c}domchk-update${r} [/pfad | --github]\n    Beispiel:  ${y}domchk-update --github${r}\n"
-  printf "17. ${c}domchk-version${r}\n    Beispiel:  ${y}domchk-version${r}\n"
+  printf " 1. ${c}domq-all${r} <domain1.tld> [domain2.tld ...]\n    Beispiel:  ${y}domq-all meinefirma.com meinefirma.eu meinefirma.ai${r}\n"
+  printf " 2. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domq-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"${r}\n"
+  printf " 3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n    Beispiel:  ${y}domq-de meinefirma beispiel.de${r}\n"
+  printf " 4. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domq-dns only4demo.de${r}\n"
+  printf " 5. ${c}domq-dpma${r} <marke1> [marke2 ...] [--open]\n    Beispiel:  ${y}domq-dpma meinefirma --open${r}\n"
+  printf " 6. ${c}domq-export${r} <csv|json> <domq-befehl ...>\n    Beispiel:  ${y}domq-export csv domq-set meinefirma${r}\n"
+  printf " 7. ${c}domq-fav${r} <add|list|check|del|clear> [domain ...]\n    Beispiel:  ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
+  printf " 8. ${c}domq-file${r} <datei.txt> [--all]\n    Beispiel:  ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
+  printf " 9. ${c}domq-gen${r} <länge> [anzahl] [tld] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]\n    Beispiel:  ${y}domq-gen 6 15 --hack de --real --check${r}\n"
+  printf "10. ${c}domq-help${r}\n    Globale Flags: ${g}--belegt${r} (BELEGT nur im Log ausblenden) · ${g}--nolog${r} (Protokoll deaktivieren)\n"
+  printf "11. ${c}domq-info${r} <domain1[.de|.tld]> [domain2 ...]\n    Beispiel:  ${y}domq-info only4demo.de denic.de${r}\n"
+  printf "12. ${c}domq-price${r} [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]\n    Beispiel:  ${y}domq-price de com eu io ai${r}\n"
+  printf "13. ${c}domq-set${r} [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]\n    Beispiel:  ${y}domq-set --dach meinefirma${r}\n"
+  printf "14. ${c}domq-test${r} [basisname]\n    Beispiel:  ${y}domq-test meinprojekt (führt Selbsttest aller Befehle inkl. Testlog aus)${r}\n"
+  printf "15. ${c}domq-th${r} \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domq-th \"{{a..z},{0..9}}\" \"th\" \"de\"${r}\n"
+  printf "16. ${c}domq-update${r} [/pfad | --github]\n    Beispiel:  ${y}domq-update --github${r}\n"
+  printf "17. ${c}domq-version${r}\n    Beispiel:  ${y}domq-version${r}\n"
   echo "======================================================================"
   printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht.${r}\n"
 }
 
 # 8. Deutscher Kunstwort-, Buchstabieralphabet- & Markennamen-Generator
-_domchk_gen_core() {
+_domq_gen_core() {
   if [ $# -lt 1 ]; then
-    echo "Verwendung: domchk-gen [länge] [anzahl=20] [tld=de] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]"
+    echo "Verwendung: domq-gen [länge] [anzahl=20] [tld=de] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]"
     return 1
   fi
   local len="" count="20" tld="de" do_check=false hack_tld="" word_stem="" do_real=false do_icao=false do_din=false show_all=false
@@ -589,7 +595,7 @@ if use_icao or use_din:
     random.shuffle(cand); sel.update(cand[:t_cnt])
 else:
     words = set()
-    for dp in [os.path.expanduser("~/.domcheck/de_words.txt"), "/usr/share/dict/ngerman", "/usr/share/dict/german"]:
+    for dp in [os.path.expanduser("~/.domquery/de_words.txt"), "/usr/share/dict/ngerman", "/usr/share/dict/german"]:
         if os.path.exists(dp):
             try:
                 for line in open(dp, encoding="utf-8", errors="ignore"):
@@ -634,24 +640,24 @@ for x in sorted(sel): print(x)
   local len_label="${len} Zeichen"; [ "$len" = "0" ] && len_label="variable Länge"
 
   if [ "$do_check" = false ]; then
-    local outdir="$HOME/_/DomCheck"; mkdir -p "$outdir"
+    local outdir="$HOME/_/DomQuery"; mkdir -p "$outdir"
     local listfile="${outdir}/generierte_${tag}_${len}z_${actual}x_${timestamp}.txt"
     echo "🇩🇪 ${actual} generierte Einträge (${len_label}):"
     for item in "${items[@]}"; do echo "   $item"; echo "$item" >> "$listfile"; done
     echo "💾 Wortliste gespeichert unter: ${listfile}"
-    if [ -t 0 ] && [ "${_DOMCHK_NESTED:-0}" != "1" ]; then
+    if [ -t 0 ] && [ "${_DOMQ_NESTED:-0}" != "1" ]; then
       printf "
-❓ Möchtest du die %d generierten Namen jetzt mit domchk-set (Standard-Set) prüfen? [j/N]: " "$actual"
+❓ Möchtest du die %d generierten Namen jetzt mit domq-set (Standard-Set) prüfen? [j/N]: " "$actual"
       local ans=""; read -r ans
       if [[ "$ans" =~ ^[jJyY]$ ]]; then
         local bases=(); for item in "${items[@]}"; do bases+=("${item%%.*}"); done
-        _domchk_set_core "${bases[@]}"
+        _domq_set_core "${bases[@]}"
       fi
     fi
     return 0
   fi
 
-  local current=0 found=0 outdir="$HOME/_/DomCheck"; mkdir -p "$outdir"
+  local current=0 found=0 outdir="$HOME/_/DomQuery"; mkdir -p "$outdir"
   local outfile="${outdir}/freie_gen_${tag}_${len}z_${actual}x_${timestamp}.txt"
   echo "🔍 Prüfe ${actual} generierte Einträge (${len_label}) ..."
   for item in "${items[@]}"; do
@@ -659,7 +665,7 @@ for x in sorted(sel): print(x)
     local domain="$item"; [[ "$domain" != *.* ]] && domain="${item}.${tld}"
     printf "
 [K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$actual" "$domain" "$found"
-    local result=$(domchk-all "$domain")
+    local result=$(domq-all "$domain")
     if [[ "$result" == *"✅"* ]]; then printf "
 [K%s
 " "$result"; echo "$domain" >> "$outfile"; ((found++))
@@ -674,17 +680,17 @@ for x in sorted(sel): print(x)
   [ "$found" -gt 0 ] && echo "💾 Gespeichert unter: ${outfile}"
 }
 
-# 8b. Favoriten-Merkliste (domchk-fav)
-_domchk_fav_core() {
-  local favfile="$HOME/.domcheck/favorites.txt"; mkdir -p "$HOME/.domcheck"; touch "$favfile"
+# 8b. Favoriten-Merkliste (domq-fav)
+_domq_fav_core() {
+  local favfile="$HOME/.domquery/favorites.txt"; mkdir -p "$HOME/.domquery"; touch "$favfile"
   local sub="${1:-list}"
   case "$sub" in
-    add) shift; [ $# -eq 0 ] && echo "Verwendung: domchk-fav add <domain.tld> [...]" && return 1
+    add) shift; [ $# -eq 0 ] && echo "Verwendung: domq-fav add <domain.tld> [...]" && return 1
       for d in "$@"; do
         d=$(echo "$d" | tr '[:upper:]' '[:lower:]' | xargs); [[ "$d" != *.* ]] && d="${d}.de"
         command grep -qxF "$d" "$favfile" 2>/dev/null && echo "ℹ️  Bereits gespeichert: $d" || { echo "$d" >> "$favfile"; echo "⭐ Gespeichert: $d"; }
       done ;;
-    del|rm|remove) shift; [ $# -eq 0 ] && echo "Verwendung: domchk-fav del <domain.tld>" && return 1
+    del|rm|remove) shift; [ $# -eq 0 ] && echo "Verwendung: domq-fav del <domain.tld>" && return 1
       for d in "$@"; do
         d=$(echo "$d" | tr '[:upper:]' '[:lower:]' | xargs); [[ "$d" != *.* ]] && d="${d}.de"
         python3 -c 'import sys, pathlib; p=pathlib.Path(sys.argv[1]); l=[x for x in p.read_text("utf-8").splitlines() if x.strip() and x.strip()!=sys.argv[2]]; p.write_text("\n".join(l)+("\n" if l else ""),"utf-8")' "$favfile" "$d"
@@ -693,27 +699,27 @@ _domchk_fav_core() {
     clear) : > "$favfile"; echo "🧹 Favoritenliste geleert." ;;
     check) local favs=(); while IFS= read -r l; do [ -n "$l" ] && favs+=("$l"); done < "$favfile"
       [ ${#favs[@]} -eq 0 ] && echo "📭 Keine Favoriten gespeichert." && return 0
-      echo "🔍 Prüfe ${#favs[@]} Favorit(en)..."; _domchk_all_core "${favs[@]}" ;;
+      echo "🔍 Prüfe ${#favs[@]} Favorit(en)..."; _domq_all_core "${favs[@]}" ;;
     *) local cnt=$(wc -l < "$favfile" | tr -d ' ')
-      [ "$cnt" -eq 0 ] && echo "📭 Keine Favoriten gespeichert (domchk-fav add <domain.tld>)." && return 0
+      [ "$cnt" -eq 0 ] && echo "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)." && return 0
       echo "⭐ Gespeicherte Favoriten ($cnt):"; nl -w2 -s'. ' "$favfile" ;;
   esac
 }
 
 # 9. Release-Automatisierung (GitHub + NAS Live-Sync + NAS ZIP-Archiv)
-_domchk_release_core() {
+_domq_release_core() {
   if [ $# -lt 1 ]; then
-    echo "Verwendung: domchk-release <version> [commit-nachricht]"
-    echo "Beispiel:   domchk-release v1.0.1 \"Neues Feature ergänzt\""
+    echo "Verwendung: domq-release <version> [commit-nachricht]"
+    echo "Beispiel:   domq-release v1.0.1 \"Neues Feature ergänzt\""
     return 1
   fi
 
   local ver="$1"
   local msg="${2:-Release $ver}"
-  local proj="$HOME/Developer/_M1K3-DomCheck"
+  local proj="$HOME/Developer/_M1K3-DomQuery"
   local nas_base="/Volumes/_M1K3"
-  local nas_live="${nas_base}/_M1K3-DomCheck"
-  local nas_rel="${nas_base}/_M1K3-DomCheck_Releases"
+  local nas_live="${nas_base}/_M1K3-DomQuery"
+  local nas_rel="${nas_base}/_M1K3-DomQuery_Releases"
   local today=$(/bin/date +"%Y-%m-%d")
 
   if [ ! -d "$proj/.git" ]; then
@@ -722,7 +728,7 @@ _domchk_release_core() {
   fi
 
   echo "$ver" > "$proj/VERSION"
-  domchk-update "$proj"
+  domq-update "$proj"
 
   echo "🐙 Pushe Release $ver zu GitHub..."
   (
@@ -739,11 +745,11 @@ _domchk_release_core() {
     mkdir -p "$nas_live" "$nas_rel"
     /usr/bin/rsync -a --delete --exclude='.git' --exclude='.DS_Store' "$proj/" "$nas_live/"
 
-    local zip_file="${nas_rel}/M1K3-DomCheck_${ver}_${today}.zip"
+    local zip_file="${nas_rel}/M1K3-DomQuery_${ver}_${today}.zip"
     rm -f "$zip_file"
     (
       cd "$nas_base" || exit 1
-      /usr/bin/zip -rq "$zip_file" "_M1K3-DomCheck" -x "*.DS_Store"
+      /usr/bin/zip -rq "$zip_file" "_M1K3-DomQuery" -x "*.DS_Store"
     )
     echo "📦 Versioniertes NAS-Archiv erstellt: $zip_file"
   else
@@ -753,8 +759,8 @@ _domchk_release_core() {
   echo "✅ Release $ver erfolgreich abgeschlossen!"
 }
 
-_domchk_info_core() {
-    if [[ $# -eq 0 ]]; then echo "Verwendung: domchk-info <domain1.tld> [domain2 ...]"; return 1; fi
+_domq_info_core() {
+    if [[ $# -eq 0 ]]; then echo "Verwendung: domq-info <domain1.tld> [domain2 ...]"; return 1; fi
     for d in "$@"; do
         local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | xargs)
         [[ "$dom" != *.* ]] && dom="${dom}.de"
@@ -789,9 +795,9 @@ if ns: print("   Nameserver:  ", ", ".join(ns))
     done
 }
 
-_domchk_combo_core() {
+_domq_combo_core() {
   if [ $# -lt 3 ]; then
-    echo "Verwendung: domchk-combo \"<wort1,wort2>\" \"<wort3,wort4>\" \"<tld>\" [--all]"
+    echo "Verwendung: domq-combo \"<wort1,wort2>\" \"<wort3,wort4>\" \"<tld>\" [--all]"
     return 1
   fi
   local list1="$1" list2="$2" tld="${3#.}" show_all=false
@@ -811,14 +817,14 @@ for w in seen: print(w)
   while IFS= read -r l; do [ -n "$l" ] && items+=("$l"); done <<< "$combos_raw"
   local count=${#items[@]} current=0 found=0
   local ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
-  local outdir="$HOME/_/DomCheck"; mkdir -p "$outdir"
+  local outdir="$HOME/_/DomQuery"; mkdir -p "$outdir"
   local outfile="${outdir}/freie_combo_${tld}_${ts}.txt"
   echo "🔍 Prüfe ${count} Kombination(en) unter .${tld} ..."
   for w in "${items[@]}"; do
     ((current++))
     local domain="${w}.${tld}"
     printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$count" "$domain" "$found"
-    local res=$(domchk-all "$domain")
+    local res=$(domq-all "$domain")
     if [[ "$res" == *"✅"* ]]; then
       printf "\r\033[K%s\n" "$res"; echo "$domain" >> "$outfile"; ((found++))
     elif [[ "$res" == *"⚠️"* || "$res" == *"❓"* || "$show_all" = true ]]; then
@@ -831,15 +837,15 @@ for w in seen: print(w)
   [ "$found" -gt 0 ] && echo "💾 Gespeichert unter: ${outfile}"
 }
 
-# 10. Automatisierter Selbsttest über alle Befehle (domchk-test [basisname])
-_domchk_test_core() {
+# 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
+_domq_test_core() {
     local base_name="${1:-meinefirma}"
   base_name="${base_name%%.*}"
-local outdir="$HOME/_/DomCheck"
+local outdir="$HOME/_/DomQuery"
   mkdir -p "$outdir"
   local ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local testlog="${outdir}/testlauf_test_${ts}.log"
-  echo "🧪 Starte M1K3-DomCheck Selbsttest (${ts} · Basis: ${base_name})..." | tee -a "$testlog"
+  echo "🧪 Starte M1K3-DomQuery Selbsttest (${ts} · Basis: ${base_name})..." | tee -a "$testlog"
   local ok=0 fail=0
 
   _run_t() {
@@ -847,7 +853,7 @@ local outdir="$HOME/_/DomCheck"
     echo "" | tee -a "$testlog"
     echo "▶ TEST: $label" | tee -a "$testlog"
     local _tout
-    if _tout=$(_DOMCHK_NESTED=1 "$@" 2>&1); then
+    if _tout=$(_DOMQ_NESTED=1 "$@" 2>&1); then
       [ -n "$_tout" ] && printf "%s\n" "$_tout" >> "$testlog"
       echo "   🟢 OK: $label" | tee -a "$testlog"
       ((ok++))
@@ -859,52 +865,52 @@ local outdir="$HOME/_/DomCheck"
     fi
   }
 
-  _run_t "domchk-de (${base_name}.de)" _domchk_de_core ${base_name}.de
-  _run_t "domchk-all (${base_name}.pl & mike.ag)" _domchk_all_core ${base_name}.pl mike.ag
-  _run_t "domchk-set (Standard-Set: ${base_name})" _domchk_set_core ${base_name}
-  _run_t "domchk-info (${base_name}.de)" _domchk_info_core ${base_name}.de
-  _run_t "domchk-price (de com ag)" _domchk_price_core de com ag
-  _run_t "domchk-dns (${base_name}.de)" _domchk_dns_core ${base_name}.de
-  _run_t "domchk-combo (m1k3,demo + test.li)" _domchk_combo_core "m1k3,demo" "test" "li"
-  _run_t "domchk-th (m1k3t + z.li)" _domchk_th_core "m1k3t" "z" "li"
-  _run_t "domchk-gen (--icao 4 2)" _domchk_gen_core --icao 4 2 < /dev/null
-  _run_t "domchk-fav (add/list/del)" bash -c 'source "$HOME/.domcheck/domain_check_toolkit.bash" 2>/dev/null || true; domchk-fav add test-selfcheck-xyz.li --nolog && domchk-fav list --nolog && domchk-fav del test-selfcheck-xyz.li --nolog'
-  _run_t "domchk-dpma (meinefirma)" _domchk_dpma_core meinefirma
-  _run_t "domchk-gen (--word dom 3)" _domchk_gen_core --word dom 3
-  _run_t "domchk-help" _domchk_help_core
+  _run_t "domq-de (${base_name}.de)" _domq_de_core ${base_name}.de
+  _run_t "domq-all (${base_name}.pl & mike.ag)" _domq_all_core ${base_name}.pl mike.ag
+  _run_t "domq-set (Standard-Set: ${base_name})" _domq_set_core ${base_name}
+  _run_t "domq-info (${base_name}.de)" _domq_info_core ${base_name}.de
+  _run_t "domq-price (de com ag)" _domq_price_core de com ag
+  _run_t "domq-dns (${base_name}.de)" _domq_dns_core ${base_name}.de
+  _run_t "domq-combo (m1k3,demo + test.li)" _domq_combo_core "m1k3,demo" "test" "li"
+  _run_t "domq-th (m1k3t + z.li)" _domq_th_core "m1k3t" "z" "li"
+  _run_t "domq-gen (--icao 4 2)" _domq_gen_core --icao 4 2 < /dev/null
+  _run_t "domq-fav (add/list/del)" bash -c 'source "$HOME/.domquery/domain_check_toolkit.bash" 2>/dev/null || true; domq-fav add test-selfcheck-xyz.li --nolog && domq-fav list --nolog && domq-fav del test-selfcheck-xyz.li --nolog'
+  _run_t "domq-dpma (meinefirma)" _domq_dpma_core meinefirma
+  _run_t "domq-gen (--word dom 3)" _domq_gen_core --word dom 3
+  _run_t "domq-help" _domq_help_core
 
   echo "" | tee -a "$testlog"
   echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
-  local tv="v2.9.2"; [[ -f "$HOME/.domcheck/VERSION" ]] && tv="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
-  echo "🌐 M1K3-DomCheck ${tv} · Abfrageergebnisse unter Vorbehalt!" >> "$testlog"
+  local tv="v2.9.2"; [[ -f "$HOME/.domquery/VERSION" ]] && tv="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
+  echo "🌐 M1K3-DomQuery ${tv} · Abfrageergebnisse unter Vorbehalt!" >> "$testlog"
   echo "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" >> "$testlog"
-  _DOMCHK_LAST_LOG="$testlog"
+  _DOMQ_LAST_LOG="$testlog"
 }
 
-_domchk_footer() {
-    [[ -n "${_DOMCHK_NESTED:-}" ]] && return 0
+_domq_footer() {
+    [[ -n "${_DOMQ_NESTED:-}" ]] && return 0
     local v="v2.9.0"
-    [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
-    if [[ -n "${_DOMCHK_LAST_LOG:-}" && -f "${_DOMCHK_LAST_LOG:-}" ]]; then
+    [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
+    if [[ -n "${_DOMQ_LAST_LOG:-}" && -f "${_DOMQ_LAST_LOG:-}" ]]; then
         printf "\033[0;90m📋 Protokoll-Vorschau (max. 20 Zeilen):\033[0m\n"
-        head -n 20 "$_DOMCHK_LAST_LOG"
-        [ $(wc -l < "$_DOMCHK_LAST_LOG") -gt 20 ] && printf "\033[0;90m... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)\033[0m\n"
-        printf "\033[0;90m📄 Protokoll: %s\n🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$_DOMCHK_LAST_LOG" "$v"
+        head -n 20 "$_DOMQ_LAST_LOG"
+        [ $(wc -l < "$_DOMQ_LAST_LOG") -gt 20 ] && printf "\033[0;90m... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)\033[0m\n"
+        printf "\033[0;90m📄 Protokoll: %s\n🌐 M1K3-DomQuery %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$_DOMQ_LAST_LOG" "$v"
         printf "\033[0;90m⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\033[0m\n"
     else
-        printf "\033[0;90m🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$v"
+        printf "\033[0;90m🌐 M1K3-DomQuery %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$v"
         printf "\033[0;90m⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\033[0m\n"
     fi
 }
 
-_domchk_run() {
+_domq_run() {
     local fn="$1"; shift
-    if [[ -n "${_DOMCHK_NESTED:-}" ]]; then
+    if [[ -n "${_DOMQ_NESTED:-}" ]]; then
         "$fn" "$@"
         return $?
     fi
-    _DOMCHK_LAST_LOG=""
-    local cmd_tag="${fn#_domchk_}"
+    _DOMQ_LAST_LOG=""
+    local cmd_tag="${fn#_domq_}"
     cmd_tag="${cmd_tag%_core}"
     local no_log=false hide_belegt_file=false args=()
     for a in "$@"; do
@@ -914,14 +920,14 @@ _domchk_run() {
             *) args+=("$a") ;;
         esac
     done
-    local outdir="$HOME/_/DomCheck"
+    local outdir="$HOME/_/DomQuery"
     local logfile="${outdir}/verlauf_${cmd_tag}_$(/bin/date +"%Y-%m-%d_%H-%M-%S").log"
     [ "$no_log" = false ] && mkdir -p "$outdir"
-    local _disp_cmd="domchk-${cmd_tag}"
+    local _disp_cmd="domq-${cmd_tag}"
     [ ${#args[@]} -gt 0 ] && _disp_cmd="${_disp_cmd} ${args[*]}"
     printf "\n\033[1;36m▶ %s\033[0m\n\033[0;90m──────────────────────────────────────────────────────────────────────\033[0m\n" "$_disp_cmd"
     local rc=0
-    _DOMCHK_NESTED=1 "$fn" "${args[@]}" | while IFS= read -r line; do
+    _DOMQ_NESTED=1 "$fn" "${args[@]}" | while IFS= read -r line; do
         printf "%s\n" "$line"
         if [[ "$line" == *"✅"* || "$line" == *"❌"* || "$line" == *"⚠️"* || "$line" == *"❓"* ]]; then
             if [ "$no_log" = false ]; then
@@ -934,28 +940,28 @@ _domchk_run() {
     done || rc=$?
     if [ "$no_log" = false ] && [ -s "$logfile" ]; then
         local v="v2.9.2"
-        [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
-        printf "🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\n" "$v" >> "$logfile"
+        [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
+        printf "🌐 M1K3-DomQuery %s · Abfrageergebnisse unter Vorbehalt!\n" "$v" >> "$logfile"
         printf "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\n" >> "$logfile"
-        _DOMCHK_LAST_LOG="$logfile"
+        _DOMQ_LAST_LOG="$logfile"
     fi
-    _domchk_footer
-    _DOMCHK_LAST_LOG=""
+    _domq_footer
+    _DOMQ_LAST_LOG=""
     return $rc
 }
 
-domchk-de()      { _domchk_run _domchk_de_core "$@"; }
-domchk-all()     { _domchk_run _domchk_all_core "$@"; }
-domchk-set()     { _domchk_run _domchk_set_core "$@"; }
-domchk-info()    { _domchk_run _domchk_info_core "$@"; }
-domchk-price()   { _domchk_run _domchk_price_core "$@"; }
-domchk-dns()     { _domchk_run _domchk_dns_core "$@"; }
-domchk-combo()   { _domchk_run _domchk_combo_core "$@"; }
-domchk-th()      { _domchk_run _domchk_th_core "$@"; }
-domchk-file()    { _domchk_run _domchk_file_core "$@"; }
-domchk-gen()     { _domchk_run _domchk_gen_core "$@"; }
-domchk-fav()     { _domchk_run _domchk_fav_core "$@"; }
-domchk-test()    { local rc=0; _DOMCHK_LAST_LOG=""; _DOMCHK_NESTED=1 _domchk_test_core "$@" || rc=$?; _domchk_footer; _DOMCHK_LAST_LOG=""; return $rc; }
-domchk-update()  { local rc=0; _DOMCHK_NESTED=1 _domchk_update_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-release() { local rc=0; _DOMCHK_NESTED=1 _domchk_release_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-help()    { local rc=0; _DOMCHK_NESTED=1 _domchk_help_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domq-de()      { _domq_run _domq_de_core "$@"; }
+domq-all()     { _domq_run _domq_all_core "$@"; }
+domq-set()     { _domq_run _domq_set_core "$@"; }
+domq-info()    { _domq_run _domq_info_core "$@"; }
+domq-price()   { _domq_run _domq_price_core "$@"; }
+domq-dns()     { _domq_run _domq_dns_core "$@"; }
+domq-combo()   { _domq_run _domq_combo_core "$@"; }
+domq-th()      { _domq_run _domq_th_core "$@"; }
+domq-file()    { _domq_run _domq_file_core "$@"; }
+domq-gen()     { _domq_run _domq_gen_core "$@"; }
+domq-fav()     { _domq_run _domq_fav_core "$@"; }
+domq-test()    { local rc=0; _DOMQ_LAST_LOG=""; _DOMQ_NESTED=1 _domq_test_core "$@" || rc=$?; _domq_footer; _DOMQ_LAST_LOG=""; return $rc; }
+domq-update()  { local rc=0; _DOMQ_NESTED=1 _domq_update_core "$@" || rc=$?; _domq_footer; return $rc; }
+domq-release() { local rc=0; _DOMQ_NESTED=1 _domq_release_core "$@" || rc=$?; _domq_footer; return $rc; }
+domq-help()    { local rc=0; _DOMQ_NESTED=1 _domq_help_core "$@" || rc=$?; _domq_footer; return $rc; }

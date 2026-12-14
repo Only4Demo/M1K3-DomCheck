@@ -1,19 +1,19 @@
-﻿function Get-DomChkVersion {
+﻿function Get-DomQVersion {
     $vf = Join-Path $env:USERPROFILE ".domcheck\VERSION"
     if (Test-Path $vf) { return (Get-Content $vf -Raw).Trim() }
     return "v1.5.0"
 }
-function domchk-version {
-    Write-Host "🌐 M1K3-DomCheck $(Get-DomChkVersion) (PowerShell)"
+function domq-version {
+    Write-Host "🌐 M1K3-DomQuery $(Get-DomQVersion) (PowerShell)"
 }
 
 # AI GENERATED (Created with AI assistance)
 # ==============================================================================
-# M1K3-DomCheck – DOMAIN-CHECK TOOLKIT FÜR WINDOWS (PowerShell 5.1 & 7+)
+# M1K3-DomQuery – DOMAIN-CHECK TOOLKIT FÜR WINDOWS (PowerShell 5.1 & 7+)
 # ==============================================================================
 
 function Get-DomCheckOutDir {
-    $out = Join-Path $env:USERPROFILE "_\DomCheck"
+    $out = Join-Path $env:USERPROFILE "_\DomQuery"
     if (-not (Test-Path $out)) { New-Item -ItemType Directory -Force -Path $out | Out-Null }
     return $out
 }
@@ -21,7 +21,7 @@ function Get-DomCheckOutDir {
 function Get-HttpStatusCode([string]$Url) {
     for ($attempt = 1; $attempt -le 2; $attempt++) {
         try {
-            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ "User-Agent"="M1K3-DomCheck/2.5"; "Accept"="application/rdap+json" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
+            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ "User-Agent"="M1K3-DomQuery/2.5"; "Accept"="application/rdap+json" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
             if ($Url -match "denic\.de" -and $resp.Content -match '"free"') { return 404 }
             return [int]$resp.StatusCode
         } catch {
@@ -50,11 +50,11 @@ function Expand-DomBrace([string]$Pattern) {
     return @($Pattern)
 }
 
-function Invoke-domchkdeCore {
+function Invoke-domqdeCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
-    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-de <domain1[.de]> [domain2 ...]"; return }
+    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-de <domain1[.de]> [domain2 ...]"; return }
     $idn = New-Object System.Globalization.IdnMapping
-    $favFile = Join-Path (Join-Path $HOME ".domcheck") "favorites.txt"
+    $favFile = Join-Path (Join-Path $HOME ".domquery") "favorites.txt"
     $headers = @{ "Accept" = "application/rdap+json, application/json" }
     foreach ($d in $Domains) {
         $domain = $d.ToLower().Trim()
@@ -78,7 +78,7 @@ function Invoke-domchkdeCore {
                 if (-not (Test-Path $favFile)) { New-Item -ItemType File -Force -Path $favFile | Out-Null }
                 $curFavs = @(Get-Content $favFile -Encoding UTF8 -ErrorAction SilentlyContinue | ForEach-Object { $_.Trim() } | Where-Object { $_ })
                 if ($curFavs -notcontains $domain) { Add-Content -Path $favFile -Value $domain -Encoding UTF8 }
-                Write-Host "   ⏳ REDEMPTION PERIOD aktiv! Automatisch in Favoriten vorgemerkt (domchk-fav list)." -ForegroundColor Yellow
+                Write-Host "   ⏳ REDEMPTION PERIOD aktiv! Automatisch in Favoriten vorgemerkt (domq-fav list)." -ForegroundColor Yellow
             }
         } catch {
             $sc = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
@@ -109,14 +109,14 @@ function Get-DomRdapUrl([string]$AceDomain) {
     return "https://rdap" + ".org/domain/" + $AceDomain
 }
 
-function Invoke-domchkallCore {
+function Invoke-domqallCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
-    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-all <domain1.tld> [domain2 ...]"; return }
+    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-all <domain1.tld> [domain2 ...]"; return }
     $baseUrl = "https://" + "rdap.org" + "/domain/"
     $idn = New-Object System.Globalization.IdnMapping
     foreach ($d in $Domains) {
         $domain = $d.ToLower().Trim()
-        if ($domain.EndsWith(".de")) { domchk-de $domain; continue }
+        if ($domain.EndsWith(".de")) { domq-de $domain; continue }
         try {
             $aceDomain = $idn.GetAscii($domain)
         } catch {
@@ -200,7 +200,7 @@ function Invoke-domchkallCore {
     }
 }
 
-function Invoke-domchksetCore {
+function Invoke-domqsetCore {
     param(
         [switch]$Dach,
         [switch]$Tech,
@@ -228,20 +228,20 @@ function Invoke-domchksetCore {
     elseif ($All)   { $tlds = @(".de", ".com", ".net", ".org", ".info", ".eu", ".at", ".ch", ".li", ".bayern", ".io", ".ai", ".dev", ".app", ".cloud", ".tech", ".digital", ".gmbh", ".ag", ".company", ".group", ".it", ".sh", ".me", ".co", ".tv", ".cc", ".gg", ".to", ".nl", ".es", ".fr", ".pl", ".se", ".uk") }
 
     if (-not $cleanNames -or $cleanNames.Count -eq 0) {
-        Write-Host "Verwendung: domchk-set [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]"
+        Write-Host "Verwendung: domq-set [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]"
         return
     }
     foreach ($n in $cleanNames) {
         $base = ($n.ToLower().Trim() -replace '\.[a-z0-9-]+$', '')
         $list = $tlds | ForEach-Object { "$base$_" }
-        domchk-all @list
+        domq-all @list
     }
 }
 
 
-function Invoke-domchkthCore {
+function Invoke-domqthCore {
     param([string]$Prefix, [string]$Suffix = "", [string]$Tld, [switch]$All)
-    if (-not $Prefix -or -not $Tld) { Write-Host 'Verwendung: domchk-th "<präfix>" "<suffix>" "<tld>" [-All]'; return }
+    if (-not $Prefix -or -not $Tld) { Write-Host 'Verwendung: domq-th "<präfix>" "<suffix>" "<tld>" [-All]'; return }
     $cleanTld = $Tld.TrimStart('.')
     $prefixes = Expand-DomBrace $Prefix
     $count = $prefixes.Count; $current = 0; $found = 0
@@ -252,7 +252,7 @@ function Invoke-domchkthCore {
     foreach ($p in $prefixes) {
         $current++; $domain = "$p$Suffix.$cleanTld"
         Write-Host -NoNewline "`r⏳ [$current/$count] Prüfe $domain (Frei bisher: $found)...   "
-        $res = (domchk-all $domain 6>&1 | Out-String).Trim()
+        $res = (domq-all $domain 6>&1 | Out-String).Trim()
         if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }
         elseif ($res -match "⚠️|❓" -or $All) { Write-Host "`r$res                              " }
         if ($count -gt 5) { Start-Sleep -Milliseconds 600 }
@@ -261,9 +261,9 @@ function Invoke-domchkthCore {
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
-function Invoke-domchkfileCore {
+function Invoke-domqfileCore {
     param([string]$FilePath, [switch]$All)
-    if (-not $FilePath) { Write-Host "Verwendung: domchk-file <pfad\zur\datei.txt> [-All]"; return }
+    if (-not $FilePath) { Write-Host "Verwendung: domq-file <pfad\zur\datei.txt> [-All]"; return }
     if (-not (Test-Path $FilePath)) { $alt = Join-Path (Get-DomCheckOutDir) $FilePath; if (Test-Path $alt) { $FilePath = $alt } }
     if (-not (Test-Path $FilePath)) { Write-Host "❌ Datei nicht gefunden: $FilePath"; return }
     $domains = [System.Collections.Generic.List[string]]::new()
@@ -286,7 +286,7 @@ function Invoke-domchkfileCore {
     foreach ($d in $domains) {
         $current++; $domain = if ($d -notmatch '\.') { "$d.de" } else { $d }
         Write-Host -NoNewline "`r⏳ [$current/$count] Prüfe $domain (Frei bisher: $found)...   "
-        $res = (domchk-all $domain 6>&1 | Out-String).Trim()
+        $res = (domq-all $domain 6>&1 | Out-String).Trim()
         if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }
         elseif ($res -match "⚠️|❓" -or $All) { Write-Host "`r$res                              " }
         if ($count -gt 5) { Start-Sleep -Milliseconds 600 }
@@ -295,19 +295,19 @@ function Invoke-domchkfileCore {
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
-function Invoke-domchkupdateCore {
+function Invoke-domqupdateCore {
     param([string]$SourceDir, [switch]$Github)
-    $ToolkitDir = Join-Path $HOME ".domcheck"
+    $ToolkitDir = Join-Path $HOME ".domquery"
     $SourceFile = Join-Path $ToolkitDir ".source_path"
     if ($Github -or $SourceDir -eq "--github" -or $SourceDir -eq "-Github") {
         $zip = Join-Path $env:TEMP "m1k3_domcheck_gh.zip"
         $ext = Join-Path $env:TEMP "m1k3_domcheck_gh"
-        $url = "https://github" + ".com/Only4Demo/M1K3-DomCheck/archive/refs/heads/main.zip"
+        $url = "https://github" + ".com/Only4Demo/M1K3-DomQuery/archive/refs/heads/main.zip"
         Write-Host "🐙 Lade aktuelles Release von GitHub..."
         Remove-Item $ext -Recurse -Force -ErrorAction SilentlyContinue
         Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
         Expand-Archive -Path $zip -DestinationPath $ext -Force
-        & (Join-Path $ext "M1K3-DomCheck-main\install.ps1")
+        & (Join-Path $ext "M1K3-DomQuery-main\install.ps1")
         . $PROFILE
         . (Join-Path $env:USERPROFILE ".domcheck\domain_check_toolkit.ps1"); Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
         return
@@ -316,7 +316,7 @@ function Invoke-domchkupdateCore {
         $SourceDir = (Get-Content $SourceFile -Raw).Trim()
     }
     if (-not $SourceDir -or -not (Test-Path $SourceDir)) {
-        Write-Host "❌ Kein Update-Ordner gefunden. Nutze: domchk-update -Github"
+        Write-Host "❌ Kein Update-Ordner gefunden. Nutze: domq-update -Github"
         return
     }
     & (Join-Path $SourceDir "install.ps1")
@@ -327,7 +327,7 @@ function Invoke-domchkupdateCore {
 
 
 
-function Invoke-domchkpriceCore {
+function Invoke-domqpriceCore {
     param(
         [switch]$Dach,
         [switch]$Tech,
@@ -353,8 +353,8 @@ function Invoke-domchkpriceCore {
     if ($Short) { $list += @("it","sh","me","co","tv","cc","gg","to","nl","es","fr","pl","se","uk") }
     if ($All)   { $list += @("de","com","net","org","info","eu","at","ch","li","bayern","io","ai","dev","app","cloud","tech","digital","gmbh","ag","company","group","it","sh","me","co","tv","cc","gg","to","nl","es","fr","pl","se","uk") }
     if (-not $list -or $list.Count -eq 0) {
-        Write-Host "Verwendung: domchk-price [-Dach|-Tech|-Biz|-Short|-All] <tld|domain> [tld2 ...]"
-        Write-Host "Beispiel:   domchk-price de com eu io ai"
+        Write-Host "Verwendung: domq-price [-Dach|-Tech|-Biz|-Short|-All] <tld|domain> [tld2 ...]"
+        Write-Host "Beispiel:   domq-price de com eu io ai"
         return
     }
     $ref = @{
@@ -377,9 +377,9 @@ function Invoke-domchkpriceCore {
     Write-Host "⚠️  Hinweis: Alle Preisangaben sind unverbindliche Richtwerte unter Vorbehalt und ohne Gewähr. Preisänderungen möglich!" -ForegroundColor DarkGray
 }
 
-function Invoke-domchkdnsCore {
+function Invoke-domqdnsCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
-    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-dns <domain1.tld> [domain2 ...]"; return }
+    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-dns <domain1.tld> [domain2 ...]"; return }
     $idn = New-Object System.Globalization.IdnMapping
     foreach ($d in $Domains) {
         $dom = ($d.ToLower().Trim() -replace '^https?://', '' -replace '/.*$', '')
@@ -415,15 +415,15 @@ function Invoke-domchkdnsCore {
     }
 }
 
-function domchk-export {
+function domq-export {
     param(
         [Parameter(Position=0)][string]$Format,
         [Parameter(Position=1)][scriptblock]$Command
     )
     $fmt = if ($Format) { $Format.ToLower().Trim() } else { "" }
     if (($fmt -ne "csv" -and $fmt -ne "json") -or -not $Command) {
-        Write-Host "Verwendung: domchk-export <csv|json> { <domchk-befehl> }"
-        Write-Host "Beispiel:   domchk-export csv { domchk-set meinefirma }"
+        Write-Host "Verwendung: domq-export <csv|json> { <domq-befehl> }"
+        Write-Host "Beispiel:   domq-export csv { domq-set meinefirma }"
         return
     }
     $outDir = Get-DomCheckOutDir
@@ -464,14 +464,14 @@ function domchk-export {
     Write-Host "💾 Export gespeichert ($($rows.Count) Einträge): $outFile"
 }
 
-function Invoke-domchkdpmaCore {
+function Invoke-domqdpmaCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
     $openBrowser = $false; $terms = @()
     foreach ($a in $ArgsList) {
         if ($a -match '^(-Open|--open)$') { $openBrowser = $true }
         elseif ($a) { $terms += $a }
     }
-    if ($terms.Count -eq 0) { Write-Host "Verwendung: domchk-dpma <marke1> [marke2 ...] [-Open]"; return }
+    if ($terms.Count -eq 0) { Write-Host "Verwendung: domq-dpma <marke1> [marke2 ...] [-Open]"; return }
     foreach ($raw in $terms) {
         $term = ($raw -split '\.')[0]
         $enc = [System.Uri]::EscapeDataString($term)
@@ -488,30 +488,30 @@ function Invoke-domchkdpmaCore {
         }
     }
 }
-function domchk-dpma { Invoke-DomChkRun -Target ${function:Invoke-domchkdpmaCore} -CallArgs $args -CmdTag "dpma" }
+function domq-dpma { Invoke-DomQRun -Target ${function:Invoke-domqdpmaCore} -CallArgs $args -CmdTag "dpma" }
 
-function Invoke-domchkhelpCore {
-    $v = Get-DomChkVersion
-    Write-Host "🌐 M1K3-DomCheck ($v) – BEFEHLE (AI GENERATED)" -ForegroundColor White
+function Invoke-domqhelpCore {
+    $v = Get-DomQVersion
+    Write-Host "🌐 M1K3-DomQuery ($v) – BEFEHLE (AI GENERATED)" -ForegroundColor White
     Write-Host "======================================================================" -ForegroundColor DarkGray
     $items = @(
-        @(" 1. ", "domchk-all", " <domain1.tld> [domain2.tld ...]", "domchk-all meinefirma.com meinefirma.eu meinefirma.ai"),
-        @(" 2. ", "domchk-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
-        @(" 3. ", "domchk-de", " <name1[.de]> [name2 ...]", "domchk-de meinefirma beispiel.de"),
-        @(" 4. ", "domchk-dns", " <domain1.tld> [domain2 ...]", "domchk-dns only4demo.de"),
-        @(" 5. ", "domchk-dpma", " <marke1> [marke2 ...] [-Open]", "domchk-dpma meinefirma -Open"),
-        @(" 7. ", "domchk-export", " <csv|json> { <befehl> }", "domchk-export csv { domchk-set meinefirma }"),
-        @(" 7. ", "domchk-fav", " <add|list|check|del|clear> [domain ...]", "domchk-fav add wunschname.de; domchk-fav check"),
-        @(" 8. ", "domchk-file", " <pfad\zur\datei.txt> [-All]", "domchk-file C:\Users\Name\Desktop\ideen.txt -All"),
-        @(" 9. ", "domchk-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Word <stamm>] [-Real] [-Icao] [-Din] [-All]", "domchk-gen 6 15 -Hack de -Real -Check"),
-        @("10. ", "domchk-help", " [-Belegt] [-NoLog]", "domchk-set -All firma -Belegt -NoLog"),
-        @("11. ", "domchk-info", " <domain1[.de|.tld]> [domain2 ...]", "domchk-info only4demo.de denic.de"),
-        @("12. ", "domchk-price", " [-Dach|-Tech|-Biz|-Short|-All] <tld|domain> [tld2 ...]", "domchk-price de com eu io ai"),
-        @("13. ", "domchk-set", " [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]", "domchk-set -Dach meinefirma"),
-        @("14. ", "domchk-test", " [basisname]", "domchk-test meinprojekt"),
-        @("15. ", "domchk-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
-        @("16. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
-        @("17. ", "domchk-version", "", "domchk-version")
+        @(" 1. ", "domq-all", " <domain1.tld> [domain2.tld ...]", "domq-all meinefirma.com meinefirma.eu meinefirma.ai"),
+        @(" 2. ", "domq-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domq-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
+        @(" 3. ", "domq-de", " <name1[.de]> [name2 ...]", "domq-de meinefirma beispiel.de"),
+        @(" 4. ", "domq-dns", " <domain1.tld> [domain2 ...]", "domq-dns only4demo.de"),
+        @(" 5. ", "domq-dpma", " <marke1> [marke2 ...] [-Open]", "domq-dpma meinefirma -Open"),
+        @(" 7. ", "domq-export", " <csv|json> { <befehl> }", "domq-export csv { domq-set meinefirma }"),
+        @(" 7. ", "domq-fav", " <add|list|check|del|clear> [domain ...]", "domq-fav add wunschname.de; domq-fav check"),
+        @(" 8. ", "domq-file", " <pfad\zur\datei.txt> [-All]", "domq-file C:\Users\Name\Desktop\ideen.txt -All"),
+        @(" 9. ", "domq-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Word <stamm>] [-Real] [-Icao] [-Din] [-All]", "domq-gen 6 15 -Hack de -Real -Check"),
+        @("10. ", "domq-help", " [-Belegt] [-NoLog]", "domq-set -All firma -Belegt -NoLog"),
+        @("11. ", "domq-info", " <domain1[.de|.tld]> [domain2 ...]", "domq-info only4demo.de denic.de"),
+        @("12. ", "domq-price", " [-Dach|-Tech|-Biz|-Short|-All] <tld|domain> [tld2 ...]", "domq-price de com eu io ai"),
+        @("13. ", "domq-set", " [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]", "domq-set -Dach meinefirma"),
+        @("14. ", "domq-test", " [basisname]", "domq-test meinprojekt"),
+        @("15. ", "domq-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domq-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
+        @("16. ", "domq-update", " [C:\Pfad | -Github]", "domq-update -Github"),
+        @("17. ", "domq-version", "", "domq-version")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
@@ -524,11 +524,11 @@ function Invoke-domchkhelpCore {
 }
 
 # 8. Deutscher Kunstwort-, Buchstabieralphabet- & Markennamen-Generator
-function Invoke-domchkgenCore {
+function Invoke-domqgenCore {
     param([int]$Length = 0, [int]$Count = 20, [string]$Tld = "de", [switch]$Check, [switch]$Dehack,
         [string]$Hack = "", [string]$Word = "", [switch]$Real, [switch]$Icao, [switch]$Nato, [switch]$Din, [switch]$All)
     if ($Nato) { $Icao = $true }
-    if ($Length -eq 0 -and -not ($Icao -or $Din -or $Word)) { Write-Host 'Verwendung: domchk-gen [Länge 2..20] [Anzahl=20] [Tld=de] [-Check] [-Hack <tld>] [-Word <stamm>] [-Real] [-Icao] [-Din] [-All]'; return }
+    if ($Length -eq 0 -and -not ($Icao -or $Din -or $Word)) { Write-Host 'Verwendung: domq-gen [Länge 2..20] [Anzahl=20] [Tld=de] [-Check] [-Hack <tld>] [-Word <stamm>] [-Real] [-Icao] [-Din] [-All]'; return }
     if ($Length -ne 0 -and ($Length -lt 2 -or $Length -gt 20)) { Write-Host '❓ Bitte eine gültige Zeichenlänge zwischen 2 und 20 angeben.'; return }
     if ($Dehack -and -not $Hack) { $Hack = "de" }
     $Hack = $Hack.TrimStart(".")
@@ -604,8 +604,8 @@ function Invoke-domchkgenCore {
         foreach ($item in $items) { Write-Host "   $item"; Add-Content -Path $listFile -Value $item -Encoding UTF8 }
         Write-Host "💾 Wortliste gespeichert unter: $listFile"
         Write-Host ""
-        $ans = Read-Host "❓ Möchtest du die $($items.Count) generierten Namen jetzt mit domchk-set (Standard-Set) prüfen? [j/N]"
-        if ($ans -match '^[jJyY]$') { $bases = @($items | ForEach-Object { ($_ -split '\.')[0] }); Invoke-domchksetCore @bases }
+        $ans = Read-Host "❓ Möchtest du die $($items.Count) generierten Namen jetzt mit domq-set (Standard-Set) prüfen? [j/N]"
+        if ($ans -match '^[jJyY]$') { $bases = @($items | ForEach-Object { ($_ -split '\.')[0] }); Invoke-domqsetCore @bases }
         return
     }
 
@@ -615,7 +615,7 @@ function Invoke-domchkgenCore {
     foreach ($item in $items) {
         $current++; $domain = if ($item -match '\.') { $item } else { "$item.$cleanTld" }
         Write-Host -NoNewline "`r⏳ [$current/$($items.Count)] Prüfe $domain (Frei bisher: $found)...   "
-        $res = (domchk-all $domain 6>&1 | Out-String).Trim()
+        $res = (domq-all $domain 6>&1 | Out-String).Trim()
         if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }
         elseif ($res -match "⚠️|❓" -or $All) { Write-Host "`r$res                              " }
         if ($items.Count -gt 5) { Start-Sleep -Milliseconds 600 }
@@ -624,32 +624,32 @@ function Invoke-domchkgenCore {
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
-# 8b. Favoriten-Merkliste (domchk-fav)
-function Invoke-domchkfavCore {
+# 8b. Favoriten-Merkliste (domq-fav)
+function Invoke-domqfavCore {
     param([string]$Action = "list", [Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
-    $dir = Join-Path $env:USERPROFILE ".domcheck"; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    $dir = Join-Path $env:USERPROFILE ".domquery"; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     $favFile = Join-Path $dir "favorites.txt"; if (-not (Test-Path $favFile)) { New-Item -ItemType File -Path $favFile -Force | Out-Null }
     switch ($Action.ToLower()) {
-        "add" { if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-fav add <domain.tld> [...]"; return }
+        "add" { if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-fav add <domain.tld> [...]"; return }
             $ex = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
             foreach ($d in $Domains) { $dom = $d.ToLower().Trim(); if ($dom -notmatch '\.') { $dom = "$dom.de" }
                 if ($ex -contains $dom) { Write-Host "ℹ️  Bereits gespeichert: $dom" } else { Add-Content -Path $favFile -Value $dom -Encoding UTF8; $ex += $dom; Write-Host "⭐ Gespeichert: $dom" } } }
-        { $_ -in @("del","rm","remove") } { if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-fav del <domain.tld>"; return }
+        { $_ -in @("del","rm","remove") } { if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-fav del <domain.tld>"; return }
             $ex = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
             foreach ($d in $Domains) { $dom = $d.ToLower().Trim(); if ($dom -notmatch '\.') { $dom = "$dom.de" }; $ex = @($ex | Where-Object { $_ -ne $dom }); Write-Host "🗑️  Entfernt: $dom" }
             Set-Content -Path $favFile -Value $ex -Encoding UTF8 }
         "clear" { Set-Content -Path $favFile -Value @() -Encoding UTF8; Write-Host "🧹 Favoritenliste geleert." }
         "check" { $favs = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
-            if ($favs.Count -eq 0) { Write-Host "📭 Keine Favoriten gespeichert."; return }; Write-Host "🔍 Prüfe $($favs.Count) Favorit(en)..."; Invoke-domchkallCore @favs }
+            if ($favs.Count -eq 0) { Write-Host "📭 Keine Favoriten gespeichert."; return }; Write-Host "🔍 Prüfe $($favs.Count) Favorit(en)..."; Invoke-domqallCore @favs }
         default { $favs = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
-            if ($favs.Count -eq 0) { Write-Host "📭 Keine Favoriten gespeichert (domchk-fav add <domain.tld>)."; return }
+            if ($favs.Count -eq 0) { Write-Host "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)."; return }
             Write-Host "⭐ Gespeicherte Favoriten ($($favs.Count)):"; for ($i = 0; $i -lt $favs.Count; $i++) { Write-Host ("{0,2}. {1}" -f ($i + 1), $favs[$i]) } }
     }
 }
 
-function Invoke-domchkinfoCore {
+function Invoke-domqinfoCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
-    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-info <domain.tld>"; return }
+    if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-info <domain.tld>"; return }
     $idn = New-Object System.Globalization.IdnMapping
     foreach ($d in $Domains) {
         $domain = $d.ToLower().Trim()
@@ -683,9 +683,9 @@ function Invoke-domchkinfoCore {
     }
 }
 
-function Invoke-domchkcomboCore {
+function Invoke-domqcomboCore {
     param([string]$List1, [string]$List2, [string]$Tld, [switch]$All)
-    if (-not $List1 -or -not $List2 -or -not $Tld) { Write-Host 'Verwendung: domchk-combo "w1,w2" "w3,w4" "tld" [-All]'; return }
+    if (-not $List1 -or -not $List2 -or -not $Tld) { Write-Host 'Verwendung: domq-combo "w1,w2" "w3,w4" "tld" [-All]'; return }
     $cleanTld = $Tld.TrimStart('.')
     $a = @($List1 -split ',' | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
     $b = @($List2 -split ',' | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
@@ -698,7 +698,7 @@ function Invoke-domchkcomboCore {
     foreach ($w in $items) {
         $current++; $domain = "$w.$cleanTld"
         Write-Host -NoNewline "`r⏳ [$current/$($items.Count)] Prüfe $domain (Frei bisher: $found)...   "
-        $res = (domchk-all $domain 6>&1 | Out-String).Trim()
+        $res = (domq-all $domain 6>&1 | Out-String).Trim()
         if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }
         elseif ($res -match "⚠️|❓" -or $All) { Write-Host "`r$res                              " }
         if ($items.Count -gt 5) { Start-Sleep -Milliseconds 600 }
@@ -707,12 +707,12 @@ function Invoke-domchkcomboCore {
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
-# 10. Automatisierter Selbsttest über alle Befehle (domchk-test [basisname])
-function Invoke-domchktestCore {
+# 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
+function Invoke-domqtestCore {
         param([string]$TestDomain = "meinefirma")
     $baseName = ($TestDomain -split "\.")[0]
     if ([string]::IsNullOrWhiteSpace($baseName)) { $baseName = "meinefirma" }
-$outDir = Join-Path $env:USERPROFILE "_\DomCheck"
+$outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
     $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
     $testLog = Join-Path $outDir "testlauf_test_${ts}.log"
@@ -734,59 +734,59 @@ $outDir = Join-Path $env:USERPROFILE "_\DomCheck"
         }
     }
 
-    Write-TestLog "🧪 Starte M1K3-DomCheck Selbsttest ($ts · Basis: $baseName)..."
-    Invoke-SingleTest "domchk-de ($baseName.de)" { Invoke-domchkdeCore "$baseName.de" }
-    Invoke-SingleTest "domchk-all ($baseName.pl & mike.ag)" { Invoke-domchkallCore @("$baseName.pl", "mike.ag") }
-    Invoke-SingleTest "domchk-set (Standard-Set: $baseName)" { Invoke-domchksetCore $baseName }
-    Invoke-SingleTest "domchk-info ($baseName.de)" { Invoke-domchkinfoCore "$baseName.de" }
-    Invoke-SingleTest "domchk-price (de com ag)" { Invoke-domchkpriceCore "de" "com" "ag" }
-    Invoke-SingleTest "domchk-dns ($baseName.de)" { Invoke-domchkdnsCore "$baseName.de" }
-    Invoke-SingleTest "domchk-combo (m1k3,demo + test.li)" { Invoke-domchkcomboCore "m1k3,demo" "test" "li" }
-    Invoke-SingleTest "domchk-th (m1k3t + z.li)" { Invoke-domchkthCore "m1k3t" "z" "li" }
-    Invoke-SingleTest "domchk-gen (-Icao 4 2)" { Invoke-domchkgenCore -Length 4 -Count 2 -Icao -Check }
-    Invoke-SingleTest "domchk-fav (add/list/del)" { Invoke-domchkfavCore "add" "test-selfcheck-xyz.li"; Invoke-domchkfavCore "list"; Invoke-domchkfavCore "del" "test-selfcheck-xyz.li" }
-    Invoke-SingleTest "domchk-dpma (meinefirma)" { Invoke-domchkdpmaCore "meinefirma" }
-    Invoke-SingleTest "domchk-gen (-Word dom 3)" { Invoke-domchkgenCore -Word "dom" -Count 3 }
-    Invoke-SingleTest "domchk-help" { Invoke-domchkhelpCore }
+    Write-TestLog "🧪 Starte M1K3-DomQuery Selbsttest ($ts · Basis: $baseName)..."
+    Invoke-SingleTest "domq-de ($baseName.de)" { Invoke-domqdeCore "$baseName.de" }
+    Invoke-SingleTest "domq-all ($baseName.pl & mike.ag)" { Invoke-domqallCore @("$baseName.pl", "mike.ag") }
+    Invoke-SingleTest "domq-set (Standard-Set: $baseName)" { Invoke-domqsetCore $baseName }
+    Invoke-SingleTest "domq-info ($baseName.de)" { Invoke-domqinfoCore "$baseName.de" }
+    Invoke-SingleTest "domq-price (de com ag)" { Invoke-domqpriceCore "de" "com" "ag" }
+    Invoke-SingleTest "domq-dns ($baseName.de)" { Invoke-domqdnsCore "$baseName.de" }
+    Invoke-SingleTest "domq-combo (m1k3,demo + test.li)" { Invoke-domqcomboCore "m1k3,demo" "test" "li" }
+    Invoke-SingleTest "domq-th (m1k3t + z.li)" { Invoke-domqthCore "m1k3t" "z" "li" }
+    Invoke-SingleTest "domq-gen (-Icao 4 2)" { Invoke-domqgenCore -Length 4 -Count 2 -Icao -Check }
+    Invoke-SingleTest "domq-fav (add/list/del)" { Invoke-domqfavCore "add" "test-selfcheck-xyz.li"; Invoke-domqfavCore "list"; Invoke-domqfavCore "del" "test-selfcheck-xyz.li" }
+    Invoke-SingleTest "domq-dpma (meinefirma)" { Invoke-domqdpmaCore "meinefirma" }
+    Invoke-SingleTest "domq-gen (-Word dom 3)" { Invoke-domqgenCore -Word "dom" -Count 3 }
+    Invoke-SingleTest "domq-help" { Invoke-domqhelpCore }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
-    Add-Content -Path $testLog -Value "🌐 M1K3-DomCheck $(Get-DomChkVersion) · Abfrageergebnisse unter Vorbehalt!" -Encoding UTF8
+    Add-Content -Path $testLog -Value "🌐 M1K3-DomQuery $(Get-DomQVersion) · Abfrageergebnisse unter Vorbehalt!" -Encoding UTF8
     Add-Content -Path $testLog -Value "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -Encoding UTF8
-    $script:DomChkLastLog = $testLog
+    $script:DomQLastLog = $testLog
 }
 
-function Show-DomChkFooter {
-    if ($script:DomChkNested) { return }
-    $v = Get-DomChkVersion
-    if ($script:DomChkLastLog -and (Test-Path $script:DomChkLastLog)) {
+function Show-DomQFooter {
+    if ($script:DomQNested) { return }
+    $v = Get-DomQVersion
+    if ($script:DomQLastLog -and (Test-Path $script:DomQLastLog)) {
         Write-Host "📋 Protokoll-Vorschau (max. 20 Zeilen):" -ForegroundColor DarkGray
-        $allLines = Get-Content -Path $script:DomChkLastLog -Encoding UTF8; $allLines | Select-Object -First 20 | ForEach-Object { Write-Host $_ }; if ($allLines.Count -gt 20) { Write-Host "... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)" -ForegroundColor DarkGray }
-        Write-Host "📄 Protokoll: $($script:DomChkLastLog)" -ForegroundColor DarkGray
+        $allLines = Get-Content -Path $script:DomQLastLog -Encoding UTF8; $allLines | Select-Object -First 20 | ForEach-Object { Write-Host $_ }; if ($allLines.Count -gt 20) { Write-Host "... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)" -ForegroundColor DarkGray }
+        Write-Host "📄 Protokoll: $($script:DomQLastLog)" -ForegroundColor DarkGray
     }
-    Write-Host "🌐 M1K3-DomCheck $v · Abfrageergebnisse unter Vorbehalt!" -ForegroundColor DarkGray
+    Write-Host "🌐 M1K3-DomQuery $v · Abfrageergebnisse unter Vorbehalt!" -ForegroundColor DarkGray
     Write-Host "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -ForegroundColor DarkGray
 }
 
-function Invoke-DomChkRun {
+function Invoke-DomQRun {
     param([scriptblock]$Target, [object[]]$CallArgs, [string]$CmdTag = "cmd")
-    if ($script:DomChkNested) { & $Target @CallArgs; return }
-    $script:DomChkLastLog = ""; $noLog = $false; $hideBelegtFile = $false; $cleanArgs = @()
+    if ($script:DomQNested) { & $Target @CallArgs; return }
+    $script:DomQLastLog = ""; $noLog = $false; $hideBelegtFile = $false; $cleanArgs = @()
     foreach ($a in $CallArgs) {
         $s = "$a"
         if ($s -match '^(?i)--?no-?log$') { $noLog = $true }
         elseif ($s -match '^(?i)--?(no-)?belegt$') { $hideBelegtFile = $true }
         else { $cleanArgs += $a }
     }
-    $outDir = Join-Path $env:USERPROFILE "_\DomCheck"
+    $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     if (-not $noLog -and -not (Test-Path $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
     $logFile = Join-Path $outDir ("verlauf_" + $CmdTag + "_" + (Get-Date -Format "yyyy-MM-dd_HH-mm-ss") + ".log")
     $wroteLog = $false
-    $dispCmd = "domchk-$CmdTag"
+    $dispCmd = "domq-$CmdTag"
     if ($cleanArgs.Count -gt 0) { $dispCmd += " " + ($cleanArgs -join " ") }
     Write-Host ""
     Write-Host "▶ $dispCmd" -ForegroundColor Cyan
     Write-Host ("─" * 70) -ForegroundColor DarkGray
-    $prev = $script:DomChkNested; $script:DomChkNested = $true
+    $prev = $script:DomQNested; $script:DomQNested = $true
     try {
         & $Target @cleanArgs 6>&1 | ForEach-Object {
             $line = "$_"
@@ -797,28 +797,28 @@ function Invoke-DomChkRun {
                 $wroteLog = $true
             }
         }
-    } finally { $script:DomChkNested = $prev }
+    } finally { $script:DomQNested = $prev }
     if ($wroteLog) {
-        $v = Get-DomChkVersion
-        Add-Content -Path $logFile -Value "🌐 M1K3-DomCheck $v · Abfrageergebnisse unter Vorbehalt!" -Encoding UTF8
+        $v = Get-DomQVersion
+        Add-Content -Path $logFile -Value "🌐 M1K3-DomQuery $v · Abfrageergebnisse unter Vorbehalt!" -Encoding UTF8
         Add-Content -Path $logFile -Value "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -Encoding UTF8
-        $script:DomChkLastLog = $logFile
+        $script:DomQLastLog = $logFile
     }
-    Show-DomChkFooter
-    $script:DomChkLastLog = ""
+    Show-DomQFooter
+    $script:DomQLastLog = ""
 }
 
-function domchk-de      { Invoke-DomChkRun ${function:Invoke-domchkdeCore} $args "de" }
-function domchk-all     { Invoke-DomChkRun ${function:Invoke-domchkallCore} $args "all" }
-function domchk-set     { Invoke-DomChkRun ${function:Invoke-domchksetCore} $args "set" }
-function domchk-info    { Invoke-DomChkRun ${function:Invoke-domchkinfoCore} $args "info" }
-function domchk-price   { Invoke-DomChkRun ${function:Invoke-domchkpriceCore} $args "price" }
-function domchk-dns     { Invoke-DomChkRun ${function:Invoke-domchkdnsCore} $args "dns" }
-function domchk-combo   { Invoke-DomChkRun ${function:Invoke-domchkcomboCore} $args "combo" }
-function domchk-th      { Invoke-DomChkRun ${function:Invoke-domchkthCore} $args "th" }
-function domchk-file    { Invoke-DomChkRun ${function:Invoke-domchkfileCore} $args "file" }
-function domchk-gen     { Invoke-DomChkRun ${function:Invoke-domchkgenCore} $args "gen" }
-function domchk-fav     { Invoke-DomChkRun ${function:Invoke-domchkfavCore} $args "fav" }
-function domchk-test    { $script:DomChkLastLog = ""; $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchktestCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter; $script:DomChkLastLog = "" }
-function domchk-update  { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkupdateCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
-function domchk-help    { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkhelpCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
+function domq-de      { Invoke-DomQRun ${function:Invoke-domqdeCore} $args "de" }
+function domq-all     { Invoke-DomQRun ${function:Invoke-domqallCore} $args "all" }
+function domq-set     { Invoke-DomQRun ${function:Invoke-domqsetCore} $args "set" }
+function domq-info    { Invoke-DomQRun ${function:Invoke-domqinfoCore} $args "info" }
+function domq-price   { Invoke-DomQRun ${function:Invoke-domqpriceCore} $args "price" }
+function domq-dns     { Invoke-DomQRun ${function:Invoke-domqdnsCore} $args "dns" }
+function domq-combo   { Invoke-DomQRun ${function:Invoke-domqcomboCore} $args "combo" }
+function domq-th      { Invoke-DomQRun ${function:Invoke-domqthCore} $args "th" }
+function domq-file    { Invoke-DomQRun ${function:Invoke-domqfileCore} $args "file" }
+function domq-gen     { Invoke-DomQRun ${function:Invoke-domqgenCore} $args "gen" }
+function domq-fav     { Invoke-DomQRun ${function:Invoke-domqfavCore} $args "fav" }
+function domq-test    { $script:DomQLastLog = ""; $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqtestCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter; $script:DomQLastLog = "" }
+function domq-update  { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqupdateCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
+function domq-help    { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqhelpCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }

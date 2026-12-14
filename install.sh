@@ -3,10 +3,16 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TARGET_DIR="$HOME/.domcheck"
+TARGET_DIR="$HOME/.domquery"
 
 echo "🧹 Bereinige alte Dateien, Ordner und Shell-Einträge..."
-mkdir -p "$TARGET_DIR" "$HOME/_/DomCheck"
+mkdir -p "$TARGET_DIR"
+if [ -f "$HOME/.domcheck/favorites.txt" ]; then
+  touch "$TARGET_DIR/favorites.txt"
+  cat "$HOME/.domcheck/favorites.txt" >> "$TARGET_DIR/favorites.txt"
+  awk '!seen[$0]++' "$TARGET_DIR/favorites.txt" > "$TARGET_DIR/favorites.txt.tmp" && mv "$TARGET_DIR/favorites.txt.tmp" "$TARGET_DIR/favorites.txt"
+fi
+rm -rf "$HOME/.domcheck" "$HOME/_/DomQuery"
 rm -f "$TARGET_DIR"/checkdom*.zsh "$TARGET_DIR"/domcheck*.zsh
 
 cp -f "$SCRIPT_DIR"/*.zsh "$SCRIPT_DIR"/*.bash "$SCRIPT_DIR"/*.md "$SCRIPT_DIR"/*.txt "$SCRIPT_DIR"/VERSION "$SCRIPT_DIR"/install.sh "$TARGET_DIR/" 2>/dev/null || true
@@ -15,7 +21,7 @@ echo "$SCRIPT_DIR" > "$TARGET_DIR/.source_path"
 
 # Alte Backup-Ordner & lose Skriptdateien auf dem System entfernen (außer dem aktuellen Quellordner)
 for base in "$HOME" "$HOME/Desktop" "$HOME/Schreibtisch" "$HOME/Downloads"; do
-  for old_item in "Domain_Check_Backups" "_DomainCheckBackup" "_DomCheckSAFE" "_M1K3-DomCheck" "domain_check_toolkit.zsh"; do
+  for old_item in "Domain_Check_Backups" "_DomainCheckBackup" "_DomCheckSAFE" "_M1K3-DomQuery" "domain_check_toolkit.zsh"; do
     candidate="$base/$old_item"
     if [ -e "$candidate" ] && [ "$candidate" != "$SCRIPT_DIR" ]; then
       rm -rf "$candidate"
@@ -40,7 +46,7 @@ p = sys.argv[1]
 with open(p, "r", encoding="utf-8") as f: t = f.read()
 t = re.sub(r"# ={10,}.*", "", t, flags=re.DOTALL)
 t = re.sub(r"# >>> DOMCHECK TOOLKIT >>>.*?# <<< DOMCHECK TOOLKIT <<<\n*", "", t, flags=re.DOTALL)
-for fn in ["checkdomain", "checkdomde", "checkdomall", "checkdomset", "checkdomth", "checkdomfile", "checkdomhelp", "checkdomupdate", "domcheckde", "domchk-de", "domcheckall", "domchk-all", "domcheckset", "domchk-set", "domcheckth", "domchk-th", "domcheckfile", "domchk-file", "domcheckhelp", "domchk-help", "domcheckupdate", "domchk-update", "_get_domcheck_outdir"]:
+for fn in ["checkdomain", "checkdomde", "checkdomall", "checkdomset", "checkdomth", "checkdomfile", "checkdomhelp", "checkdomupdate", "domcheckde", "domq-de", "domcheckall", "domq-all", "domcheckset", "domq-set", "domcheckth", "domq-th", "domcheckfile", "domq-file", "domcheckhelp", "domq-help", "domcheckupdate", "domq-update", "_get_domcheck_outdir"]:
     t = re.sub(rf"(#[^\n]*\n)?{fn}\(\) \{{.*?\n\}}\n*", "", t, flags=re.DOTALL)
 with open(p, "w", encoding="utf-8") as f: f.write(t.rstrip() + "\n")
 ' "$rc" 2>/dev/null || true
