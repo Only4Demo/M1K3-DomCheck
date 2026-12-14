@@ -65,7 +65,7 @@ domchk-update
 11. **domchk-price [--dach | --tech | --biz | --short | --all] <tld|domain> [tld2 ...]** – Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD).
 12. **domchk-release <version> [nachricht]** – *(Entwicklungs-Mac)* Aktualisiert Version/Doku, pusht zu GitHub und archiviert auf dem NAS.
 13. **domchk-set [--dach | --tech | --biz | --short | --all] <name1> [name2 ...]** – Prüft TLD-Sets (Standard, DACH, Tech, Business, Short 2-Buchstaben-ccTLDs, All = alle 35 TLDs).
-14. **domchk-test [basisname]** – Führt einen automatisierten Selbsttest aller Befehle durch und speichert das Ergebnis in `~/_/DomCheck/testlauf_test_YYYY-MM-DD_HH-MM-SS.log`.
+14. **domchk-test [basisname]** – Führt einen automatisierten Selbsttest aller Befehle durch (inkl. direkter Fehler-Detailausgabe im Terminal) und speichert das Ergebnis in `~/_/DomCheck/testlauf_test_YYYY-MM-DD_HH-MM-SS.log`.
 15. **domchk-th "<präfix>" "<suffix>" "<tld>" [--all | -All]** – Serienabfrage mit Fortschritt und Export nach `~/_/DomCheck`.
 16. **domchk-update [/pfad | --github | -Github]** – Aktualisiert `~/.domcheck/` lokal/vom NAS oder von GitHub.
 17. **domchk-version** – Zeigt die installierte Toolkit-Version an.
