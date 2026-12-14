@@ -523,65 +523,30 @@ _domchk_dpma_core() {
 domchk-dpma() { _domchk_run _domchk_dpma_core "$@"; }
 
 _domchk_help_core() {
-    local v="v2.0.0"
-    [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
-    local B=$'[1m' C=$'[1;36m' Y=$'[0;33m' G=$'[0;90m' R=$'[0m'
-    printf "%s🌐 M1K3-DomCheck (%s) – BEFEHLE (AI GENERATED)%s
-" "$B" "$v" "$R"
-    printf "%s======================================================================%s
-" "$G" "$R"
-    printf " 1. %sdomchk-all%s <domain1.tld> [domain2.tld ...]
-    %sBeispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai%s
-" "$C" "$R" "$Y" "$R"
-    printf " 2. %sdomchk-combo%s \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]
-    %sBeispiel:  domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"%s
-" "$C" "$R" "$Y" "$R"
-    printf " 3. %sdomchk-de%s <name1[.de]> [name2 ...]
-    %sBeispiel:  domchk-de meinefirma beispiel.de%s
-" "$C" "$R" "$Y" "$R"
-    printf " 4. %sdomchk-dns%s <domain1.tld> [domain2 ...]
-    %sBeispiel:  domchk-dns only4demo.de%s
-" "$C" "$R" "$Y" "$R"
-    printf " 5. %sdomchk-export%s <csv|json> <domchk-befehl ...>
-    %sBeispiel:  domchk-export csv domchk-set meinefirma%s
-" "$C" "$R" "$Y" "$R"
-    printf " 7. %sdomchk-fav%s <add|list|check|del|clear> [domain ...]
-    %sBeispiel:  domchk-fav add wunschname.de && domchk-fav check%s
-" "$C" "$R" "$Y" "$R"
-    printf " 8. %sdomchk-file%s <datei.txt> [--all]
-    %sBeispiel:  domchk-file ~/Desktop/ideen.txt --all%s
-" "$C" "$R" "$Y" "$R"
-    printf " 9. %sdomchk-gen%s <länge> [anzahl] [tld] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]
-    %sBeispiel:  domchk-gen 6 15 --hack de --real --check%s
-" "$C" "$R" "$Y" "$R"
-    printf "10.  %sdomchk-help%s
-    %sGlobale Flags: --belegt (BELEGT nur im Log ausblenden) · --nolog (Protokoll deaktivieren)%s
-" "$C" "$R" "$Y" "$R"
-    printf "11. %sdomchk-info%s <domain1[.de|.tld]> [domain2 ...]
-    %sBeispiel:  domchk-info only4demo.de denic.de%s
-" "$C" "$R" "$Y" "$R"
-    printf "12. %sdomchk-price%s [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]
-    %sBeispiel:  domchk-price de com eu io ai%s
-" "$C" "$R" "$Y" "$R"
-    printf "13. %sdomchk-set%s [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]
-    %sBeispiel:  domchk-set --dach meinefirma%s
-" "$C" "$R" "$Y" "$R"
-    printf "14. %sdomchk-test%s [basisname]
-    %sBeispiel:  domchk-test meinprojekt (führt Selbsttest aller Befehle inkl. Testlog aus)%s
-" "$C" "$R" "$Y" "$R"
-    printf "15. %sdomchk-th%s \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]
-    %sBeispiel:  domchk-th \"{{a..z},{0..9}}\" \"th\" \"de\"%s
-" "$C" "$R" "$Y" "$R"
-    printf "16. %sdomchk-update%s [/pfad | --github]
-    %sBeispiel:  domchk-update --github%s
-" "$C" "$R" "$Y" "$R"
-    printf "17. %sdomchk-version%s
-    %sBeispiel:  domchk-version%s
-" "$C" "$R" "$Y" "$R"
-    printf "%s======================================================================%s
-" "$G" "$R"
-    printf "%s⚠️  AI GENERATED – Verwende Code mit Vorsicht.%s
-" "$G" "$R"
+  local c="\033[1;36m" y="\033[0;33m" g="\033[1;32m" b="\033[1;34m" r="\033[0m"
+  local v="v2.10.5"
+  [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
+  printf "${b}🌐 M1K3-DomCheck (${v}) – BEFEHLE (AI GENERATED)${r}\n"
+  echo "======================================================================"
+  printf " 1. ${c}domchk-all${r} <domain1.tld> [domain2.tld ...]\n    Beispiel:  ${y}domchk-all meinefirma.com meinefirma.eu meinefirma.ai${r}\n"
+  printf " 2. ${c}domchk-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"${r}\n"
+  printf " 3. ${c}domchk-de${r} <name1[.de]> [name2 ...]\n    Beispiel:  ${y}domchk-de meinefirma beispiel.de${r}\n"
+  printf " 4. ${c}domchk-dns${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domchk-dns only4demo.de${r}\n"
+  printf " 5. ${c}domchk-dpma${r} <marke1> [marke2 ...] [--open]\n    Beispiel:  ${y}domchk-dpma meinefirma --open${r}\n"
+  printf " 6. ${c}domchk-export${r} <csv|json> <domchk-befehl ...>\n    Beispiel:  ${y}domchk-export csv domchk-set meinefirma${r}\n"
+  printf " 7. ${c}domchk-fav${r} <add|list|check|del|clear> [domain ...]\n    Beispiel:  ${y}domchk-fav add wunschname.de && domchk-fav check${r}\n"
+  printf " 8. ${c}domchk-file${r} <datei.txt> [--all]\n    Beispiel:  ${y}domchk-file ~/Desktop/ideen.txt --all${r}\n"
+  printf " 9. ${c}domchk-gen${r} <länge> [anzahl] [tld] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]\n    Beispiel:  ${y}domchk-gen 6 15 --hack de --real --check${r}\n"
+  printf "10. ${c}domchk-help${r}\n    Globale Flags: ${g}--belegt${r} (BELEGT nur im Log ausblenden) · ${g}--nolog${r} (Protokoll deaktivieren)\n"
+  printf "11. ${c}domchk-info${r} <domain1[.de|.tld]> [domain2 ...]\n    Beispiel:  ${y}domchk-info only4demo.de denic.de${r}\n"
+  printf "12. ${c}domchk-price${r} [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]\n    Beispiel:  ${y}domchk-price de com eu io ai${r}\n"
+  printf "13. ${c}domchk-set${r} [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]\n    Beispiel:  ${y}domchk-set --dach meinefirma${r}\n"
+  printf "14. ${c}domchk-test${r} [basisname]\n    Beispiel:  ${y}domchk-test meinprojekt (führt Selbsttest aller Befehle inkl. Testlog aus)${r}\n"
+  printf "15. ${c}domchk-th${r} \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domchk-th \"{{a..z},{0..9}}\" \"th\" \"de\"${r}\n"
+  printf "16. ${c}domchk-update${r} [/pfad | --github]\n    Beispiel:  ${y}domchk-update --github${r}\n"
+  printf "17. ${c}domchk-version${r}\n    Beispiel:  ${y}domchk-version${r}\n"
+  echo "======================================================================"
+  printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht.${r}\n"
 }
 
 # 8. Deutscher Kunstwort-, Buchstabieralphabet- & Markennamen-Generator
