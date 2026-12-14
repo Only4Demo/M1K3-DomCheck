@@ -650,4 +650,189 @@ _domchk_fav_core() {
   esac
 }
 
+# 9. Release-Automatisierung (GitHub + NAS Live-Sync + NAS ZIP-Archiv)
+_domchk_release_core() {
+  if [ $# -lt 1 ]; then
+    echo "Verwendung: domchk-release <version> [commit-nachricht]"
+    echo "Beispiel:   domchk-release v1.0.1 \"Neues Feature ergänzt\""
+    return 1
+  fi
 
+  local ver="$1"
+  local msg="${2:-Release $ver}"
+  local proj="$HOME/Developer/_M1K3-DomCheck"
+  local nas_base="/Volumes/_M1K3"
+  local nas_live="${nas_base}/_M1K3-DomCheck"
+  local nas_rel="${nas_base}/_M1K3-DomCheck_Releases"
+  local today=$(/bin/date +"%Y-%m-%d")
+
+  if [ ! -d "$proj/.git" ]; then
+    echo "❌ Kein Git-Repository unter $proj gefunden."
+    return 1
+  fi
+
+  echo "$ver" > "$proj/VERSION"
+  domchk-update "$proj"
+
+  echo "🐙 Pushe Release $ver zu GitHub..."
+  (
+    cd "$proj" || exit 1
+    git add -A
+    git commit -m "$ver: $msg" || true
+    git tag -f "$ver"
+    git push origin main
+    git push -f origin "$ver"
+  )
+
+  if [ -d "$nas_base" ]; then
+    echo "🗄️  Synchronisiere NAS-Live-Ordner ($nas_live)..."
+    mkdir -p "$nas_live" "$nas_rel"
+    /usr/bin/rsync -a --delete --exclude='.git' --exclude='.DS_Store' "$proj/" "$nas_live/"
+
+    local zip_file="${nas_rel}/M1K3-DomCheck_${ver}_${today}.zip"
+    rm -f "$zip_file"
+    (
+      cd "$nas_base" || exit 1
+      /usr/bin/zip -rq "$zip_file" "_M1K3-DomCheck" -x "*.DS_Store"
+    )
+    echo "📦 Versioniertes NAS-Archiv erstellt: $zip_file"
+  else
+    echo "⚠️  NAS unter $nas_base ist aktuell nicht gemountet (NAS-Sync übersprungen)."
+  fi
+
+  echo "✅ Release $ver erfolgreich abgeschlossen!"
+}
+
+_domchk_info_core() {
+    if [[ $# -eq 0 ]]; then echo "Verwendung: domchk-info <domain1.tld> [domain2 ...]"; return 1; fi
+    for d in "$@"; do
+        local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | xargs)
+        local ace="$dom"
+        if command -v idn2 >/dev/null 2>&1; then ace=$(idn2 "$dom" 2>/dev/null || echo "$dom"); fi
+        local url="https://rdap.org/domain/$ace"
+        [[ "$ace" == *.de ]] && url="https://rdap.denic.de/domain/$ace"
+        local tmp=$(mktemp)
+        local code=$(curl -sS -L -H "Accept: application/rdap+json" -w "%{http_code}" -o "$tmp" "$url")
+        echo "🔎 RDAP-Details für $dom:"
+        if [[ "$code" == "404" ]]; then
+            echo "   Status:       ✅ Domain ist FREI (nicht registriert)"
+        elif [[ "$code" == "200" ]]; then
+            python3 -c '
+import json, sys
+data = json.load(open(sys.argv[1]))
+print("   Domain:      ", data.get("ldhName", sys.argv[2]))
+print("   Status:      ", ", ".join(data.get("status", [])))
+for ev in (data.get("events") or []):
+    act = ev.get("eventAction")
+    dt = ev.get("eventDate", "")[:19].replace("T", " ")
+    if act == "registration": print("   Registriert: ", dt)
+    elif act == "last changed": print("   Geändert:    ", dt)
+    elif act == "expiration": print("   Ablauf:      ", dt)
+ns = [n.get("ldhName") for n in (data.get("nameservers") or []) if n.get("ldhName")]
+if ns: print("   Nameserver:  ", ", ".join(ns))
+' "$tmp" "$dom"
+        else
+            echo "   Status:       ⚠️  Abfrage-Fehler (HTTP $code)"
+        fi
+        rm -f "$tmp"
+    done
+}
+
+_domchk_combo_core() {
+  if [ $# -lt 3 ]; then
+    echo "Verwendung: domchk-combo \"<wort1,wort2>\" \"<wort3,wort4>\" \"<tld>\" [--all]"
+    return 1
+  fi
+  local list1="$1" list2="$2" tld="${3#.}" show_all=false
+  [[ "$4" == "--all" ]] && show_all=true
+  local combos_raw=$(python3 -c '
+import sys
+a = [x.strip().lower() for x in sys.argv[1].split(",") if x.strip()]
+b = [x.strip().lower() for x in sys.argv[2].split(",") if x.strip()]
+seen = []
+for x in a:
+    for y in b:
+        w = f"{x}{y}"
+        if w not in seen: seen.append(w)
+for w in seen: print(w)
+' "$list1" "$list2")
+  local items=()
+  while IFS= read -r l; do [ -n "$l" ] && items+=("$l"); done <<< "$combos_raw"
+  local count=${#items[@]} current=0 found=0
+  local ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
+  local outdir="$HOME/_/DomCheck"; mkdir -p "$outdir"
+  local outfile="${outdir}/freie_combo_${tld}_${ts}.txt"
+  echo "🔍 Prüfe ${count} Kombination(en) unter .${tld} ..."
+  for w in "${items[@]}"; do
+    ((current++))
+    local domain="${w}.${tld}"
+    printf "\r\033[K⏳ [%d/%d] Prüfe %s (Frei bisher: %d)..." "$current" "$count" "$domain" "$found"
+    local res=$(domchk-all "$domain")
+    if [[ "$res" == *"✅"* ]]; then
+      printf "\r\033[K%s\n" "$res"; echo "$domain" >> "$outfile"; ((found++))
+    elif [[ "$res" == *"⚠️"* || "$res" == *"❓"* || "$show_all" = true ]]; then
+      printf "\r\033[K%s\n" "$res"
+    fi
+    [ "$count" -gt 5 ] && sleep 0.6
+  done
+  printf "\r\033[K"
+  echo "🏁 Fertig (${count} geprüft). ${found} freie Domain(s) gefunden."
+  [ "$found" -gt 0 ] && echo "💾 Gespeichert unter: ${outfile}"
+}
+
+_domchk_footer() {
+    [[ -n "${_DOMCHK_NESTED:-}" ]] && return 0
+    local v="v2.7.0"
+    [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
+    printf "\033[0;90m🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$v"
+}
+
+_domchk_run() {
+    local fn="$1"; shift
+    if [[ -n "${_DOMCHK_NESTED:-}" ]]; then
+        "$fn" "$@"
+        return $?
+    fi
+    local no_log=false hide_belegt=false args=()
+    for a in "$@"; do
+        case "$a" in
+            --nolog|--no-log) no_log=true ;;
+            --belegt|--no-belegt) hide_belegt=true ;;
+            *) args+=("$a") ;;
+        esac
+    done
+    local outdir="$HOME/_/DomCheck"
+    local logfile="${outdir}/verlauf_$(/bin/date +"%Y-%m-%d").log"
+    [ "$no_log" = false ] && mkdir -p "$outdir"
+    local rc=0
+    _DOMCHK_NESTED=1 "$fn" "${args[@]}" | while IFS= read -r line; do
+        if [[ "$line" == *"✅"* || "$line" == *"❌"* || "$line" == *"⚠️"* || "$line" == *"❓"* ]]; then
+            if [ "$hide_belegt" = true ] && [[ "$line" == *"BELEGT"* ]]; then
+                continue
+            fi
+            printf "%s\n" "$line"
+            if [ "$no_log" = false ]; then
+                printf "[%s] %s\n" "$(/bin/date +"%H:%M:%S")" "$line" >> "$logfile"
+            fi
+        else
+            printf "%s\n" "$line"
+        fi
+    done || rc=$?
+    _domchk_footer
+    return $rc
+}
+
+domchk-de()      { _domchk_run _domchk_de_core "$@"; }
+domchk-all()     { _domchk_run _domchk_all_core "$@"; }
+domchk-set()     { _domchk_run _domchk_set_core "$@"; }
+domchk-info()    { _domchk_run _domchk_info_core "$@"; }
+domchk-price()   { _domchk_run _domchk_price_core "$@"; }
+domchk-dns()     { _domchk_run _domchk_dns_core "$@"; }
+domchk-combo()   { _domchk_run _domchk_combo_core "$@"; }
+domchk-th()      { _domchk_run _domchk_th_core "$@"; }
+domchk-file()    { _domchk_run _domchk_file_core "$@"; }
+domchk-gen()     { _domchk_run _domchk_gen_core "$@"; }
+domchk-fav()     { _domchk_run _domchk_fav_core "$@"; }
+domchk-update()  { local rc=0; _DOMCHK_NESTED=1 _domchk_update_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-release() { local rc=0; _DOMCHK_NESTED=1 _domchk_release_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-help()    { local rc=0; _DOMCHK_NESTED=1 _domchk_help_core "$@" || rc=$?; _domchk_footer; return $rc; }

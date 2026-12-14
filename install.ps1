@@ -5,6 +5,7 @@ $TargetDir = Join-Path $env:USERPROFILE ".domcheck"
 
 Write-Host "🧹 Bereinige alte Dateien, Ordner und PowerShell-Profile..."
 New-Item -ItemType Directory -Force -Path $TargetDir | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $env:USERPROFILE "_\DomCheck") | Out-Null
 Set-Content -Path (Join-Path $TargetDir ".source_path") -Value $ScriptDir -Encoding UTF8
 Get-ChildItem -Path $ScriptDir -File | ForEach-Object { Copy-Item -Path $_.FullName -Destination (Join-Path $TargetDir $_.Name) -Force }
 

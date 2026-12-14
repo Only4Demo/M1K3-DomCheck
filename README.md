@@ -68,3 +68,5 @@ domchk-update
 14. **domchk-release <version> [nachricht]** – *(Entwicklungs-Mac)* Aktualisiert Version/Doku, pusht zu GitHub und archiviert auf dem NAS.
 15. **domchk-fav <add|list|check|del|clear> [domain ...]** – Verwaltet deine dauerhafte Domain-Merkliste (`~/.domcheck/favorites.txt`) und prüft sie auf Wunsch erneut.
 16. **domchk-help** – Zeigt die farbige Befehlsübersicht im Terminal.
+
+> **Globale Parameter & Auto-Protokollierung:** Alle Domain-Meldungen (`✅ FREI`, `❌ BELEGT`, `⚠️`, `❓`) werden automatisch in `~/_/DomCheck/verlauf_YYYY-MM-DD.log` protokolliert. Mit **`--belegt`** (`-Belegt`) werden `BELEGT`-Meldungen ausgeblendet, mit **`--nolog`** (`-NoLog`) wird die Datei-Protokollierung deaktiviert.

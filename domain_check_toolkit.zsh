@@ -496,7 +496,7 @@ _domchk_help_core() {
     printf "14. %sdomchk-fav%s <add|list|check|del|clear> [domain ...]
     %sBeispiel:  domchk-fav add wunschname.de && domchk-fav check%s
 " "$C" "$R" "$Y" "$R"
-  printf "15. %sdomchk-help%s\n    %sBeispiel:  domchk-help%s\n" "$C" "$R" "$Y" "$R"
+  printf "15. %sdomchk-help%s\n    %sGlobale Flags: --belegt (BELEGT ausblenden) · --nolog (Protokoll deaktivieren)%s\n" "$C" "$R" "$Y" "$R"
     printf "%s======================================================================%s\n" "$G" "$R"
     printf "%s⚠️  AI GENERATED – Verwende Code mit Vorsicht.%s\n" "$G" "$R"
 }
@@ -776,22 +776,57 @@ for w in seen: print(w)
 
 _domchk_footer() {
     [[ -n "${_DOMCHK_NESTED:-}" ]] && return 0
-    local v="v2.3.0"
+    local v="v2.7.0"
     [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
     printf "\033[0;90m🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$v"
 }
 
-domchk-de() { local rc=0; _DOMCHK_NESTED=1 _domchk_de_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-all() { local rc=0; _DOMCHK_NESTED=1 _domchk_all_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-set() { local rc=0; _DOMCHK_NESTED=1 _domchk_set_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-info() { local rc=0; _DOMCHK_NESTED=1 _domchk_info_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-price() { local rc=0; _DOMCHK_NESTED=1 _domchk_price_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-dns() { local rc=0; _DOMCHK_NESTED=1 _domchk_dns_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-combo() { local rc=0; _DOMCHK_NESTED=1 _domchk_combo_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-th() { local rc=0; _DOMCHK_NESTED=1 _domchk_th_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-file() { local rc=0; _DOMCHK_NESTED=1 _domchk_file_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-gen() { local rc=0; _DOMCHK_NESTED=1 _domchk_gen_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-fav() { local rc=0; _DOMCHK_NESTED=1 _domchk_fav_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-update() { local rc=0; _DOMCHK_NESTED=1 _domchk_update_core "$@" || rc=$?; _domchk_footer; return $rc; }
+_domchk_run() {
+    local fn="$1"; shift
+    if [[ -n "${_DOMCHK_NESTED:-}" ]]; then
+        "$fn" "$@"
+        return $?
+    fi
+    local no_log=false hide_belegt=false args=()
+    for a in "$@"; do
+        case "$a" in
+            --nolog|--no-log) no_log=true ;;
+            --belegt|--no-belegt) hide_belegt=true ;;
+            *) args+=("$a") ;;
+        esac
+    done
+    local outdir="$HOME/_/DomCheck"
+    local logfile="${outdir}/verlauf_$(/bin/date +"%Y-%m-%d").log"
+    [ "$no_log" = false ] && mkdir -p "$outdir"
+    local rc=0
+    _DOMCHK_NESTED=1 "$fn" "${args[@]}" | while IFS= read -r line; do
+        if [[ "$line" == *"✅"* || "$line" == *"❌"* || "$line" == *"⚠️"* || "$line" == *"❓"* ]]; then
+            if [ "$hide_belegt" = true ] && [[ "$line" == *"BELEGT"* ]]; then
+                continue
+            fi
+            printf "%s\n" "$line"
+            if [ "$no_log" = false ]; then
+                printf "[%s] %s\n" "$(/bin/date +"%H:%M:%S")" "$line" >> "$logfile"
+            fi
+        else
+            printf "%s\n" "$line"
+        fi
+    done || rc=$?
+    _domchk_footer
+    return $rc
+}
+
+domchk-de()      { _domchk_run _domchk_de_core "$@"; }
+domchk-all()     { _domchk_run _domchk_all_core "$@"; }
+domchk-set()     { _domchk_run _domchk_set_core "$@"; }
+domchk-info()    { _domchk_run _domchk_info_core "$@"; }
+domchk-price()   { _domchk_run _domchk_price_core "$@"; }
+domchk-dns()     { _domchk_run _domchk_dns_core "$@"; }
+domchk-combo()   { _domchk_run _domchk_combo_core "$@"; }
+domchk-th()      { _domchk_run _domchk_th_core "$@"; }
+domchk-file()    { _domchk_run _domchk_file_core "$@"; }
+domchk-gen()     { _domchk_run _domchk_gen_core "$@"; }
+domchk-fav()     { _domchk_run _domchk_fav_core "$@"; }
+domchk-update()  { local rc=0; _DOMCHK_NESTED=1 _domchk_update_core "$@" || rc=$?; _domchk_footer; return $rc; }
 domchk-release() { local rc=0; _DOMCHK_NESTED=1 _domchk_release_core "$@" || rc=$?; _domchk_footer; return $rc; }
-domchk-help() { local rc=0; _DOMCHK_NESTED=1 _domchk_help_core "$@" || rc=$?; _domchk_footer; return $rc; }
+domchk-help()    { local rc=0; _DOMCHK_NESTED=1 _domchk_help_core "$@" || rc=$?; _domchk_footer; return $rc; }
