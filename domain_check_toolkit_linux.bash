@@ -422,7 +422,7 @@ try:
             days = (not_after - datetime.now(timezone.utc)).days
             icon = "✅" if days >= 14 else ("⚠️" if days >= 0 else "❌")
             print(f"   SSL-Status:   {icon} Gültig bis {not_after.strftime('%Y-%m-%d')} ({days} Tage) | Aussteller: {org}")
-except ssl.SSLCertVerificationError as e:
+except ssl.SSLCertVerificatiov2.9.19rror as e:
     print(f"   SSL-Status:   ❌ Zertifikatsfehler ({e.verify_message})")
 except Exception:
     print("   SSL-Status:   — Kein HTTPS/Port 443 erreichbar")
@@ -483,29 +483,63 @@ PYEOF
 _domchk_help_core() {
     local v="v2.0.0"
     [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
-    local B=$'\033[1m' C=$'\033[1;36m' Y=$'\033[0;33m' G=$'\033[0;90m' R=$'\033[0m'
-    printf "%s🌐 M1K3-DomCheck (%s) – BEFEHLE (AI GENERATED)%s\n" "$B" "$v" "$R"
-    printf "%s======================================================================%s\n" "$G" "$R"
-    printf "1.  %sdomchk-de%s <name1[.de]> [name2 ...]\n    %sBeispiel:  domchk-de meinefirma beispiel.de%s\n" "$C" "$R" "$Y" "$R"
-    printf "2.  %sdomchk-all%s <domain1.tld> [domain2.tld ...]\n    %sBeispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai%s\n" "$C" "$R" "$Y" "$R"
-    printf "3.  %sdomchk-set%s [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]\n    %sBeispiel:  domchk-set --dach meinefirma%s\n" "$C" "$R" "$Y" "$R"
-    printf "4.  %sdomchk-info%s <domain1.tld> [domain2 ...]\n    %sBeispiel:  domchk-info only4demo.de denic.de%s\n" "$C" "$R" "$Y" "$R"
-    printf "5.  %sdomchk-price%s [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]\n    %sBeispiel:  domchk-price de com eu io ai%s\n" "$C" "$R" "$Y" "$R"
-    printf "6.  %sdomchk-dns%s <domain1.tld> [domain2 ...]\n    %sBeispiel:  domchk-dns only4demo.de%s\n" "$C" "$R" "$Y" "$R"
-    printf "7.  %sdomchk-combo%s \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
-    printf "8.  %sdomchk-th%s \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    %sBeispiel:  domchk-th \"{{a..z},{0..9}}\" \"th\" \"de\"%s\n" "$C" "$R" "$Y" "$R"
-    printf "9.  %sdomchk-file%s <datei.txt> [--all]\n    %sBeispiel:  domchk-file ~/Desktop/ideen.txt --all%s\n" "$C" "$R" "$Y" "$R"
-    printf "10. %sdomchk-gen%s <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--icao] [--din] [--all]\n    %sBeispiel:  domchk-gen 6 15 --hack de --real --check%s\n" "$C" "$R" "$Y" "$R"
-    printf "11. %sdomchk-export%s <csv|json> <domchk-befehl ...>\n    %sBeispiel:  domchk-export csv domchk-set meinefirma%s\n" "$C" "$R" "$Y" "$R"
-    printf "12. %sdomchk-version%s\n    %sBeispiel:  domchk-version%s\n" "$C" "$R" "$Y" "$R"
-    printf "13. %sdomchk-update%s [/pfad | --github]\n    %sBeispiel:  domchk-update --github%s\n" "$C" "$R" "$Y" "$R"
-    printf "14. %sdomchk-fav%s <add|list|check|del|clear> [domain ...]
+    local B=$'[1m' C=$'[1;36m' Y=$'[0;33m' G=$'[0;90m' R=$'[0m'
+    printf "%s🌐 M1K3-DomCheck (%s) – BEFEHLE (AI GENERATED)%s
+" "$B" "$v" "$R"
+    printf "%s======================================================================%s
+" "$G" "$R"
+    printf "1.  %sdomchk-all%s <domain1.tld> [domain2.tld ...]
+    %sBeispiel:  domchk-all meinefirma.com meinefirma.eu meinefirma.ai%s
+" "$C" "$R" "$Y" "$R"
+    printf "2.  %sdomchk-combo%s \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]
+    %sBeispiel:  domchk-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"%s
+" "$C" "$R" "$Y" "$R"
+    printf "3.  %sdomchk-de%s <name1[.de]> [name2 ...]
+    %sBeispiel:  domchk-de meinefirma beispiel.de%s
+" "$C" "$R" "$Y" "$R"
+    printf "4.  %sdomchk-dns%s <domain1.tld> [domain2 ...]
+    %sBeispiel:  domchk-dns only4demo.de%s
+" "$C" "$R" "$Y" "$R"
+    printf "5.  %sdomchk-export%s <csv|json> <domchk-befehl ...>
+    %sBeispiel:  domchk-export csv domchk-set meinefirma%s
+" "$C" "$R" "$Y" "$R"
+    printf "6.  %sdomchk-fav%s <add|list|check|del|clear> [domain ...]
     %sBeispiel:  domchk-fav add wunschname.de && domchk-fav check%s
 " "$C" "$R" "$Y" "$R"
-  printf "15. %sdomchk-test%s\n    %sBeispiel:  domchk-test [basisname] (führt Selbsttest aller Befehle inkl. Testlog aus)%s\n" "$C" "$R" "$Y" "$R"
-  printf "16. %sdomchk-help%s\n    %sBeispiel:  domchk-help%s\n" "$C" "$R" "$Y" "$R"
-    printf "%s======================================================================%s\n" "$G" "$R"
-    printf "%s⚠️  AI GENERATED – Verwende Code mit Vorsicht.%s\n" "$G" "$R"
+    printf "7.  %sdomchk-file%s <datei.txt> [--all]
+    %sBeispiel:  domchk-file ~/Desktop/ideen.txt --all%s
+" "$C" "$R" "$Y" "$R"
+    printf "8.  %sdomchk-gen%s <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--icao] [--din] [--all]
+    %sBeispiel:  domchk-gen 6 15 --hack de --real --check%s
+" "$C" "$R" "$Y" "$R"
+    printf "9.  %sdomchk-help%s
+    %sGlobale Flags: --belegt (BELEGT nur im Log ausblenden) · --nolog (Protokoll deaktivieren)%s
+" "$C" "$R" "$Y" "$R"
+    printf "10. %sdomchk-info%s <domain1.tld> [domain2 ...]
+    %sBeispiel:  domchk-info only4demo.de denic.de%s
+" "$C" "$R" "$Y" "$R"
+    printf "11. %sdomchk-price%s [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]
+    %sBeispiel:  domchk-price de com eu io ai%s
+" "$C" "$R" "$Y" "$R"
+    printf "12. %sdomchk-set%s [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]
+    %sBeispiel:  domchk-set --dach meinefirma%s
+" "$C" "$R" "$Y" "$R"
+    printf "13. %sdomchk-test%s [basisname]
+    %sBeispiel:  domchk-test meinprojekt (führt Selbsttest aller Befehle inkl. Testlog aus)%s
+" "$C" "$R" "$Y" "$R"
+    printf "14. %sdomchk-th%s \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]
+    %sBeispiel:  domchk-th \"{{a..z},{0..9}}\" \"th\" \"de\"%s
+" "$C" "$R" "$Y" "$R"
+    printf "15. %sdomchk-update%s [/pfad | --github]
+    %sBeispiel:  domchk-update --github%s
+" "$C" "$R" "$Y" "$R"
+    printf "16. %sdomchk-version%s
+    %sBeispiel:  domchk-version%s
+" "$C" "$R" "$Y" "$R"
+    printf "%s======================================================================%s
+" "$G" "$R"
+    printf "%s⚠️  AI GENERATED – Verwende Code mit Vorsicht.%s
+" "$G" "$R"
 }
 
 # 8. Deutscher Kunstwort-, Buchstabieralphabet- & Markennamen-Generator

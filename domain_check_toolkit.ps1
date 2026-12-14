@@ -454,22 +454,22 @@ function Invoke-domchkhelpCore {
     Write-Host "🌐 M1K3-DomCheck ($v) – BEFEHLE (AI GENERATED)" -ForegroundColor White
     Write-Host "======================================================================" -ForegroundColor DarkGray
     $items = @(
-        @("1.  ", "domchk-de", " <name1[.de]> [name2 ...]", "domchk-de meinefirma beispiel.de"),
-        @("2.  ", "domchk-all", " <domain1.tld> [domain2.tld ...]", "domchk-all meinefirma.com meinefirma.eu meinefirma.ai"),
-        @("3.  ", "domchk-set", " [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]", "domchk-set -Dach meinefirma"),
-        @("4.  ", "domchk-info", " <domain1.tld> [domain2 ...]", "domchk-info only4demo.de denic.de"),
-        @("5.  ", "domchk-price", " [-Dach|-Tech|-Biz|-Short|-All] <tld|domain> [tld2 ...]", "domchk-price de com eu io ai"),
-        @("6.  ", "domchk-dns", " <domain1.tld> [domain2 ...]", "domchk-dns only4demo.de"),
-        @("7.  ", "domchk-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
-        @("8.  ", "domchk-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
-        @("9.  ", "domchk-file", " <pfad\zur\datei.txt> [-All]", "domchk-file C:\Users\Name\Desktop\ideen.txt -All"),
-        @("10. ", "domchk-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-Icao] [-Din] [-All]", "domchk-gen 6 15 -Hack de -Real -Check"),
-        @("11. ", "domchk-export", " <csv|json> { <befehl> }", "domchk-export csv { domchk-set meinefirma }"),
-        @("12. ", "domchk-version", "", "domchk-version"),
-        @("13. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
-        @("14. ", "domchk-fav", " <add|list|check|del|clear> [domain ...]", "domchk-fav add wunschname.de; domchk-fav check"),
-        @("15. ", "domchk-test [basisname]", "", "domchk-test [basisname]"),
-        @("16. ", "domchk-help", " [--belegt] [--nolog]", "domchk-set --all firma --belegt --nolog")
+        @("1.  ", "domchk-all", " <domain1.tld> [domain2.tld ...]", "domchk-all meinefirma.com meinefirma.eu meinefirma.ai"),
+        @("2.  ", "domchk-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domchk-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
+        @("3.  ", "domchk-de", " <name1[.de]> [name2 ...]", "domchk-de meinefirma beispiel.de"),
+        @("4.  ", "domchk-dns", " <domain1.tld> [domain2 ...]", "domchk-dns only4demo.de"),
+        @("5.  ", "domchk-export", " <csv|json> { <befehl> }", "domchk-export csv { domchk-set meinefirma }"),
+        @("6.  ", "domchk-fav", " <add|list|check|del|clear> [domain ...]", "domchk-fav add wunschname.de; domchk-fav check"),
+        @("7.  ", "domchk-file", " <pfad\zur\datei.txt> [-All]", "domchk-file C:\Users\Name\Desktop\ideen.txt -All"),
+        @("8.  ", "domchk-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Real] [-Icao] [-Din] [-All]", "domchk-gen 6 15 -Hack de -Real -Check"),
+        @("9.  ", "domchk-help", " [-Belegt] [-NoLog]", "domchk-set -All firma -Belegt -NoLog"),
+        @("10. ", "domchk-info", " <domain1.tld> [domain2 ...]", "domchk-info only4demo.de denic.de"),
+        @("11. ", "domchk-price", " [-Dach|-Tech|-Biz|-Short|-All] <tld|domain> [tld2 ...]", "domchk-price de com eu io ai"),
+        @("12. ", "domchk-set", " [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]", "domchk-set -Dach meinefirma"),
+        @("13. ", "domchk-test", " [basisname]", "domchk-test meinprojekt"),
+        @("14. ", "domchk-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domchk-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
+        @("15. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
+        @("16. ", "domchk-version", "", "domchk-version")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
