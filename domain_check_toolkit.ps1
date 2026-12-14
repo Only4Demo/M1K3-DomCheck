@@ -754,11 +754,11 @@ function domchk-file    { Invoke-DomChkRun ${function:Invoke-domchkfileCore} $ar
 function domchk-gen     { Invoke-DomChkRun ${function:Invoke-domchkgenCore} $args "gen" }
 function domchk-fav     { Invoke-DomChkRun ${function:Invoke-domchkfavCore} $args "fav" }
 function domchk-test    { $script:DomChkLastLog = ""; $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchktestCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter; $script:DomChkLastLog = "" }
-param([string]\$TestDomain = "meinefirma")
-\$baseName = (\$TestDomain -split "\.")[0]
-if ([string]::IsNullOrWhiteSpace(\$baseName)) { \$baseName = "meinefirma" }
-param([string]\$TestDomain = "meinefirma")
-\$baseName = (\$TestDomain -split "\.")[0]
-if ([string]::IsNullOrWhiteSpace(\$baseName)) { \$baseName = "meinefirma" }
+param([string]$TestDomain = "meinefirma")
+$baseName = ($TestDomain -split "\.")[0]
+if ([string]::IsNullOrWhiteSpace($baseName)) { $baseName = "meinefirma" }
+param([string]$TestDomain = "meinefirma")
+$baseName = ($TestDomain -split "\.")[0]
+if ([string]::IsNullOrWhiteSpace($baseName)) { $baseName = "meinefirma" }
 function domchk-update  { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkupdateCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
 function domchk-help    { $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchkhelpCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter }
