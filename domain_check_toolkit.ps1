@@ -701,7 +701,7 @@ function Show-DomChkFooter {
     $v = Get-DomChkVersion
     if ($script:DomChkLastLog -and (Test-Path $script:DomChkLastLog)) {
         Write-Host "📋 Protokoll-Vorschau (max. 20 Zeilen):" -ForegroundColor DarkGray
-        Get-Content -Path $script:DomChkLastLog -TotalCount 20 -Encoding UTF8 | ForEach-Object { Write-Host $_ }
+        $allLines = Get-Content -Path $script:DomChkLastLog -Encoding UTF8; $allLines | Select-Object -First 20 | ForEach-Object { Write-Host $_ }; if ($allLines.Count -gt 20) { Write-Host "... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)" -ForegroundColor DarkGray }
         Write-Host "📄 Protokoll: $($script:DomChkLastLog)" -ForegroundColor DarkGray
     }
     Write-Host "🌐 M1K3-DomCheck $v · Abfrageergebnisse unter Vorbehalt!" -ForegroundColor DarkGray

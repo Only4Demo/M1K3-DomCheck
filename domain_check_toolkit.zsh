@@ -821,6 +821,7 @@ _domchk_footer() {
     if [[ -n "${_DOMCHK_LAST_LOG:-}" && -f "${_DOMCHK_LAST_LOG:-}" ]]; then
         printf "\033[0;90m📋 Protokoll-Vorschau (max. 20 Zeilen):\033[0m\n"
         head -n 20 "$_DOMCHK_LAST_LOG"
+        [ $(wc -l < "$_DOMCHK_LAST_LOG") -gt 20 ] && printf "\033[0;90m... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)\033[0m\n"
         printf "\033[0;90m📄 Protokoll: %s\n🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$_DOMCHK_LAST_LOG" "$v"
     else
         printf "\033[0;90m🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$v"
