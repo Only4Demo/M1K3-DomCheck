@@ -660,7 +660,11 @@ function Invoke-domchkcomboCore {
 function Show-DomChkFooter {
     if ($script:DomChkNested) { return }
     $v = Get-DomChkVersion
-    Write-Host "🌐 M1K3-DomCheck $v · Abfrageergebnisse unter Vorbehalt!" -ForegroundColor DarkGray
+    if ($script:DomChkLastLog) {
+        Write-Host "📄 Protokoll: $($script:DomChkLastLog) · 🌐 M1K3-DomCheck $v · Abfrageergebnisse unter Vorbehalt!" -ForegroundColor DarkGray
+    } else {
+        Write-Host "🌐 M1K3-DomCheck $v · Abfrageergebnisse unter Vorbehalt!" -ForegroundColor DarkGray
+    }
 }
 
 function Invoke-DomChkRun {
@@ -669,39 +673,40 @@ function Invoke-DomChkRun {
         & $Target @CallArgs
         return
     }
+    $script:DomChkLastLog = ""
     $noLog = $false
-    $hideBelegt = $false
+    $hideBelegtFile = $false
     $cleanArgs = @()
     foreach ($a in $CallArgs) {
         $s = "$a"
         if ($s -match '^(?i)--?no-?log$') { $noLog = $true }
-        elseif ($s -match '^(?i)--?(no-)?belegt$') { $hideBelegt = $true }
+        elseif ($s -match '^(?i)--?(no-)?belegt$') { $hideBelegtFile = $true }
         else { $cleanArgs += $a }
     }
     $outDir = Join-Path $env:USERPROFILE "_\DomCheck"
     if (-not $noLog -and -not (Test-Path $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
     $logFile = Join-Path $outDir ("verlauf_" + (Get-Date -Format "yyyy-MM-dd") + ".log")
+    $wroteLog = $false
 
     $prev = $script:DomChkNested
     $script:DomChkNested = $true
     try {
         & $Target @cleanArgs 6>&1 | ForEach-Object {
             $line = "$_"
-            if ($line -match '✅|❌|⚠️|❓') {
-                if ($hideBelegt -and $line -match 'BELEGT') { return }
-                Write-Host $line
-                if (-not $noLog) {
-                    $ts = Get-Date -Format "HH:mm:ss"
-                    Add-Content -Path $logFile -Value "[$ts] $line" -Encoding UTF8
-                }
-            } else {
-                Write-Host $line
+            Write-Host $line
+            if (-not $noLog -and ($line -match '✅|❌|⚠️|❓')) {
+                if ($hideBelegtFile -and $line -match 'BELEGT') { return }
+                $ts = Get-Date -Format "HH:mm:ss"
+                Add-Content -Path $logFile -Value "[$ts] $line" -Encoding UTF8
+                $wroteLog = $true
             }
         }
     } finally {
         $script:DomChkNested = $prev
     }
+    if ($wroteLog) { $script:DomChkLastLog = $logFile }
     Show-DomChkFooter
+    $script:DomChkLastLog = ""
 }
 
 function domchk-de      { Invoke-DomChkRun ${function:Invoke-domchkdeCore} $args }

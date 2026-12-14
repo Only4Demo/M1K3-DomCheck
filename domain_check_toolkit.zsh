@@ -496,7 +496,7 @@ _domchk_help_core() {
     printf "14. %sdomchk-fav%s <add|list|check|del|clear> [domain ...]
     %sBeispiel:  domchk-fav add wunschname.de && domchk-fav check%s
 " "$C" "$R" "$Y" "$R"
-  printf "15. %sdomchk-help%s\n    %sGlobale Flags: --belegt (BELEGT ausblenden) · --nolog (Protokoll deaktivieren)%s\n" "$C" "$R" "$Y" "$R"
+  printf "15. %sdomchk-help%s\n    %sGlobale Flags: --belegt (BELEGT nur im Log ausblenden) · --nolog (Protokoll deaktivieren)%s\n" "$C" "$R" "$Y" "$R"
     printf "%s======================================================================%s\n" "$G" "$R"
     printf "%s⚠️  AI GENERATED – Verwende Code mit Vorsicht.%s\n" "$G" "$R"
 }
@@ -774,9 +774,13 @@ for w in seen: print(w)
 
 _domchk_footer() {
     [[ -n "${_DOMCHK_NESTED:-}" ]] && return 0
-    local v="v2.7.0"
+    local v="v2.8.0"
     [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
-    printf "\033[0;90m🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$v"
+    if [[ -n "${_DOMCHK_LAST_LOG:-}" ]]; then
+        printf "\033[0;90m📄 Protokoll: %s · 🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$_DOMCHK_LAST_LOG" "$v"
+    else
+        printf "\033[0;90m🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$v"
+    fi
 }
 
 _domchk_run() {
@@ -785,11 +789,12 @@ _domchk_run() {
         "$fn" "$@"
         return $?
     fi
-    local no_log=false hide_belegt=false args=()
+    _DOMCHK_LAST_LOG=""
+    local no_log=false hide_belegt_file=false args=()
     for a in "$@"; do
         case "$a" in
             --nolog|--no-log) no_log=true ;;
-            --belegt|--no-belegt) hide_belegt=true ;;
+            --belegt|--no-belegt) hide_belegt_file=true ;;
             *) args+=("$a") ;;
         esac
     done
@@ -798,19 +803,21 @@ _domchk_run() {
     [ "$no_log" = false ] && mkdir -p "$outdir"
     local rc=0
     _DOMCHK_NESTED=1 "$fn" "${args[@]}" | while IFS= read -r line; do
+        printf "%s\n" "$line"
         if [[ "$line" == *"✅"* || "$line" == *"❌"* || "$line" == *"⚠️"* || "$line" == *"❓"* ]]; then
-            if [ "$hide_belegt" = true ] && [[ "$line" == *"BELEGT"* ]]; then
-                continue
-            fi
-            printf "%s\n" "$line"
             if [ "$no_log" = false ]; then
+                if [ "$hide_belegt_file" = true ] && [[ "$line" == *"BELEGT"* ]]; then
+                    continue
+                fi
                 printf "[%s] %s\n" "$(/bin/date +"%H:%M:%S")" "$line" >> "$logfile"
             fi
-        else
-            printf "%s\n" "$line"
         fi
     done || rc=$?
+    if [ "$no_log" = false ] && [ -f "$logfile" ]; then
+        _DOMCHK_LAST_LOG="$logfile"
+    fi
     _domchk_footer
+    _DOMCHK_LAST_LOG=""
     return $rc
 }
 

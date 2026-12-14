@@ -69,4 +69,4 @@ domchk-update
 15. **domchk-fav <add|list|check|del|clear> [domain ...]** – Verwaltet deine dauerhafte Domain-Merkliste (`~/.domcheck/favorites.txt`) und prüft sie auf Wunsch erneut.
 16. **domchk-help** – Zeigt die farbige Befehlsübersicht im Terminal.
 
-> **Globale Parameter & Auto-Protokollierung:** Alle Domain-Meldungen (`✅ FREI`, `❌ BELEGT`, `⚠️`, `❓`) werden automatisch in `~/_/DomCheck/verlauf_YYYY-MM-DD.log` protokolliert. Mit **`--belegt`** (`-Belegt`) werden `BELEGT`-Meldungen ausgeblendet, mit **`--nolog`** (`-NoLog`) wird die Datei-Protokollierung deaktiviert.
+> **Globale Parameter & Auto-Protokollierung:** Alle Domain-Meldungen (`✅ FREI`, `❌ BELEGT`, `⚠️`, `❓`) werden automatisch in `~/_/DomCheck/verlauf_YYYY-MM-DD.log` protokolliert. Mit **`--belegt`** (`-Belegt`) werden `BELEGT`-Meldungen nur in der Protokolldatei ausgeblendet (im Terminal bleiben alle Meldungen sichtbar), mit **`--nolog`** (`-NoLog`) wird die Datei-Protokollierung deaktiviert.
