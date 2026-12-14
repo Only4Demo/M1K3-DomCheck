@@ -660,9 +660,9 @@ function Invoke-domchkcomboCore {
 
 # 10. Automatisierter Selbsttest über alle Befehle (domchk-test [basisname])
 function Invoke-domchktestCore {
-        param([string]\$TestDomain = "meinefirma")
-    \$baseName = (\$TestDomain -split "\.")[0]
-    if ([string]::IsNullOrWhiteSpace(\$baseName)) { \$baseName = "meinefirma" }
+        param([string]$TestDomain = "meinefirma")
+    $baseName = ($TestDomain -split "\.")[0]
+    if ([string]::IsNullOrWhiteSpace($baseName)) { $baseName = "meinefirma" }
 $outDir = Join-Path $env:USERPROFILE "_\DomCheck"
     if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
     $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
