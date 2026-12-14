@@ -496,7 +496,8 @@ _domchk_help_core() {
     printf "14. %sdomchk-fav%s <add|list|check|del|clear> [domain ...]
     %sBeispiel:  domchk-fav add wunschname.de && domchk-fav check%s
 " "$C" "$R" "$Y" "$R"
-  printf "15. %sdomchk-help%s\n    %sGlobale Flags: --belegt (BELEGT nur im Log ausblenden) · --nolog (Protokoll deaktivieren)%s\n" "$C" "$R" "$Y" "$R"
+  printf "15. %sdomchk-test%s\n    %sBeispiel:  domchk-test (führt Selbsttest aller Befehle inkl. Testlog aus)%s\n" "$C" "$R" "$Y" "$R"
+  printf "16. %sdomchk-help%s\n    %sGlobale Flags: --belegt (BELEGT nur im Log ausblenden) · --nolog (Protokoll deaktivieren)%s\n" "$C" "$R" "$Y" "$R"
     printf "%s======================================================================%s\n" "$G" "$R"
     printf "%s⚠️  AI GENERATED – Verwende Code mit Vorsicht.%s\n" "$G" "$R"
 }
@@ -772,12 +773,53 @@ for w in seen: print(w)
   [ "$found" -gt 0 ] && echo "💾 Gespeichert unter: ${outfile}"
 }
 
+# 10. Automatisierter Selbsttest über alle Befehle (domchk-test)
+_domchk_test_core() {
+  local outdir="$HOME/_/DomCheck"
+  mkdir -p "$outdir"
+  local ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
+  local testlog="${outdir}/testlauf_${ts}.log"
+  echo "🧪 Starte M1K3-DomCheck Selbsttest (${ts})..." | tee -a "$testlog"
+  local ok=0 fail=0
+
+  _run_t() {
+    local label="$1"; shift
+    echo "" | tee -a "$testlog"
+    echo "▶ TEST: $label" | tee -a "$testlog"
+    if _DOMCHK_NESTED=1 "$@" >> "$testlog" 2>&1; then
+      echo "   ✔ OK: $label" | tee -a "$testlog"
+      ((ok++))
+    else
+      echo "   ✖ FEHLER: $label" | tee -a "$testlog"
+      ((fail++))
+    fi
+  }
+
+  _run_t "domchk-de (meinefirma.de)" _domchk_de_core meinefirma.de
+  _run_t "domchk-all (meinefirma.pl & mike.ag)" _domchk_all_core meinefirma.pl mike.ag
+  _run_t "domchk-set (Standard-Set: meinefirma)" _domchk_set_core meinefirma
+  _run_t "domchk-info (meinefirma.de)" _domchk_info_core meinefirma.de
+  _run_t "domchk-price (de com ag)" _domchk_price_core de com ag
+  _run_t "domchk-dns (meinefirma.de)" _domchk_dns_core meinefirma.de
+  _run_t "domchk-combo (m1k3,demo + test)" _domchk_combo_core "m1k3,demo" "test" ""
+  _run_t "domchk-th (m1k3t)" _domchk_th_core "m1k3t" "" ""
+  _run_t "domchk-gen (--icao 3)" _domchk_gen_core --icao 3
+  _run_t "domchk-fav (add/list/del)" bash -c 'source "$HOME/.domcheck/domain_check_toolkit.bash" 2>/dev/null || true; domchk-fav add test-selfcheck-xyz.li --nolog && domchk-fav list --nolog && domchk-fav del test-selfcheck-xyz.li --nolog'
+  _run_t "domchk-help" _domchk_help_core
+
+  echo "" | tee -a "$testlog"
+  echo "🏁 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
+  _DOMCHK_LAST_LOG="$testlog"
+}
+
 _domchk_footer() {
     [[ -n "${_DOMCHK_NESTED:-}" ]] && return 0
-    local v="v2.8.0"
+    local v="v2.9.0"
     [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
-    if [[ -n "${_DOMCHK_LAST_LOG:-}" ]]; then
-        printf "\033[0;90m📄 Protokoll: %s · 🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$_DOMCHK_LAST_LOG" "$v"
+    if [[ -n "${_DOMCHK_LAST_LOG:-}" && -f "${_DOMCHK_LAST_LOG:-}" ]]; then
+        printf "\033[0;90m📋 Protokoll-Vorschau (max. 20 Zeilen):\033[0m\n"
+        head -n 20 "$_DOMCHK_LAST_LOG"
+        printf "\033[0;90m📄 Protokoll: %s\n🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$_DOMCHK_LAST_LOG" "$v"
     else
         printf "\033[0;90m🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$v"
     fi
@@ -799,7 +841,7 @@ _domchk_run() {
         esac
     done
     local outdir="$HOME/_/DomCheck"
-    local logfile="${outdir}/verlauf_$(/bin/date +"%Y-%m-%d").log"
+    local logfile="${outdir}/verlauf_$(/bin/date +"%Y-%m-%d_%H-%M-%S").log"
     [ "$no_log" = false ] && mkdir -p "$outdir"
     local rc=0
     _DOMCHK_NESTED=1 "$fn" "${args[@]}" | while IFS= read -r line; do
@@ -813,7 +855,7 @@ _domchk_run() {
             fi
         fi
     done || rc=$?
-    if [ "$no_log" = false ] && [ -f "$logfile" ]; then
+    if [ "$no_log" = false ] && [ -s "$logfile" ]; then
         _DOMCHK_LAST_LOG="$logfile"
     fi
     _domchk_footer
@@ -832,6 +874,7 @@ domchk-th()      { _domchk_run _domchk_th_core "$@"; }
 domchk-file()    { _domchk_run _domchk_file_core "$@"; }
 domchk-gen()     { _domchk_run _domchk_gen_core "$@"; }
 domchk-fav()     { _domchk_run _domchk_fav_core "$@"; }
+domchk-test()    { local rc=0; _DOMCHK_LAST_LOG=""; _DOMCHK_NESTED=1 _domchk_test_core "$@" || rc=$?; _domchk_footer; _DOMCHK_LAST_LOG=""; return $rc; }
 domchk-update()  { local rc=0; _DOMCHK_NESTED=1 _domchk_update_core "$@" || rc=$?; _domchk_footer; return $rc; }
 domchk-release() { local rc=0; _DOMCHK_NESTED=1 _domchk_release_core "$@" || rc=$?; _domchk_footer; return $rc; }
 domchk-help()    { local rc=0; _DOMCHK_NESTED=1 _domchk_help_core "$@" || rc=$?; _domchk_footer; return $rc; }
