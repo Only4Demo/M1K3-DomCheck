@@ -54,7 +54,8 @@ function Invoke-domchkdeCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-de <domain1[.de]> [domain2 ...]"; return }
     $idn = New-Object System.Globalization.IdnMapping
-    $favFile = Join-Path $env:USERPROFILE ".domcheck\favorites.txt"
+    $favFile = Join-Path $dir "favorites.txt"; if (-not (Test-Path $favFile)) { New-Item -ItemType File -Path $favFile -Force | Out-Null }
+    $headers = @{ "Accept" = "application/rdap+json, application/json" }
     foreach ($d in $Domains) {
         $domain = $d.ToLower().Trim()
         if ($domain -notmatch '\.') { $domain = "$domain.de" }
@@ -62,14 +63,20 @@ function Invoke-domchkdeCore {
         if ($aceDomain -notmatch '^[a-z0-9]([a-z0-9-]*[a-z0-9])?\.de$') { Write-Host "❓ $domain -> Ungültig (nur .de erlaubt)"; continue }
         $url = Get-DomRdapUrl $aceDomain
         try {
-            $resp = Invoke-WebRequest -Uri $url -Method Get -UseBasicParsing -ErrorAction Stop
-            if ($resp.Content -match '"free"') { Write-Host "✅ $domain ist FREI"; continue }
+            $resp = Invoke-WebRequest -Uri $url -Headers $headers -Method Get -UseBasicParsing -ErrorAction Stop
+            $body = ""
+            if ($resp.RawContentStream) {
+                $sr = New-Object System.IO.StreamReader($resp.RawContentStream, [System.Text.Encoding]::UTF8)
+                $body = $sr.ReadToEnd()
+            }
+            if (-not $body) { $body = [string]$resp.Content }
+            if ($body -match '"free"') { Write-Host "✅ $domain ist FREI"; continue }
             Write-Host "❌ $domain ist BELEGT"
-            if ($resp.Content -match 'redemption') {
+            if ($body -match 'redemption') {
                 $favDir = Split-Path $favFile -Parent
                 if (-not (Test-Path $favDir)) { New-Item -ItemType Directory -Force -Path $favDir | Out-Null }
                 if (-not (Test-Path $favFile)) { New-Item -ItemType File -Force -Path $favFile | Out-Null }
-                $curFavs = @(Get-Content $favFile -Encoding UTF8 -ErrorAction SilentlyContinue)
+                $curFavs = @(Get-Content $favFile -Encoding UTF8 -ErrorAction SilentlyContinue | ForEach-Object { $_.Trim() } | Where-Object { $_ })
                 if ($curFavs -notcontains $domain) { Add-Content -Path $favFile -Value $domain -Encoding UTF8 }
                 Write-Host "   ⏳ REDEMPTION PERIOD aktiv! Automatisch in Favoriten vorgemerkt (domchk-fav list)." -ForegroundColor Yellow
             }
