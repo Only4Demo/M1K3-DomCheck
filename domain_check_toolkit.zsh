@@ -9,7 +9,7 @@ _domchk_de_core() {
     echo "Verwendung: domchk-de <domain1[.de]> [domain2[.de] ...]"
     return 1
   fi
-  local base_url="https://denic.de"
+  local base_url="https://rdap.denic.de/domain/"
   local fav_file="$HOME/.domcheck/favorites.txt"
   for domain in "$@"; do
     domain=$(python3 -c 'import sys; print(sys.argv[1].strip().lower())' "$domain" 2>/dev/null || echo "$domain" | tr '[:upper:]' '[:lower:]')
