@@ -73,3 +73,11 @@ domchk-update
 > **Globale Parameter & Auto-Protokollierung:** Alle Domain-Meldungen (`✅ FREI`, `❌ BELEGT`, `⚠️`, `❓`) werden automatisch in `~/_/DomCheck/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log` protokolliert. Mit **`--belegt`** (`-Belegt`) werden `BELEGT`-Meldungen nur in der Protokolldatei ausgeblendet (im Terminal bleiben alle Meldungen sichtbar), mit **`--nolog`** (`-NoLog`) wird die Datei-Protokollierung deaktiviert.
 
 > **⚖️ Hinweis zum Marken- & Namensrecht (Haftungsausschluss):** Dieses Toolkit prüft ausschließlich die **technische Verfügbarkeit** von Domains über RDAP-, WHOIS- und DNS-Schnittstellen. Eine als `✅ FREI` gemeldete Domain kann dennoch gegen bestehende **Marken-, Unternehmens-, Namens- oder Titelrechte** verstoßen. Vor einer Registrierung oder geschäftlichen Nutzung sollte stets eine eigenständige Recherche in einschlägigen Registern (z. B. **DPMA**, **EUIPO**, **WIPO** sowie Handelsregister) erfolgen. Alle Angaben und Abfrageergebnisse erfolgen ohne Gewähr.
+
+> **📡 Hinweis zu Registry-Schnittstellen, Preisen & Datenschutz:** Alle Abfragen erfolgen direkt vom lokalen Endgerät an die offiziellen RDAP-, WHOIS- und DNS-Server; es werden keinerlei Daten an den Entwickler übertragen (Protokolle verbleiben lokal unter `~/_/DomCheck/`). Bei Serienabfragen (`domchk-combo`, `domchk-th`, `domchk-file`, `domchk-gen`) sind die jeweiligen **Nutzungsbedingungen und Rate-Limits der Registries** eigenverantwortlich einzuhalten. Alle Preisangaben in `domchk-price` sind **unverbindliche Markt-Richtwerte** ohne Gewähr.
+
+---
+
+## 📄 Lizenz
+
+Dieses Projekt steht unter der **MIT-Lizenz** (siehe Datei [`LICENSE`](LICENSE)).
