@@ -468,7 +468,7 @@ function Invoke-domchkhelpCore {
         @("12. ", "domchk-version", "", "domchk-version"),
         @("13. ", "domchk-update", " [C:\Pfad | -Github]", "domchk-update -Github"),
         @("14. ", "domchk-fav", " <add|list|check|del|clear> [domain ...]", "domchk-fav add wunschname.de; domchk-fav check"),
-        @("15. ", "domchk-test", "", "domchk-test"),
+        @("15. ", "domchk-test [basisname]", "", "domchk-test [basisname]"),
         @("16. ", "domchk-help", " [--belegt] [--nolog]", "domchk-set --all firma --belegt --nolog")
     )
     foreach ($it in $items) {
@@ -658,7 +658,7 @@ function Invoke-domchkcomboCore {
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
-# 10. Automatisierter Selbsttest über alle Befehle (domchk-test)
+# 10. Automatisierter Selbsttest über alle Befehle (domchk-test [basisname])
 function Invoke-domchktestCore {
     $outDir = Join-Path $env:USERPROFILE "_\DomCheck"
     if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
@@ -754,6 +754,9 @@ function domchk-file    { Invoke-DomChkRun ${function:Invoke-domchkfileCore} $ar
 function domchk-gen     { Invoke-DomChkRun ${function:Invoke-domchkgenCore} $args "gen" }
 function domchk-fav     { Invoke-DomChkRun ${function:Invoke-domchkfavCore} $args "fav" }
 function domchk-test    { $script:DomChkLastLog = ""; $prev = $script:DomChkNested; $script:DomChkNested = $true; try { & Invoke-domchktestCore @args } finally { $script:DomChkNested = $prev }; Show-DomChkFooter; $script:DomChkLastLog = "" }
+param([string]\$TestDomain = "meinefirma")
+\$baseName = (\$TestDomain -split "\.")[0]
+if ([string]::IsNullOrWhiteSpace(\$baseName)) { \$baseName = "meinefirma" }
 param([string]\$TestDomain = "meinefirma")
 \$baseName = (\$TestDomain -split "\.")[0]
 if ([string]::IsNullOrWhiteSpace(\$baseName)) { \$baseName = "meinefirma" }

@@ -502,7 +502,7 @@ _domchk_help_core() {
     printf "14. %sdomchk-fav%s <add|list|check|del|clear> [domain ...]
     %sBeispiel:  domchk-fav add wunschname.de && domchk-fav check%s
 " "$C" "$R" "$Y" "$R"
-  printf "15. %sdomchk-test%s\n    %sBeispiel:  domchk-test (führt Selbsttest aller Befehle inkl. Testlog aus)%s\n" "$C" "$R" "$Y" "$R"
+  printf "15. %sdomchk-test%s\n    %sBeispiel:  domchk-test [basisname] (führt Selbsttest aller Befehle inkl. Testlog aus)%s\n" "$C" "$R" "$Y" "$R"
   printf "16. %sdomchk-help%s\n    %sBeispiel:  domchk-help%s\n" "$C" "$R" "$Y" "$R"
     printf "%s======================================================================%s\n" "$G" "$R"
     printf "%s⚠️  AI GENERATED – Verwende Code mit Vorsicht.%s\n" "$G" "$R"
@@ -779,7 +779,7 @@ for w in seen: print(w)
   [ "$found" -gt 0 ] && echo "💾 Gespeichert unter: ${outfile}"
 }
 
-# 10. Automatisierter Selbsttest über alle Befehle (domchk-test)
+# 10. Automatisierter Selbsttest über alle Befehle (domchk-test [basisname])
 _domchk_test_core() {
   local outdir="$HOME/_/DomCheck"
   mkdir -p "$outdir"
@@ -889,6 +889,8 @@ domchk-file()    { _domchk_run _domchk_file_core "$@"; }
 domchk-gen()     { _domchk_run _domchk_gen_core "$@"; }
 domchk-fav()     { _domchk_run _domchk_fav_core "$@"; }
 domchk-test()    { local rc=0; _DOMCHK_LAST_LOG=""; _DOMCHK_NESTED=1 _domchk_test_core "$@" || rc=$?; _domchk_footer; _DOMCHK_LAST_LOG=""; return $rc; }
+local base_name="${1:-meinefirma}"
+base_name="${base_name%%.*}"
 local base_name="${1:-meinefirma}"
 base_name="${base_name%%.*}"
 domchk-update()  { local rc=0; _DOMCHK_NESTED=1 _domchk_update_core "$@" || rc=$?; _domchk_footer; return $rc; }
