@@ -17,10 +17,11 @@ if [ -d "$HOME/_/DomCheck" ]; then
   mkdir -p "$HOME/_/DomQuery"
   mv -n "$HOME/_/DomCheck/"* "$HOME/_/DomQuery/" 2>/dev/null || true
   rmdir "$HOME/_/DomCheck" 2>/dev/null || true
-fi "$HOME/_/DomQuery"
+fi
 rm -f "$TARGET_DIR"/checkdom*.zsh "$TARGET_DIR"/domcheck*.zsh
 
 cp -f "$SCRIPT_DIR"/*.zsh "$SCRIPT_DIR"/*.bash "$SCRIPT_DIR"/*.md "$SCRIPT_DIR"/*.txt "$SCRIPT_DIR"/VERSION "$SCRIPT_DIR"/install.sh "$TARGET_DIR/" 2>/dev/null || true
+rm -f "$TARGET_DIR/PROMPT_FORTSETZUNG.md" "$TARGET_DIR/PROMPT_FORTSETZUNGS.md"
 chmod +x "$TARGET_DIR/install.sh"
 echo "$SCRIPT_DIR" > "$TARGET_DIR/.source_path"
 
