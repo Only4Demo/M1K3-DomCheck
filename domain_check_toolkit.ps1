@@ -1,4 +1,5 @@
-﻿function Get-DomQVersion {
+﻿Get-ChildItem Function:\domchk-* -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+function Get-DomQVersion {
     $vf = Join-Path $env:USERPROFILE ".domcheck\VERSION"
     if (Test-Path $vf) { return (Get-Content $vf -Raw).Trim() }
     return "v1.5.0"

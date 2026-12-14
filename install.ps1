@@ -1,4 +1,5 @@
-﻿# AI GENERATED (Created with AI assistance)
+﻿Get-ChildItem Function:\domchk-* -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+# AI GENERATED (Created with AI assistance)
 $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $TargetDir = Join-Path $env:USERPROFILE ".domquery"

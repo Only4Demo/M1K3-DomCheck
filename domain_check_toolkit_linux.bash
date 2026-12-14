@@ -1,3 +1,7 @@
+for _old_fn in domchk-all domchk-combo domchk-de domchk-dns domchk-dpma domchk-export domchk-fav domchk-file domchk-gen domchk-help domchk-info domchk-price domchk-release domchk-set domchk-test domchk-th domchk-update domchk-version; do
+  unset -f "$_old_fn" 2>/dev/null || true
+done
+unset _old_fn
 # AI GENERATED (Created with AI assistance)
 # ==============================================================================
 # M1K3-DomQuery – DOMAIN-CHECK TOOLKIT FÜR LINUX (Ubuntu, Debian, Mint, Kali, Mageia)
