@@ -412,8 +412,21 @@ print(f"   IPv6 (AAAA):  {aaaa_rec}")
 print(f"   Mail (MX):    {mx_rec}")
 print(f"   Nameserver:   {ns_rec}")
 
-try:
+def get_ssl_ctx():
     ctx = ssl.create_default_context()
+    try:
+        import os
+        if os.path.exists("/etc/ssl/cert.pem"):
+            ctx.load_verify_locations(cafile="/etc/ssl/cert.pem")
+        else:
+            import certifi
+            ctx.load_verify_locations(cafile=certifi.where())
+    except Exception:
+        pass
+    return ctx
+
+try:
+    ctx = get_ssl_ctx()
     with socket.create_connection((host, 443), timeout=5) as sock:
         with ctx.wrap_socket(sock, server_hostname=host) as ssock:
             cert = ssock.getpeercert()
@@ -741,6 +754,7 @@ _domchk_info_core() {
     if [[ $# -eq 0 ]]; then echo "Verwendung: domchk-info <domain1.tld> [domain2 ...]"; return 1; fi
     for d in "$@"; do
         local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | xargs)
+        [[ "$dom" != *.* ]] && dom="${dom}.de"
         local ace="$dom"
         if command -v idn2 >/dev/null 2>&1; then ace=$(idn2 "$dom" 2>/dev/null || echo "$dom"); fi
         local url="https://rdap.org/domain/$ace"

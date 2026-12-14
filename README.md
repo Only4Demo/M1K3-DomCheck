@@ -61,7 +61,7 @@ domchk-update
 7. **domchk-file <datei.txt> [--all | -All]** – Prüft Domain-Listen aus Textdateien inkl. Export.
 8. **domchk-gen <länge> [anzahl] [tld] [--check] [--hack <tld>] [--real] [--all]** – Generiert deutsche Kunstwörter und prüft sie optional.
 9. **domchk-help** – Zeigt die farbige Befehlsübersicht im Terminal.
-10. **domchk-info <domain1.tld> [domain2 ...]** – Zeigt RDAP-Status, Zeitstempel und Nameserver an.
+10. **domchk-info <domain1[.de|.tld]> [domain2 ...]** – Zeigt RDAP-Status, Zeitstempel und Nameserver an.
 11. **domchk-price [--dach | --tech | --biz | --short | --all] <tld|domain> [tld2 ...]** – Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD).
 12. **domchk-release <version> [nachricht]** – *(Entwicklungs-Mac)* Aktualisiert Version/Doku, pusht zu GitHub und archiviert auf dem NAS.
 13. **domchk-set [--dach | --tech | --biz | --short | --all] <name1> [name2 ...]** – Prüft TLD-Sets (Standard, DACH, Tech, Business, Short 2-Buchstaben-ccTLDs, All = alle 35 TLDs).
