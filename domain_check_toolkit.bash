@@ -778,7 +778,7 @@ _domchk_test_core() {
   local outdir="$HOME/_/DomCheck"
   mkdir -p "$outdir"
   local ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
-  local testlog="${outdir}/testlauf_${ts}.log"
+  local testlog="${outdir}/testlauf_test_${ts}.log"
   echo "🧪 Starte M1K3-DomCheck Selbsttest (${ts})..." | tee -a "$testlog"
   local ok=0 fail=0
 
@@ -809,6 +809,8 @@ _domchk_test_core() {
 
   echo "" | tee -a "$testlog"
   echo "🏁 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
+  local tv="v2.9.2"; [[ -f "$HOME/.domcheck/VERSION" ]] && tv="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
+  echo "🌐 M1K3-DomCheck ${tv} · Abfrageergebnisse unter Vorbehalt!" >> "$testlog"
   _DOMCHK_LAST_LOG="$testlog"
 }
 
@@ -832,6 +834,8 @@ _domchk_run() {
         return $?
     fi
     _DOMCHK_LAST_LOG=""
+    local cmd_tag="${fn#_domchk_}"
+    cmd_tag="${cmd_tag%_core}"
     local no_log=false hide_belegt_file=false args=()
     for a in "$@"; do
         case "$a" in
@@ -841,7 +845,7 @@ _domchk_run() {
         esac
     done
     local outdir="$HOME/_/DomCheck"
-    local logfile="${outdir}/verlauf_$(/bin/date +"%Y-%m-%d_%H-%M-%S").log"
+    local logfile="${outdir}/verlauf_${cmd_tag}_$(/bin/date +"%Y-%m-%d_%H-%M-%S").log"
     [ "$no_log" = false ] && mkdir -p "$outdir"
     local rc=0
     _DOMCHK_NESTED=1 "$fn" "${args[@]}" | while IFS= read -r line; do
@@ -856,6 +860,9 @@ _domchk_run() {
         fi
     done || rc=$?
     if [ "$no_log" = false ] && [ -s "$logfile" ]; then
+        local v="v2.9.2"
+        [[ -f "$HOME/.domcheck/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domcheck/VERSION")"
+        printf "🌐 M1K3-DomCheck %s · Abfrageergebnisse unter Vorbehalt!\n" "$v" >> "$logfile"
         _DOMCHK_LAST_LOG="$logfile"
     fi
     _domchk_footer

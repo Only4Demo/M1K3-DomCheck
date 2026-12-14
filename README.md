@@ -67,7 +67,7 @@ domchk-update
 13. **domchk-update [/pfad | --github | -Github]** – Aktualisiert `~/.domcheck/` lokal/vom NAS oder von GitHub.
 14. **domchk-release <version> [nachricht]** – *(Entwicklungs-Mac)* Aktualisiert Version/Doku, pusht zu GitHub und archiviert auf dem NAS.
 15. **domchk-fav <add|list|check|del|clear> [domain ...]** – Verwaltet deine dauerhafte Domain-Merkliste (`~/.domcheck/favorites.txt`) und prüft sie auf Wunsch erneut.
-16. **domchk-test** – Führt einen automatisierten Selbsttest aller Befehle durch und speichert das Ergebnis in `~/_/DomCheck/testlauf_YYYY-MM-DD_HH-MM-SS.log`.
+16. **domchk-test** – Führt einen automatisierten Selbsttest aller Befehle durch und speichert das Ergebnis in `~/_/DomCheck/testlauf_test_YYYY-MM-DD_HH-MM-SS.log`.
 17. **domchk-help** – Zeigt die farbige Befehlsübersicht im Terminal.
 
-> **Globale Parameter & Auto-Protokollierung:** Alle Domain-Meldungen (`✅ FREI`, `❌ BELEGT`, `⚠️`, `❓`) werden automatisch in `~/_/DomCheck/verlauf_YYYY-MM-DD_HH-MM-SS.log` protokolliert. Mit **`--belegt`** (`-Belegt`) werden `BELEGT`-Meldungen nur in der Protokolldatei ausgeblendet (im Terminal bleiben alle Meldungen sichtbar), mit **`--nolog`** (`-NoLog`) wird die Datei-Protokollierung deaktiviert.
+> **Globale Parameter & Auto-Protokollierung:** Alle Domain-Meldungen (`✅ FREI`, `❌ BELEGT`, `⚠️`, `❓`) werden automatisch in `~/_/DomCheck/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log` protokolliert. Mit **`--belegt`** (`-Belegt`) werden `BELEGT`-Meldungen nur in der Protokolldatei ausgeblendet (im Terminal bleiben alle Meldungen sichtbar), mit **`--nolog`** (`-NoLog`) wird die Datei-Protokollierung deaktiviert.
