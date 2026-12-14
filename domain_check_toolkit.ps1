@@ -54,7 +54,7 @@ function Invoke-domchkdeCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domchk-de <domain1[.de]> [domain2 ...]"; return }
     $idn = New-Object System.Globalization.IdnMapping
-    $favFile = Join-Path $dir "favorites.txt"; if (-not (Test-Path $favFile)) { New-Item -ItemType File -Path $favFile -Force | Out-Null }
+    $favFile = Join-Path (Join-Path $HOME ".domcheck") "favorites.txt"
     $headers = @{ "Accept" = "application/rdap+json, application/json" }
     foreach ($d in $Domains) {
         $domain = $d.ToLower().Trim()
