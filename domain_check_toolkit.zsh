@@ -653,7 +653,8 @@ for x in sorted(sel): print(x)
 
 # 8b. Favoriten-Merkliste (domchk-fav)
 _domchk_fav_core() {
-  local favfile="$HOME/.domcheck/favorites.txt"; mkdir -p "$HOME/.domcheck"; touch "$favfile"
+  local favfile="$HOME/.domcheck/favorites.txt"; mkdir -p "$HOME/.domcheck"
+  rm -f "$HOME/.domcheck/PROMPT_FORTSETZUNG.md" "$HOME/.domcheck/PROMPT_FORTSETZUNGS.md"; touch "$favfile"
   local sub="${1:-list}"
   case "$sub" in
     add) shift; [ $# -eq 0 ] && echo "Verwendung: domchk-fav add <domain.tld> [...]" && return 1

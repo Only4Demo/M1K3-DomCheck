@@ -6,7 +6,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET_DIR="$HOME/.domcheck"
 
 echo "🧹 Bereinige alte Dateien, Ordner und Shell-Einträge..."
-mkdir -p "$TARGET_DIR" "$HOME/_/DomCheck"
+mkdir -p "$TARGET_DIR"
+rm -f "$TARGET_DIR/PROMPT_FORTSETZUNG.md" "$TARGET_DIR/PROMPT_FORTSETZUNGS.md" "$HOME/.domcheck/PROMPT_FORTSETZUNG.md" "$HOME/.domcheck/PROMPT_FORTSETZUNGS.md" "$HOME/_/DomCheck"
 rm -f "$TARGET_DIR"/checkdom*.zsh "$TARGET_DIR"/domcheck*.zsh
 
 cp -f "$SCRIPT_DIR"/*.zsh "$SCRIPT_DIR"/*.bash "$SCRIPT_DIR"/*.md "$SCRIPT_DIR"/*.txt "$SCRIPT_DIR"/VERSION "$SCRIPT_DIR"/install.sh "$TARGET_DIR/" 2>/dev/null || true
