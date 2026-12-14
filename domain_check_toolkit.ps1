@@ -683,7 +683,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomCheck"
 
     Write-TestLog "🧪 Starte M1K3-DomCheck Selbsttest ($ts · Basis: $baseName)..."
     Invoke-SingleTest "domchk-de ($baseName.de)" { Invoke-domchkdeCore "$baseName.de" }
-    Invoke-SingleTest "domchk-all (meinefirma.pl & mike.ag)" { Invoke-domchkallCore "meinefirma.pl" "mike.ag" }
+    Invoke-SingleTest "domchk-all ($baseName.pl & mike.ag)\" { Invoke-domchkallCore @(\"$baseName.pl\", \"mike.ag\") }
     Invoke-SingleTest "domchk-set (Standard-Set: $baseName)" { Invoke-domchksetCore $baseName }
     Invoke-SingleTest "domchk-info ($baseName.de)" { Invoke-domchkinfoCore "$baseName.de" }
     Invoke-SingleTest "domchk-price (de com ag)" { Invoke-domchkpriceCore "de" "com" "ag" }
