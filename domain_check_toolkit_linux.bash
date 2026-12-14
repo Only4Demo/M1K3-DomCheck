@@ -793,10 +793,10 @@ _domchk_test_core() {
     echo "" | tee -a "$testlog"
     echo "▶ TEST: $label" | tee -a "$testlog"
     if _DOMCHK_NESTED=1 "$@" >> "$testlog" 2>&1; then
-      echo "   ✔ OK: $label" | tee -a "$testlog"
+      echo "   🟢 OK: $label" | tee -a "$testlog"
       ((ok++))
     else
-      echo "   ✖ FEHLER: $label" | tee -a "$testlog"
+      echo "   🔴 FEHLER: $label" | tee -a "$testlog"
       ((fail++))
     fi
   }
@@ -807,9 +807,9 @@ _domchk_test_core() {
   _run_t "domchk-info (meinefirma.de)" _domchk_info_core meinefirma.de
   _run_t "domchk-price (de com ag)" _domchk_price_core de com ag
   _run_t "domchk-dns (meinefirma.de)" _domchk_dns_core meinefirma.de
-  _run_t "domchk-combo (m1k3,demo + test)" _domchk_combo_core "m1k3,demo" "test" ""
-  _run_t "domchk-th (m1k3t)" _domchk_th_core "m1k3t" "" ""
-  _run_t "domchk-gen (--icao 3)" _domchk_gen_core --icao 3
+  _run_t "domchk-combo (m1k3,demo + test.li)" _domchk_combo_core "m1k3,demo" "test" "li"
+  _run_t "domchk-th (m1k3t + z.li)" _domchk_th_core "m1k3t" "z" "li"
+  _run_t "domchk-gen (--icao 4 2)" _domchk_gen_core --icao 4 2
   _run_t "domchk-fav (add/list/del)" bash -c 'source "$HOME/.domcheck/domain_check_toolkit.bash" 2>/dev/null || true; domchk-fav add test-selfcheck-xyz.li --nolog && domchk-fav list --nolog && domchk-fav del test-selfcheck-xyz.li --nolog'
   _run_t "domchk-help" _domchk_help_core
 

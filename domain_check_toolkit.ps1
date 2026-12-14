@@ -672,9 +672,9 @@ function Invoke-domchktestCore {
         try {
             $out = & $Sb 6>&1 | Out-String
             if ($out.Trim()) { Add-Content -Path $testLog -Value $out.TrimEnd() -Encoding UTF8 }
-            Write-TestLog "   ✔ OK: $Label"; $script:TestOk++
+            Write-TestLog "   🟢 OK: $Label"; $script:TestOk++
         } catch {
-            Add-Content -Path $testLog -Value "$_"; Write-TestLog "   ✖ FEHLER: $Label"; $script:TestFail++
+            Add-Content -Path $testLog -Value "$_"; Write-TestLog "   🔴 FEHLER: $Label"; $script:TestFail++
         }
     }
 
@@ -685,9 +685,9 @@ function Invoke-domchktestCore {
     Invoke-SingleTest "domchk-info (meinefirma.de)" { Invoke-domchkinfoCore "meinefirma.de" }
     Invoke-SingleTest "domchk-price (de com ag)" { Invoke-domchkpriceCore "de" "com" "ag" }
     Invoke-SingleTest "domchk-dns (meinefirma.de)" { Invoke-domchkdnsCore "meinefirma.de" }
-    Invoke-SingleTest "domchk-combo (m1k3,demo + test)" { Invoke-domchkcomboCore "m1k3,demo" "test" "" }
-    Invoke-SingleTest "domchk-th (m1k3t)" { Invoke-domchkthCore "m1k3t" "" "" }
-    Invoke-SingleTest "domchk-gen (-Icao 3)" { Invoke-domchkgenCore -Icao -Count 3 -Check }
+    Invoke-SingleTest "domchk-combo (m1k3,demo + test.li)" { Invoke-domchkcomboCore "m1k3,demo" "test" "li" }
+    Invoke-SingleTest "domchk-th (m1k3t + z.li)" { Invoke-domchkthCore "m1k3t" "z" "li" }
+    Invoke-SingleTest "domchk-gen (-Icao 4 2)" { Invoke-domchkgenCore -Length 4 -Count 2 -Icao }
     Invoke-SingleTest "domchk-fav (add/list/del)" { Invoke-domchkfavCore "add" "test-selfcheck-xyz.li"; Invoke-domchkfavCore "list"; Invoke-domchkfavCore "del" "test-selfcheck-xyz.li" }
     Invoke-SingleTest "domchk-help" { Invoke-domchkhelpCore }
 
