@@ -677,7 +677,11 @@ $outDir = Join-Path $env:USERPROFILE "_\DomCheck"
             if ($out.Trim()) { Add-Content -Path $testLog -Value $out.TrimEnd() -Encoding UTF8 }
             Write-TestLog "   🟢 OK: $Label"; $script:TestOk++
         } catch {
-            Add-Content -Path $testLog -Value "$_"; Write-TestLog "   🔴 FEHLER: $Label"; $script:TestFail++
+            $errMsg = $_.ToString()
+            Add-Content -Path $testLog -Value $errMsg
+            Write-TestLog "   🔴 FEHLER: $Label"
+            ($errMsg -split "`r?`n") | ForEach-Object { Write-Host "      │ $_" -ForegroundColor Red }
+            $script:TestFail++
         }
     }
 

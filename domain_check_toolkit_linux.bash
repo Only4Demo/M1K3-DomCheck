@@ -423,7 +423,7 @@ try:
             days = (not_after - datetime.now(timezone.utc)).days
             icon = "✅" if days >= 14 else ("⚠️" if days >= 0 else "❌")
             print(f"   SSL-Status:   {icon} Gültig bis {not_after.strftime('%Y-%m-%d')} ({days} Tage) | Aussteller: {org}")
-except ssl.SSLCertVerificatiov2.9.19rror as e:
+except ssl.SSLCertVerificationError as e:
     print(f"   SSL-Status:   ❌ Zertifikatsfehler ({e.verify_message})")
 except Exception:
     print("   SSL-Status:   — Kein HTTPS/Port 443 erreichbar")
@@ -829,11 +829,15 @@ local outdir="$HOME/_/DomCheck"
     local label="$1"; shift
     echo "" | tee -a "$testlog"
     echo "▶ TEST: $label" | tee -a "$testlog"
-    if _DOMCHK_NESTED=1 "$@" >> "$testlog" 2>&1; then
+    local _tout
+    if _tout=$(_DOMCHK_NESTED=1 "$@" 2>&1); then
+      [ -n "$_tout" ] && printf "%s\n" "$_tout" >> "$testlog"
       echo "   🟢 OK: $label" | tee -a "$testlog"
       ((ok++))
     else
+      [ -n "$_tout" ] && printf "%s\n" "$_tout" >> "$testlog"
       echo "   🔴 FEHLER: $label" | tee -a "$testlog"
+      [ -n "$_tout" ] && printf "%s\n" "$_tout" | sed 's/^/      │ /'
       ((fail++))
     fi
   }
