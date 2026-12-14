@@ -674,7 +674,7 @@ for x in sorted(sel): print(x)
     echo "🇩🇪 ${actual} generierte Einträge (${len_label}):"
     for item in "${items[@]}"; do echo "   $item"; echo "$item" >> "$listfile"; done
     echo "💾 Wortliste gespeichert unter: ${listfile}"
-    if [ -t 0 ]; then
+    if [ -t 0 ] && [ "${_DOMCHK_NESTED:-0}" != "1" ]; then
       printf "
 ❓ Möchtest du die %d generierten Namen jetzt mit domchk-set (Standard-Set) prüfen? [j/N]: " "$actual"
       local ans=""; read -r ans
