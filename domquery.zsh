@@ -982,7 +982,7 @@ _domq_check_update_hint() {
   fi
   if [ -f "$cache" ]; then
     local lat; lat=$(cat "$cache" 2>/dev/null | tr -d '[:space:]')
-    local cur; cur=$(_domq_ver)
+    local cur; cur=$(_domq_version)
     if [ -n "$lat" ] && [ "$lat" != "$cur" ] && [ "$(printf '%s\n%s\n' "$cur" "$lat" | sort -V | tail -n 1)" = "$lat" ]; then
       printf "💡 Neue Version %s verfügbar! Aktualisieren mit: domq-update --github\n" "$lat"
     fi
