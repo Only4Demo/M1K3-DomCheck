@@ -552,7 +552,7 @@ function Invoke-domquninstallCore {
     param([switch]$Purge)
     $uninst = Join-Path $HOME ".domquery\uninstall.ps1"
     if (Test-Path $uninst) {
-        if ($Purge) { $ans = Read-Host "⚠️  Wirklich ALLE Verlaufs- & Exportdateien unter ~\_\DomQuery unwiderruflich löschen? [j/N]"; if ($ans -match "^(?i)[jy]\$") { & $uninst -Purge } else { Write-Host "ℹ️  Purge abgebrochen – Logs unter ~\_\DomQuery bleiben erhalten."; & $uninst } } else { & $uninst }
+        if ($Purge) { $ans = Read-Host "⚠️  Wirklich ALLE Verlaufs- & Exportdateien unter ~\_\DomQuery unwiderruflich löschen? [j/N]"; if ($ans.Trim().ToLower() -in @("j","y")) { & $uninst -Purge } else { Write-Host "ℹ️  Purge abgebrochen – Logs unter ~\_\DomQuery bleiben erhalten."; & $uninst } } else { & $uninst }
     } else {
         Remove-Item (Join-Path $HOME ".domquery") -Recurse -Force -ErrorAction SilentlyContinue
         Get-ChildItem Function:\domq-* -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
