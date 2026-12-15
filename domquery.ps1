@@ -284,7 +284,10 @@ function Invoke-domqfileCore {
     $ts = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
     $outFile = Join-Path (Get-DomCheckOutDir) "freie_aus_liste_${ts}.txt"
     Write-Host "`r🔍 Starte Prüfung von $count Domain(s) (aus $rawLines Zeilen, $dups Duplikate entfernt, in '$(Split-Path $FilePath -Leaf)') ...          "
+    $wIdx = 0
     foreach ($d in $domains) {
+        if ($wIdx -gt 0) { Write-Host ("─" * 70) }
+        $wIdx++
         $current++; $domain = if ($d -notmatch '\.') { "$d.de" } else { $d }
         Write-Host -NoNewline "`r⏳ [$current/$count] Prüfe $domain (Frei bisher: $found)...   "
         $res = (domq-all $domain 6>&1 | Out-String).Trim()
@@ -590,7 +593,8 @@ function Invoke-domqhelpCore {
         @("18. ", "domq-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domq-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
         @("19. ", "domq-uninstall", " [-Purge]", "domq-uninstall -Purge"),
         @("20. ", "domq-update", " [C:\Pfad | -Github]", "domq-update"),
-        @("20. ", "domq-version", "", "domq-version")
+        @("20. ", "domq-version", "", "domq-version"),
+        @("21. ", "domq-whois", " <domain1.tld> [domain2 ...] [-Raw]", "domq-whois domquery.de github.com")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
@@ -762,6 +766,75 @@ function Invoke-domqinfoCore {
     }
 }
 
+
+function Invoke-domqwhoisCore {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $rawMode = $false; $domains = @()
+    foreach ($a in $ArgsList) {
+        if ($a -match '^(?i)--?raw$') { $rawMode = $true }
+        elseif ($a) { $domains += $a }
+    }
+    if ($domains.Count -eq 0) { Write-Host "Verwendung: domq-whois <domain1.tld> [domain2 ...] [-Raw]"; return }
+    $idn = New-Object System.Globalization.IdnMapping
+    $wIdx = 0
+    foreach ($d in $domains) {
+        if ($wIdx -gt 0) { Write-Host ("─" * 70) }
+        $wIdx++
+        $dom = ($d.ToLower().Trim() -replace '^https?://', '' -replace '/.*$', '' -replace '^www\.', '')
+        if ($dom -notmatch '\.') { $dom = "$dom.de" }
+        $ace = $idn.GetAscii($dom)
+        $tld = $ace.Split('.')[-1]
+        $wh = switch ($tld) {
+            "de" { "whois.denic.de" }
+            "eu" { "whois.eu" }
+            "com" { "https://verisign-grs.com" }
+            "net" { "https://verisign-grs.com" }
+            "org" { "whois.pir.org" }
+            "io" { "whois.nic.io" }
+            "ai" { "whois.nic.ai" }
+            "at" { "whois.nic.at" }
+            "ch" { "whois.nic.ch" }
+            "li" { "whois.nic.li" }
+            "nl" { "whois.domain-registry.nl" }
+            default { "whois.iana.org" }
+        }
+        Write-Host "📜 WHOIS-Abfrage für ${dom} ($wh):"
+        try {
+            $tcp = New-Object System.Net.Sockets.TcpClient
+            $iar = $tcp.BeginConnect($wh, 43, $null, $null)
+            if (-not $iar.AsyncWaitHandle.WaitOne(5000, $false)) { $tcp.Close(); throw "Timeout" }
+            $tcp.EndConnect($iar)
+            $stream = $tcp.GetStream()
+            $writer = New-Object System.IO.StreamWriter($stream)
+            $writer.NewLine = "`r`n"
+            $query = if ($tld -eq "de") { "-T dn,ace $ace" } else { $ace }
+            $writer.WriteLine($query)
+            $writer.Flush()
+            $reader = New-Object System.IO.StreamReader($stream)
+            $wOut = $reader.ReadToEnd()
+            $tcp.Close()
+            if ($rawMode) {
+                Write-Host $wOut
+            } else {
+                $lines = @($wOut -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -notmatch '^(%|#|>>>|NOTICE:|TERMS OF USE:)' })
+                if ($lines -match '(?i)^(no match|not found|no entries found|nothing found|domain not found|status:\s*(free|available)|is free)') {
+                    Write-Host "   Status:       ✅ Domain ist FREI (kein WHOIS-Eintrag)"
+                } else {
+                    $matched = @($lines | Where-Object { $_ -match '^(?i)(Domain Name|Domain|Registrar|Creation Date|Created|Registered|Updated Date|Changed|Registry Expiry Date|Expiry Date|Expiration Date|Domain Status|Status|Name Server|Nserver|DNSSEC|Holder)\s*:' })
+                    if ($matched.Count -gt 0) {
+                        $matched | Select-Object -First 20 | ForEach-Object { Write-Host "   $_" }
+                    } else {
+                        $lines | Select-Object -First 15 | ForEach-Object { Write-Host "   $_" }
+                    }
+                }
+            }
+        } catch {
+            Write-Host "   ⚠️  Port-43 WHOIS fehlgeschlagen – nutze RDAP-Fallback:"
+            Invoke-domqinfoCore $dom
+        }
+    }
+}
+
 function Invoke-domqcomboCore {
     param([string]$List1, [string]$List2, [string]$Tld, [switch]$All)
     if (-not $List1 -or -not $List2 -or -not $Tld) { Write-Host 'Verwendung: domq-combo "w1,w2" "w3,w4" "tld" [-All]'; return }
@@ -818,6 +891,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-all ($baseName.pl & mike.ag)" { Invoke-domqallCore @("$baseName.pl", "mike.ag") }
     Invoke-SingleTest "domq-set (Standard-Set: $baseName)" { Invoke-domqsetCore $baseName }
     Invoke-SingleTest "domq-info ($baseName.de)" { Invoke-domqinfoCore "$baseName.de" }
+    Invoke-SingleTest "domq-whois ($baseName.de)" { Invoke-domqwhoisCore "$baseName.de" }
     Invoke-SingleTest "domq-price (de com ag)" { Invoke-domqpriceCore "de" "com" "ag" }
     Invoke-SingleTest "domq-dns ($baseName.de)" { Invoke-domqdnsCore "$baseName.de" }
     Invoke-SingleTest "domq-combo (m1k3,demo + test.li)" { Invoke-domqcomboCore "m1k3,demo" "test" "li" }
@@ -924,6 +998,7 @@ function domq-de      { Invoke-DomQRun ${function:Invoke-domqdeCore} $args "de" 
 function domq-all     { Invoke-DomQRun ${function:Invoke-domqallCore} $args "all" }
 function domq-set     { Invoke-DomQRun ${function:Invoke-domqsetCore} $args "set" }
 function domq-info    { Invoke-DomQRun ${function:Invoke-domqinfoCore} $args "info" }
+function domq-whois   { Invoke-DomQRun ${function:Invoke-domqwhoisCore} $args "whois" }
 function domq-price   { Invoke-DomQRun ${function:Invoke-domqpriceCore} $args "price" }
 function domq-dns     { Invoke-DomQRun ${function:Invoke-domqdnsCore} $args "dns" }
 function domq-combo   { Invoke-DomQRun ${function:Invoke-domqcomboCore} $args "combo" }

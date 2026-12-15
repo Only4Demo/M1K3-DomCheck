@@ -610,7 +610,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ M1K3-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -641,6 +641,7 @@ _domq_help_core() {
   printf "18. ${c}domq-uninstall${r} [--purge]\n    Beispiel:  ${y}domq-uninstall --purge${r}\n"
   printf "19. ${c}domq-update${r} [/pfad | --github]\n    Beispiel:  ${y}domq-update${r}\n"
   printf "20. ${c}domq-version${r}\n    Beispiel:  ${y}domq-version${r}\n"
+  printf "21. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n"
   echo "======================================================================"
   printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht.${r}\n"
 }
@@ -885,6 +886,83 @@ if ns: print("   Nameserver:  ", ", ".join(ns))
     done
 }
 
+
+# 11b. Klassischer WHOIS & RDAP-Lookup (domq-whois)
+_domq_whois_core() {
+  if [ $# -eq 0 ]; then
+    echo "Verwendung: domq-whois <domain1.tld> [domain2 ...] [--raw]"
+    return 1
+  fi
+  local raw_mode=false domains=()
+  for a in "$@"; do
+    case "$a" in
+      --raw|-raw) raw_mode=true ;;
+      *) domains+=("$a") ;;
+    esac
+  done
+  if [ ${#domains[@]} -eq 0 ]; then
+    echo "Verwendung: domq-whois <domain1.tld> [domain2 ...] [--raw]"
+    return 1
+  fi
+  local _w_idx=0
+  for d in "${domains[@]}"; do
+    [ "$_w_idx" -gt 0 ] && echo "──────────────────────────────────────────────────────────────────────"
+    _w_idx=$((_w_idx + 1))
+    local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | sed -E 's|^https?://||; s|/.*$||; s|^www\.||' | xargs)
+    [[ "$dom" != *.* ]] && dom="${dom}.de"
+    local ace="$dom"
+    if command -v idn2 >/dev/null 2>&1; then ace=$(idn2 "$dom" 2>/dev/null || echo "$dom"); fi
+    echo "📜 WHOIS-Abfrage für ${dom}:"
+    local w_out=""
+    if command -v whois >/dev/null 2>&1; then
+      w_out=$(whois "$ace" 2>/dev/null || true)
+    fi
+    if [ -n "$w_out" ]; then
+      if [ "$raw_mode" = true ]; then
+        printf "%s\n" "$w_out"
+      else
+        python3 - "$dom" "$w_out" << 'WPY'
+import sys, re
+dom, raw = sys.argv[1], sys.argv[2]
+raw_clean = raw
+for marker in ("\nDomain Name:", "\nDomain:", "\ndomain:"):
+    idx = raw.rfind(marker)
+    if idx != -1 and "IANA WHOIS" in raw[:idx]:
+        raw_clean = raw[idx+1:]
+        break
+lines = [l.strip() for l in raw_clean.splitlines() if l.strip() and not l.strip().startswith(("%", "#", ">>>", "NOTICE:", "TERMS OF USE:"))]
+if any(re.search(r"(?i)^(no match|not found|no entries found|nothing found|domain not found|status:\s*(free|available)|is free)", l) for l in lines):
+    print("   Status:       ✅ Domain ist FREI (kein WHOIS-Eintrag)")
+    sys.exit(0)
+keys = re.compile(r"^(Domain Name|Domain|Registrar|Registrar IANA ID|Registrar Abuse Contact Email|Creation Date|Created|Registered|Updated Date|Last Updated|Changed|Registry Expiry Date|Registrar Registration Expiration Date|Expiry Date|Expiration Date|Paid-till|Domain Status|Status|Name Server|Nserver|DNSSEC|Holder|Registrant Organization|Registrant Country)\s*:", re.I)
+matched = [l for l in lines if keys.match(l)]
+if matched:
+    for m in matched[:22]:
+        k, _, v = m.partition(":")
+        print(f"   {k.strip()+':':<16} {v.strip()}")
+else:
+    for l in lines[:18]:
+        print(f"   {l}")
+WPY
+      fi
+    else
+      local url="https://rdap.org"
+      [[ "$ace" == *.de ]] && url="https://denic.de"
+      local tmp=$(mktemp)
+      local code=$(curl -sS -L -H "Accept: application/rdap+json" -w "%{http_code}" -o "$tmp" "$url")
+      if [[ "$code" == "404" ]]; then
+        echo "   Status:       ✅ Domain ist FREI (RDAP-Fallback)"
+      elif [[ "$code" == "200" ]]; then
+        echo "   Hinweis:      ℹ️  Kein CLI-'whois' verfügbar – nutze RDAP-Fallback:"
+        _domq_info_core "$dom" | tail -n +2
+      else
+        echo "   Status:       ⚠️  Weder WHOIS noch RDAP verfügbar (HTTP $code)"
+      fi
+      rm -f "$tmp"
+    fi
+  done
+}
+
 _domq_combo_core() {
   if [ $# -lt 3 ]; then
     echo "Verwendung: domq-combo \"<wort1,wort2>\" \"<wort3,wort4>\" \"<tld>\" [--all]"
@@ -959,6 +1037,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-all (${base_name}.pl & mike.ag)" _domq_all_core ${base_name}.pl mike.ag
   _run_t "domq-set (Standard-Set: ${base_name})" _domq_set_core ${base_name}
   _run_t "domq-info (${base_name}.de)" _domq_info_core ${base_name}.de
+  _run_t "domq-whois (${base_name}.de)" _domq_whois_core ${base_name}.de
   _run_t "domq-price (de com ag)" _domq_price_core de com ag
   _run_t "domq-dns (${base_name}.de)" _domq_dns_core ${base_name}.de
   _run_t "domq-combo (m1k3,demo + test.li)" _domq_combo_core "m1k3,demo" "test" "li"
@@ -1068,6 +1147,7 @@ domq-de()      { _domq_run _domq_de_core "$@"; }
 domq-all()     { _domq_run _domq_all_core "$@"; }
 domq-set()     { _domq_run _domq_set_core "$@"; }
 domq-info()    { _domq_run _domq_info_core "$@"; }
+domq-whois()   { _domq_run _domq_whois_core "$@"; }
 domq-price()   { _domq_run _domq_price_core "$@"; }
 domq-dns()     { _domq_run _domq_dns_core "$@"; }
 domq-combo()   { _domq_run _domq_combo_core "$@"; }
