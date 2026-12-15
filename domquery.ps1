@@ -333,7 +333,7 @@ function Invoke-domqupdateCore {
         Expand-Archive -Path $zip -DestinationPath $ext -Force
         & (Join-Path $ext "M1K3-DomQuery-main\install.ps1")
         . $PROFILE
-        . (Join-Path $env:USERPROFILE ".domcheck\domquery.ps1"); Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
+        . (Join-Path $env:USERPROFILE ".domquery\domquery.ps1"); Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
         return
     }
     if (-not $SourceDir -and (Test-Path $SourceFile)) {
@@ -345,7 +345,7 @@ function Invoke-domqupdateCore {
     }
     & (Join-Path $SourceDir "install.ps1")
     . $PROFILE
-    . (Join-Path $env:USERPROFILE ".domcheck\domquery.ps1"); Write-Host "🔄 Lokales/NAS-Update erfolgreich eingespielt!"
+    . (Join-Path $env:USERPROFILE ".domquery\domquery.ps1"); Write-Host "🔄 Lokales/NAS-Update erfolgreich eingespielt!"
 }
 
 
