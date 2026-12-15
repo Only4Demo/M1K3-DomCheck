@@ -1248,3 +1248,41 @@ domq-uninstall() { _domq_uninstall_core "$@"; }
 domq-update()  { local rc=0; _DOMQ_NESTED=1 _domq_update_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-release() { local rc=0; _DOMQ_NESTED=1 _domq_release_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-help()    { local rc=0; _DOMQ_NESTED=1 _domq_help_core "$@" || rc=$?; _domq_footer; return $rc; }
+
+
+domq-check() {
+  local name="${1:-}"
+  if [[ -z "$name" ]]; then
+    echo -e "${C_YELLOW}Verwendung: domq-check <wunschname>${C_RESET}"
+    return 1
+  fi
+  name="${name%%.*}"
+  echo -e "══════════════════════════════════════════════════════════════════════"
+  echo -e "🔎 ALL-IN-ONE VORAB-CHECK FÜR: ${C_BOLD}${name}${C_RESET}"
+  echo -e "══════════════════════════════════════════════════════════════════════"
+  domq-set --dach "$name" --nolog
+  domq-price de at ch eu com --nolog
+  domq-dns "${name}.de" --nolog
+  domq-dpma "$name" --all --nolog
+}
+
+
+if [[ -n "${ZSH_VERSION:-}" ]]; then
+  _domq_zsh_complete() {
+    local -a cmds flags
+    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version domq-whois)
+    flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --raw --word --real --check --github --purge)
+    if (( CURRENT == 2 )); then
+      compadd -a cmds
+    else
+      compadd -a flags
+    fi
+  }
+  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version domq-whois 2>/dev/null
+elif [[ -n "${BASH_VERSION:-}" ]]; then
+  _domq_bash_complete() {
+    local cur="${COMP_WORDS[COMP_CWORD]}"
+    COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --raw --word --real --check --github --purge" -- "$cur"))
+  }
+  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version domq-whois 2>/dev/null
+fi

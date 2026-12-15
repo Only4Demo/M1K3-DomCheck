@@ -1052,3 +1052,21 @@ function domq-rollback  { Invoke-DomQRun ${function:Invoke-domqrollbackCore} $ar
 function domq-uninstall { Invoke-domquninstallCore @args }
 function domq-update  { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqupdateCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
 function domq-help    { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqhelpCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
+
+
+function domq-check {
+  param([string]$Name)
+  if ([string]::IsNullOrWhiteSpace($Name)) { Write-Host "Verwendung: domq-check <Wunschname>" -ForegroundColor Yellow; return }
+  $base = $Name.Split('.')[0]
+  Write-Host "======================================================================" -ForegroundColor DarkGray
+  Write-Host "ALL-IN-ONE VORAB-CHECK FUER: $base" -ForegroundColor White
+  Write-Host "======================================================================" -ForegroundColor DarkGray
+  domq-set -Dach $base -NoLog
+  domq-price de at ch eu com -NoLog
+  domq-dns "$base.de" -NoLog
+  domq-dpma $base -All -NoLog
+}
+Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-info,domq-price,domq-release,domq-rollback,domq-set,domq-test,domq-th,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
+  param($cmd, $ast, $word)
+  @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Belegt','-NoLog','-Raw','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
+}
