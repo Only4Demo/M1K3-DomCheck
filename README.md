@@ -9,7 +9,7 @@ Zentrale Installation unter `~/.domquery/` (bzw. `%USERPROFILE%\.domquery\`) mit
 
 Kompatibel mit:
 * **macOS:** Zsh (`/bin/zsh`), Apple-Bash 3.2 (`/bin/bash`), Homebrew (`brew`) & MacPorts (`port`)
-* **Linux:** Ubuntu, Debian, Linux Mint, Mageia & Kali Linux
+* **Linux:** Ubuntu, Debian, Linux Mint, Mageia & Kali Linux *(für `.eu` ggf. `sudo apt install whois`)*
 * **Windows:** PowerShell 5.1 & PowerShell 7+ (nativ ohne Zusatztools)
 
 ---
