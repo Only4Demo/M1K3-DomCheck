@@ -499,25 +499,37 @@ function domq-export {
 
 function Invoke-domqdpmaCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
-    $openBrowser = $false; $terms = @()
+    $openBrowser = $false; $sDE = $false; $sEU = $false; $sIR = $false; $terms = @()
     foreach ($a in $ArgsList) {
-        if ($a -match '^(-Open|--open)$') { $openBrowser = $true }
+        if ($a -match '^(?i)--?open$') { $openBrowser = $true }
+        elseif ($a -match '^(?i)--?de$') { $sDE = $true }
+        elseif ($a -match '^(?i)--?eu$') { $sEU = $true }
+        elseif ($a -match '^(?i)--?ir$') { $sIR = $true }
+        elseif ($a -match '^(?i)--?all$') { $sDE = $true; $sEU = $true; $sIR = $true }
         elseif ($a) { $terms += $a }
     }
-    if ($terms.Count -eq 0) { Write-Host "Verwendung: domq-dpma <marke1> [marke2 ...] [-Open]"; return }
-    foreach ($raw in $terms) {
-        $term = ($raw -split '\.')[0]
+    if ($terms.Count -eq 0) { Write-Host "Verwendung: domq-dpma <marke1> [marke2 ...] [-DE|-EU|-IR|-ALL] [-Open]"; return }
+    if (-not ($sDE -or $sEU -or $sIR)) { $sDE = $true; $sEU = $true; $sIR = $true }
+    $idx = 0
+    foreach ($rawTerm in $terms) {
+        if ($idx -gt 0) { Write-Host ("─" * 70) }
+        $idx++
+        $term = ($rawTerm -split '\.')[0]
         $enc = [System.Uri]::EscapeDataString($term)
-        $uDpma  = "https://dpma.de"
-        $uEuipo = "https://europa.eu"
-        $uWipo  = "https://wipo.int"
-        Write-Host "⚖️  Markenrecherche für '$term':" -ForegroundColor Cyan
-        Write-Host "   🇩🇪 DPMA (DE):   $uDpma"
-        Write-Host "   🇪🇺 EUIPO (EU):  $uEuipo"
-        Write-Host "   🌍 WIPO (Int.): $uWipo"
+        $uDE = "https://register.dpma.de/DPMAregister/marke/basis"
+        $uEU = "https://euipo.europa.eu/eSearch/#basic/1+1+1+1/100+100+100+100/$enc"
+        $uIR = "https://www3.wipo.int/madrid/monitor/en/"
+        $urls = @()
+        Write-Host "⚖️  Markenrecherche für '$term':"
+        if ($sDE) { Write-Host "   🇩🇪 DPMA (DE):          $uDE  (Begriff: $term)"; $urls += $uDE }
+        if ($sEU) { Write-Host "   🇪🇺 EUIPO (EU):         $uEU"; $urls += $uEU }
+        if ($sIR) { Write-Host "   🌍 WIPO (IR/Int.):     $uIR"; $urls += $uIR }
+        if ($sDE -and $terms.Count -eq 1) {
+            try { Set-Clipboard -Value $term; Write-Host "   📋 '$term' wurde für DPMA in die Zwischenablage kopiert (Strg+V)." } catch {}
+        }
         if ($openBrowser) {
-            Start-Process $uDpma; Start-Process $uEuipo
-            Write-Host "   🌐 Recherche-Links im Standardbrowser geöffnet." -ForegroundColor Green
+            foreach ($u in $urls) { Start-Process $u }
+            Write-Host "   🌐 $($urls.Count) Recherche-Tab(s) im Standardbrowser geöffnet."
         }
     }
 }

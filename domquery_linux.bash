@@ -513,32 +513,63 @@ PYEOF
 }
 
 _domq_dpma_core() {
-  local open_browser=false terms=()
+  local open_browser=false scope_de=false scope_eu=false scope_ir=false terms=()
   while [ $# -gt 0 ]; do
     case "$1" in
-      --open) open_browser=true ;;
+      --open|-open|-Open) open_browser=true ;;
+      --de|-de|-DE) scope_de=true ;;
+      --eu|-eu|-EU) scope_eu=true ;;
+      --ir|-ir|-IR) scope_ir=true ;;
+      --all|-all|-ALL) scope_de=true; scope_eu=true; scope_ir=true ;;
       *) terms+=("$1") ;;
     esac
     shift
   done
   if [ ${#terms[@]} -eq 0 ]; then
-    echo "Verwendung: domq-dpma <marke1> [marke2 ...] [--open]"
+    echo "Verwendung: domq-dpma <marke1> [marke2 ...] [--de|--eu|--ir|--all] [--open]"
     return 1
   fi
+  if [ "$scope_de" = false ] && [ "$scope_eu" = false ] && [ "$scope_ir" = false ]; then
+    scope_de=true; scope_eu=true; scope_ir=true
+  fi
+  local _idx=0
   for raw_term in "${terms[@]}"; do
+    [ "$_idx" -gt 0 ] && echo "──────────────────────────────────────────────────────────────────────"
+    _idx=$((_idx + 1))
     local term="${raw_term%%.*}"
     local enc=$(python3 -c 'import urllib.parse, sys; print(urllib.parse.quote(sys.argv[1]))' "$term" 2>/dev/null || echo "$term")
-    local url_dpma="https://dpma.de{enc}"
-    local url_euipo="https://europa.eu{enc}"
-    local url_wipo="https://wipo.int{enc}"
+    local url_dpma="https://register.dpma.de/DPMAregister/marke/basis"
+    local url_eu="https://euipo.europa.eu/eSearch/#basic/1+1+1+1/100+100+100+100/${enc}"
+    local url_wipo="https://www3.wipo.int/madrid/monitor/en/"
+    local urls=()
     echo "⚖️  Markenrecherche für '${term}':"
-    echo "   🇩🇪 DPMA (DE):   ${url_dpma}"
-    echo "   🇪🇺 EUIPO (EU):  ${url_euipo}"
-    echo "   🌍 WIPO (Int.): ${url_wipo}"
+    if [ "$scope_de" = true ]; then
+      echo "   🇩🇪 DPMA (DE):          ${url_dpma}  (Begriff: ${term})"
+      urls+=("$url_dpma")
+    fi
+    if [ "$scope_eu" = true ]; then
+      echo "   🇪🇺 EUIPO (EU):         ${url_eu}"
+      urls+=("$url_eu")
+    fi
+    if [ "$scope_ir" = true ]; then
+      echo "   🌍 WIPO (IR/Int.):     ${url_wipo}"
+      urls+=("$url_wipo")
+    fi
+    if [ "$scope_de" = true ] && [ ${#terms[@]} -eq 1 ]; then
+      if command -v pbcopy >/dev/null 2>&1; then
+        printf "%s" "$term" | pbcopy
+        echo "   📋 '${term}' wurde für DPMA automatisch in die Zwischenablage kopiert (Cmd+V)."
+      elif command -v xclip >/dev/null 2>&1; then
+        printf "%s" "$term" | xclip -selection clipboard 2>/dev/null || true
+      fi
+    fi
     if [ "$open_browser" = true ]; then
-      if command -v open >/dev/null 2>&1; then open "$url_dpma" "$url_euipo" >/dev/null 2>&1
-      elif command -v xdg-open >/dev/null 2>&1; then xdg-open "$url_dpma" >/dev/null 2>&1 & fi
-      echo "   🌐 Recherche-Links im Standardbrowser geöffnet."
+      if command -v open >/dev/null 2>&1; then
+        for u in "${urls[@]}"; do open "$u" >/dev/null 2>&1; sleep 0.4; done
+      elif command -v xdg-open >/dev/null 2>&1; then
+        for u in "${urls[@]}"; do xdg-open "$u" >/dev/null 2>&1 & sleep 0.4; done
+      fi
+      echo "   🌐 ${#urls[@]} Recherche-Tab(s) im Standardbrowser geöffnet."
     fi
   done
 }
@@ -625,7 +656,7 @@ _domq_help_core() {
   printf " 2. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domq-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"${r}\n"
   printf " 3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n    Beispiel:  ${y}domq-de meinefirma beispiel.de${r}\n"
   printf " 4. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domq-dns only4demo.de${r}\n"
-  printf " 5. ${c}domq-dpma${r} <marke1> [marke2 ...] [--open]\n    Beispiel:  ${y}domq-dpma meinefirma --open${r}\n"
+  printf " 5. ${c}domq-dpma${r} <marke1> [marke2 ...] [--de|--eu|--ir|--all] [--open]\n    Beispiel:  ${y}domq-dpma meinefirma --open${r}\n"
   printf " 6. ${c}domq-export${r} <csv|json> <domq-befehl ...>\n    Beispiel:  ${y}domq-export csv domq-set meinefirma${r}\n"
   printf " 7. ${c}domq-fav${r} <add|list|check|del|clear> [domain ...]\n    Beispiel:  ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
   printf " 8. ${c}domq-file${r} <datei.txt> [--all]\n    Beispiel:  ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
