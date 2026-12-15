@@ -341,7 +341,12 @@ function Invoke-domqupdateCore {
         $SourceDir = (Get-Content $SourceFile -Raw).Trim()
     }
     if (-not $SourceDir -or -not (Test-Path $SourceDir)) {
-        Write-Host "❌ Kein Update-Ordner gefunden. Nutze: domq-update -Github"
+        if (-not $SourceDir) {
+            Write-Host "ℹ️  Kein lokaler/NAS-Update-Ordner gefunden – weiche automatisch auf GitHub aus..." -ForegroundColor Cyan
+            Invoke-domqupdateCore -Github
+            return
+        }
+        Write-Host "❌ Angegebener Update-Ordner ($SourceDir) nicht gefunden. Nutze: domq-update -Github" -ForegroundColor Red
         return
     }
     & (Join-Path $SourceDir "install.ps1")

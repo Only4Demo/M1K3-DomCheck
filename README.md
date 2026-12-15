@@ -43,7 +43,7 @@ git clone https://github.com/Only4Demo/M1K3-DomQuery.git "\$env:TEMP\M1K3-DomQue
 
 ## 🔄 Updates einspielen (`domq-update`)
 
-Sobald der Ordner `_M1K3-DomQuery` auf dem NAS (oder im Entwicklungsordner) aktualisiert wurde, genügt auf jedem Rechner im Terminal bzw. in PowerShell:
+Sobald der Ordner `_M1K3-DomQuery` auf dem NAS (oder lokal) aktualisiert wurde, genügt auf jedem Rechner im Terminal bzw. in PowerShell *(ist kein NAS/lokaler Ordner erreichbar, weicht `domq-update` automatisch auf GitHub aus)*:
 ```bash
 domq-update
 ```

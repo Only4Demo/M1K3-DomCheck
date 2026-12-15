@@ -298,8 +298,13 @@ _domq_update_core() {
     done
   fi
   if [ -z "$src" ] || [ ! -f "$src/install.sh" ]; then
-    echo "❌ Kein Update-Ordner (_M1K3-DomQuery mit install.sh) gefunden."
-    echo "Verwendung: domq-update [/pfad/zu/_M1K3-DomQuery]"
+    if [ -z "$1" ]; then
+      echo "ℹ️  Kein lokaler/NAS-Update-Ordner gefunden – weiche automatisch auf GitHub aus..."
+      _domq_update_core "--github"
+      return $?
+    fi
+    echo "❌ Angegebener Update-Ordner ($1) nicht gefunden."
+    echo "Verwendung: domq-update [/pfad/zu/_M1K3-DomQuery | --github]"
     return 1
   fi
   bash "$src/install.sh"
