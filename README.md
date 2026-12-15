@@ -50,6 +50,11 @@ domq-update
 
 ---
 
+## 🧹 Deinstallation (domq-uninstall)
+
+- **Über das Toolkit (alle Plattformen):** `domq-uninstall` entfernt `~/.domquery/` sowie alle Profil-Einträge (deine Protokolle & Exports unter `~/_/DomQuery/` bleiben erhalten). Mit `domq-uninstall --purge` (Windows: `domq-uninstall -Purge`) werden auch die Logdateien gelöscht.
+- **Standalone (falls das Toolkit nicht geladen ist):** `bash uninstall.sh` (macOS/Linux) bzw. `powershell -ExecutionPolicy Bypass -File uninstall.ps1` (Windows).
+
 ## 🛠 Befehlsübersicht (Befehle & Beispiele)
 
 | Nr. | Befehl & Funktion | Beispiel-Aufruf |
