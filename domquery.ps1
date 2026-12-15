@@ -584,7 +584,7 @@ function Invoke-domqhelpCore {
         @("18. ", "domq-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domq-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
         @("19. ", "domq-uninstall", " [-Purge]", "domq-uninstall -Purge"),
         @("20. ", "domq-update", " [C:\Pfad | -Github]", "domq-update -Github"),
-        @("21. ", "domq-version", "", "domq-version")
+        @("20. ", "domq-version", "", "domq-version")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
