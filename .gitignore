@@ -2,3 +2,6 @@
 *.swp
 PROMPT_FORTSETZUNG.md
 PROMPT_FORTSETZUNGS.md
+
+landingpage_domquery/
+.deploy.env
