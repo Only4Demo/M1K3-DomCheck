@@ -539,7 +539,7 @@ _domq_rollback_core() {
     echo "🕰️  Verfügbare Release-Versionen auf GitHub (${repo}):"
     python3 -c '
 import urllib.request, json, sys
-url = "https://https://github.com/repos/" + sys.argv[1] + "/tags?per_page=10"
+url = "https://api.github.com/repos/" + sys.argv[1] + "/tags?per_page=10"
 req = urllib.request.Request(url, headers={"User-Agent": "M1K3-DomQuery"})
 with urllib.request.urlopen(req, timeout=10) as r:
     tags = [t["name"] for t in json.loads(r.read().decode("utf-8"))]

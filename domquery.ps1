@@ -520,7 +520,7 @@ function Invoke-domqrollbackCore {
     if (-not $TargetVer) {
         Write-Host "🕰️  Verfügbare Release-Versionen auf GitHub ($repo):" -ForegroundColor Cyan
         try {
-            $tags = Invoke-RestMethod -Uri ("https://https://github.com/repos/$repo/tags?per_page=10") -Headers @{ "User-Agent" = "M1K3-DomQuery" }
+            $tags = Invoke-RestMethod -Uri ("https://api.github.com/repos/$repo/tags?per_page=10") -Headers @{ "User-Agent" = "M1K3-DomQuery" }
             foreach ($t in $tags) { Write-Host "   • $($t.name)" }
         } catch { Write-Host "   ⚠️  Tags konnten nicht abgerufen werden." }
         Write-Host "Verwendung: domq-rollback <version>  (z. B. domq-rollback v3.1.1)"
