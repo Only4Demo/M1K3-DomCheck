@@ -273,7 +273,8 @@ _domq_update_core() {
       rm -rf "$tmp_zip" "$tmp_dir"
       [ -n "$ZSH_VERSION" ] && source "$HOME/.zshrc" || source "$HOME/.bashrc"
       rm -f "$HOME/.domquery/PROMPT_FORTSETZUNG.md" "$HOME/.domquery/PROMPT_FORTSETZUNGS.md"
-  echo "🔄 GitHub-Update erfolgreich eingespielt!"
+  rm -f "$HOME/.domquery/.latest_version" "$HOME/.domquery/.last_update_check"
+    echo "🔄 GitHub-Update erfolgreich eingespielt!"
       return 0
     fi
     echo "❌ GitHub-Download fehlgeschlagen."; return 1
@@ -965,7 +966,31 @@ local outdir="$HOME/_/DomQuery"
   _DOMQ_LAST_LOG="$testlog"
 }
 
+_domq_check_update_hint() {
+  case "${1:-}" in update|rollback|uninstall|release|version) return 0 ;; esac
+  local dir="$HOME/.domquery"
+  local stamp="$dir/.last_update_check"
+  local cache="$dir/.latest_version"
+  local now; now=$(date +%s 2>/dev/null || echo 0)
+  local last=0
+  [ -f "$stamp" ] && last=$(cat "$stamp" 2>/dev/null | tr -cd '0-9')
+  [ -z "$last" ] && last=0
+  if [ $((now - last)) -ge 86400 ]; then
+    echo "$now" > "$stamp" 2>/dev/null || true
+    local rem; rem=$(/usr/bin/curl -fsSL --max-time 2 "https://raw.githubusercontent.com/Only4Demo/M1K3-DomQuery/main/VERSION" 2>/dev/null | tr -d '[:space:]')
+    [ -n "$rem" ] && echo "$rem" > "$cache" 2>/dev/null || true
+  fi
+  if [ -f "$cache" ]; then
+    local lat; lat=$(cat "$cache" 2>/dev/null | tr -d '[:space:]')
+    local cur; cur=$(_domq_ver)
+    if [ -n "$lat" ] && [ "$lat" != "$cur" ] && [ "$(printf '%s\n%s\n' "$cur" "$lat" | sort -V | tail -n 1)" = "$lat" ]; then
+      printf "💡 Neue Version %s verfügbar! Aktualisieren mit: domq-update --github\n" "$lat"
+    fi
+  fi
+}
+
 _domq_footer() {
+  _domq_check_update_hint "${_DOMQ_LAST_CMD:-}"
     [[ -n "${_DOMQ_NESTED:-}" ]] && return 0
     local v="v2.9.0"
     [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"

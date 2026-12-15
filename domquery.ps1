@@ -333,7 +333,8 @@ function Invoke-domqupdateCore {
         Expand-Archive -Path $zip -DestinationPath $ext -Force
         & (Join-Path $ext "M1K3-DomQuery-main\install.ps1")
         . $PROFILE
-        . (Join-Path $env:USERPROFILE ".domquery\domquery.ps1"); Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
+        . (Join-Path $env:USERPROFILE ".domquery\domquery.ps1"); Remove-Item (Join-Path $HOME ".domquery\.latest_version"), (Join-Path $HOME ".domquery\.last_update_check") -Force -ErrorAction SilentlyContinue
+        Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
         return
     }
     if (-not $SourceDir -and (Test-Path $SourceFile)) {
@@ -828,7 +829,39 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     $script:DomQLastLog = $testLog
 }
 
+function Show-DomQUpdateHint {
+    param([string]$CmdName = "")
+    if ($CmdName -in @("update","rollback","uninstall","release","version")) { return }
+    $dir = Join-Path $HOME ".domquery"
+    $stamp = Join-Path $dir ".last_update_check"
+    $cache = Join-Path $dir ".latest_version"
+    $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+    $last = 0
+    if (Test-Path $stamp) { try { $last = [long](Get-Content $stamp -Raw).Trim() } catch { $last = 0 } }
+    if (($now - $last) -ge 86400) {
+        try { Set-Content -Path $stamp -Value $now -Encoding UTF8 } catch {}
+        try {
+            $rem = (Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Only4Demo/M1K3-DomQuery/main/VERSION" -TimeoutSec 2 -UseBasicParsing -ErrorAction Stop).Content.Trim()
+            if ($rem) { Set-Content -Path $cache -Value $rem -Encoding UTF8 }
+        } catch {}
+    }
+    if (Test-Path $cache) {
+        $lat = (Get-Content $cache -Raw -ErrorAction SilentlyContinue).Trim()
+        $cur = (Get-DomQVersion).Trim()
+        if ($lat -and $cur -and ($lat -ne $cur)) {
+            try {
+                $vLat = [version]($lat -replace '^v','')
+                $vCur = [version]($cur -replace '^v','')
+                if ($vLat -gt $vCur) {
+                    Write-Host "💡 Neue Version $lat verfügbar! Aktualisieren mit: domq-update -Github" -ForegroundColor Yellow
+                }
+            } catch {}
+        }
+    }
+}
+
 function Show-DomQFooter {
+    Show-DomQUpdateHint $script:DomQLastCmd
     if ($script:DomQNested) { return }
     $v = Get-DomQVersion
     if ($script:DomQLastLog -and (Test-Path $script:DomQLastLog)) {
@@ -841,6 +874,7 @@ function Show-DomQFooter {
 }
 
 function Invoke-DomQRun {
+    $script:DomQLastCmd = $args[2]
     param([scriptblock]$Target, [object[]]$CallArgs, [string]$CmdTag = "cmd")
     if ($script:DomQNested) { & $Target @CallArgs; return }
     $script:DomQLastLog = ""; $noLog = $false; $hideBelegtFile = $false; $cleanArgs = @()

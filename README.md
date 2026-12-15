@@ -48,6 +48,8 @@ Sobald der Ordner `_M1K3-DomQuery` auf dem NAS (oder im Entwicklungsordner) aktu
 domq-update
 ```
 
+*(Zusätzlich prüft das Toolkit höchstens **einmal alle 24 Stunden** im Hintergrund via `.last_update_check`, ob auf GitHub eine neuere Version vorliegt, und blendet bei Bedarf einen dezenten Hinweis im Footer ein – ohne den Befehlsablauf zu unterbrechen.)*
+
 ---
 
 ## 🧹 Deinstallation (domq-uninstall)
