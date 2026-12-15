@@ -639,7 +639,7 @@ _domq_help_core() {
   printf "16. ${c}domq-test${r} [basisname]\n    Beispiel:  ${y}domq-test meinprojekt (führt Selbsttest aller Befehle inkl. Testlog aus)${r}\n"
   printf "17. ${c}domq-th${r} \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domq-th \"{{a..z},{0..9}}\" \"th\" \"de\"${r}\n"
   printf "18. ${c}domq-uninstall${r} [--purge]\n    Beispiel:  ${y}domq-uninstall --purge${r}\n"
-  printf "19. ${c}domq-update${r} [/pfad | --github]\n    Beispiel:  ${y}domq-update --github${r}\n"
+  printf "19. ${c}domq-update${r} [/pfad | --github]\n    Beispiel:  ${y}domq-update${r}\n"
   printf "20. ${c}domq-version${r}\n    Beispiel:  ${y}domq-version${r}\n"
   echo "======================================================================"
   printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht.${r}\n"
@@ -995,7 +995,7 @@ _domq_check_update_hint() {
     local lat; lat=$(cat "$cache" 2>/dev/null | tr -d '[:space:]')
     local cur; cur=$(cat "$dir/VERSION" 2>/dev/null | tr -d "[:space:]")
     if [ -n "$lat" ] && [ "$lat" != "$cur" ] && [ "$(printf '%s\n%s\n' "$cur" "$lat" | sort -V | tail -n 1)" = "$lat" ]; then
-      printf "💡 Neue Version %s verfügbar! Aktualisieren mit: domq-update --github\n" "$lat"
+      printf "💡 Neue Version %s verfügbar! Aktualisieren mit: domq-update\n" "$lat"
     fi
   fi
 }

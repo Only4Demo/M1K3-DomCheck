@@ -346,7 +346,7 @@ function Invoke-domqupdateCore {
             Invoke-domqupdateCore -Github
             return
         }
-        Write-Host "❌ Angegebener Update-Ordner ($SourceDir) nicht gefunden. Nutze: domq-update -Github" -ForegroundColor Red
+        Write-Host "❌ Angegebener Update-Ordner ($SourceDir) nicht gefunden. Nutze: domq-update" -ForegroundColor Red
         return
     }
     & (Join-Path $SourceDir "install.ps1")
@@ -589,7 +589,7 @@ function Invoke-domqhelpCore {
         @("17. ", "domq-test", " [basisname]", "domq-test meinprojekt"),
         @("18. ", "domq-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domq-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
         @("19. ", "domq-uninstall", " [-Purge]", "domq-uninstall -Purge"),
-        @("20. ", "domq-update", " [C:\Pfad | -Github]", "domq-update -Github"),
+        @("20. ", "domq-update", " [C:\Pfad | -Github]", "domq-update"),
         @("20. ", "domq-version", "", "domq-version")
     )
     foreach ($it in $items) {
@@ -858,7 +858,7 @@ function Show-DomQUpdateHint {
                 $vLat = [version]($lat -replace '^v','')
                 $vCur = [version]($cur -replace '^v','')
                 if ($vLat -gt $vCur) {
-                    Write-Host "💡 Neue Version $lat verfügbar! Aktualisieren mit: domq-update -Github" -ForegroundColor Yellow
+                    Write-Host "💡 Neue Version $lat verfügbar! Aktualisieren mit: domq-update" -ForegroundColor Yellow
                 }
             } catch {}
         }
