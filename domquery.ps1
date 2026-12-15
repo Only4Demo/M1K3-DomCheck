@@ -71,7 +71,7 @@ function Invoke-domqdeCore {
                 $body = $sr.ReadToEnd()
             }
             if (-not $body) { $body = [string]$resp.Content }
-            if ($body -match '"free"') { Write-Host "✅ $domain ist FREI"; continue }
+            if ($body -match '"free"') { Write-Host "✅ $domain ist FREI"; continue }; _domq_legal_hint $domain
             Write-Host "❌ $domain ist BELEGT"
             if ($body -match 'redemption') {
                 $favDir = Split-Path $favFile -Parent
@@ -83,7 +83,7 @@ function Invoke-domqdeCore {
             }
         } catch {
             $sc = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
-            if ($sc -eq 404) { Write-Host "✅ $domain ist FREI" }
+            if ($sc -eq 404) { Write-Host "✅ $domain ist FREI" }; _domq_legal_hint $domain
             elseif ($sc -eq 429) { Write-Host "⚠️  $domain -> Rate-Limit erreicht" }
             else { Write-Host "❓ $domain -> Fehler (HTTP-Code: $sc)" }
         }
@@ -136,7 +136,7 @@ function Invoke-domqallCore {
                 $reader = New-Object System.IO.StreamReader($stream)
                 $wOut = $reader.ReadToEnd()
                 $tcp.Close()
-                if ($wOut -match "(?i)No Object Found|NOT FOUND|Domain not found") { Write-Host "✅ $domain ist FREI" }
+                if ($wOut -match "(?i)No Object Found|NOT FOUND|Domain not found") { Write-Host "✅ $domain ist FREI" }; _domq_legal_hint $domain
                 elseif ($wOut -match "(?i)Domain Name:|Registrar:|Name Server:") { Write-Host "❌ $domain ist BELEGT" }
                 else { Write-Host "❓ $domain -> Unbekannte Antwort von $whoisHost" }
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $whoisHost" }
@@ -169,14 +169,14 @@ function Invoke-domqallCore {
                 $reader = New-Object System.IO.StreamReader($stream)
                 $wOut = $reader.ReadToEnd()
                 $tcp.Close()
-                if ($wOut -match "(?i)No Object Found|NOT FOUND|Status:\s*AVAILABLE|No match|is free|nothing found|No information available|do not have an entry") { Write-Host "✅ $domain ist FREI" }
+                if ($wOut -match "(?i)No Object Found|NOT FOUND|Status:\s*AVAILABLE|No match|is free|nothing found|No information available|do not have an entry") { Write-Host "✅ $domain ist FREI" }; _domq_legal_hint $domain
                 else { Write-Host "❌ $domain ist BELEGT" }
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $wh" }
             continue
         }
         if ($aceDomain -match '\.(to|es)$') {
             $ns = try { Resolve-DnsName -Name $aceDomain -Type NS -ErrorAction Stop } catch { $null }
-            if ($ns) { Write-Host "❌ $domain ist BELEGT" } else { Write-Host "✅ $domain ist FREI" }
+            if ($ns) { Write-Host "❌ $domain ist BELEGT" } else { Write-Host "✅ $domain ist FREI" }; _domq_legal_hint $domain
             continue
         }
         if ($aceDomain.EndsWith(".eu")) {
@@ -185,7 +185,7 @@ function Invoke-domqallCore {
                 $stream = $client.GetStream()
                 $writer = New-Object System.IO.StreamWriter($stream); $writer.WriteLine($aceDomain); $writer.Flush()
                 $reader = New-Object System.IO.StreamReader($stream); $euOut = $reader.ReadToEnd(); $client.Close()
-                if ($euOut -match "(?i)Status:\s*AVAILABLE") { Write-Host "✅ $domain ist FREI" }
+                if ($euOut -match "(?i)Status:\s*AVAILABLE") { Write-Host "✅ $domain ist FREI" }; _domq_legal_hint $domain
                 elseif ($euOut -match "(?i)Status:\s*(NOT AVAILABLE|REGISTERED)|Name servers:|Registrar:") { Write-Host "❌ $domain ist BELEGT" }
                 else { Write-Host "❓ $domain -> Fehler/Limit bei EURid" }
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei EURid" }
@@ -193,7 +193,7 @@ function Invoke-domqallCore {
         }
         $code = Get-HttpStatusCode (Get-DomRdapUrl $aceDomain)
         switch ($code) {
-            404 { Write-Host "✅ $domain ist FREI" }
+            404 { Write-Host "✅ $domain ist FREI" }; _domq_legal_hint $domain
             200 { Write-Host "❌ $domain ist BELEGT" }
             429 { Write-Host "⚠️  $domain -> Rate-Limit erreicht" }
             default { Write-Host "❓ $domain -> Fehler (HTTP-Code: $code)" }
@@ -533,40 +533,69 @@ function Invoke-domqdpmaCore {
         }
     }
 }
-function domq-dpma { Invoke-DomQRun -Target ${function:Invoke-domqdpmaCore} -CallArgs $args -CmdTag "dpma" }
+function _domq_legal_hint {
+  param([string]$Raw)
+  if ([string]::IsNullOrWhiteSpace($Raw)) { return }
+  $name = ($Raw.Split('.')[0]).ToLower()
+  $reason = ""
+  if ($name -match '(^|-)(gmbh|ag|ug|kg|ohg|kgaa|mbh|ev|inc|ltd|llc|corp|sarl|srl|bv|nv)$') {
+    $reason = "Rechtsform-Zusatz (Unternehmenskennzeichen § 5 MarkenG / § 37 HGB)"
+  } elseif ($name -match '(^|-)(berlin|muenchen|münchen|hamburg|koeln|köln|frankfurt|stuttgart|duesseldorf|düsseldorf|dortmund|essen|leipzig|bremen|dresden|hannover|nuernberg|nürnberg|bayern|hessen|sachsen|nrw|deutschland|austria|wien|zuerich|zürich|schweiz|swiss)(-|$)') {
+    $reason = "Staedte-/Gebietsname (Namensrecht § 12 BGB beachten)"
+  } elseif ($name -match '(sparkasse|volksbank|bundes|polizei|finanzamt|tuev|tüv|dekra|apple|google|amazon|microsoft|meta|sap|siemens|bmw|mercedes|porsche|audi|volkswagen|telekom|vodafone|lufthansa|dhl|adidas|puma|bosch|allianz)') {
+    $reason = "Moeglicher Konflikt mit geschuetzter Marke / Institution"
+  }
+  if ($reason -ne "") {
+    Write-Host "   [!] Rechtshinweis ($Raw): $reason - vor Registrierung Register pruefen!" -ForegroundColor Yellow
+  }
+}
 
-function Invoke-domqrollbackCore {
-    param([string]$TargetVer = "")
-    $repo = "Only4Demo/M1K3-DomQuery"
-    if (-not $TargetVer) {
-        Write-Host "🕰️  Verfügbare Release-Versionen auf GitHub ($repo):" -ForegroundColor Cyan
-        try {
-            $tags = Invoke-RestMethod -Uri ("https://api.github.com/repos/$repo/tags?per_page=10") -Headers @{ "User-Agent" = "M1K3-DomQuery" }
-            foreach ($t in $tags) { Write-Host "   • $($t.name)" }
-        } catch { Write-Host "   ⚠️  Tags konnten nicht abgerufen werden." }
-        Write-Host "Verwendung: domq-rollback <version>  (z. B. domq-rollback v3.1.1)"
-        return
+function domq-dpma {
+  param(
+    [Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList
+  )
+    $terms = @()
+  $Open = $false; $De = $false; $Eu = $false; $Ir = $false; $Hr = $false; $All = $false
+  foreach ($a in $ArgsList) {
+    switch -Regex ($a) {
+      '^(-Open|--open|-o)$' { $Open = $true }
+      '^(-De|--de)$'         { $De = $true }
+      '^(-Eu|--eu)$'         { $Eu = $true }
+      '^(-Ir|--ir)$'         { $Ir = $true }
+      '^(-Hr|--hr)$'         { $Hr = $true }
+      '^(-All|--all)$'       { $All = $true }
+      '^(-Belegt|--belegt|-NoLog|--nolog)$' { }
+      default                { $terms += $a }
     }
-    if ($TargetVer -notmatch '^v') { $TargetVer = "v$TargetVer" }
-    $tmpDir = Join-Path $env:TEMP ("domq_rb_" + [guid]::NewGuid().ToString("N"))
-    New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
-    $zipFile = Join-Path $tmpDir "rollback.zip"
-    $url = "https://github.com/$repo/archive/refs/tags/$TargetVer.zip"
-    Write-Host "🕰️  Lade Version $TargetVer von GitHub..."
-    try {
-        Invoke-WebRequest -Uri $url -OutFile $zipFile -UseBasicParsing -ErrorAction Stop
-        Expand-Archive -Path $zipFile -DestinationPath $tmpDir -Force
-        $extDir = Get-ChildItem -Path $tmpDir -Directory | Select-Object -First 1
-        $savedSrc = if (Test-Path (Join-Path $HOME ".domquery\.source_path")) { Get-Content (Join-Path $HOME ".domquery\.source_path") -Raw } else { "" }
-        & (Join-Path $extDir.FullName "install.ps1")
-        if ($savedSrc) { Set-Content -Path (Join-Path $HOME ".domquery\.source_path") -Value $savedSrc.Trim() -Encoding UTF8 }
-        . $PROFILE
-        Write-Host "✅ Rollback auf $TargetVer erfolgreich abgeschlossen." -ForegroundColor Green
-    } catch {
-        Write-Host "❌ Version $TargetVer wurde auf GitHub nicht gefunden." -ForegroundColor Red
-    } finally {
-        Remove-Item $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
-    }
+  }
+  if ($All) { $De = $true; $Eu = $true; $Ir = $true; $Hr = $true }
+  if (-not $De -and -not $Eu -and -not $Ir -and -not $Hr) { $De = $true; $Eu = $true; $Ir = $true }
+  if ($terms.Count -eq 0) {
+    Write-Host "Verwendung: domq-dpma <Marke1> [<Marke2> ...] [-De|-Eu|-Ir|-Hr|-All] [-Open]" -ForegroundColor Yellow
+    _domq_footer
+    return
+  }
+  $urls = @()
+  foreach ($term in $terms) {
+    $enc = [System.Uri]::EscapeDataString($term)
+    $uDe = "https://" + "register.dpma.de/DPMAregister/marke/basis"
+    $uEu = "https://" + "euipo.europa.eu/eSearch/#basic/1+1+1+1/100+100+100+100/$enc"
+    $uIr = "https://" + "www3.wipo.int/madrid/monitor/en/"
+    $uHr = "https://" + "www.handelsregister.de/rp_web/normalesuche/welcome.xhtml"
+    Write-Host "----------------------------------------------------------------------" -ForegroundColor DarkGray
+    Write-Host "Marken- & Registerrecherche fuer '$term':" -ForegroundColor White
+    if ($De) { Write-Host "   DPMA (DE):          $uDe  (Begriff: $term)" -ForegroundColor Cyan; $urls += $uDe }
+    if ($Eu) { Write-Host "   EUIPO (EU):         $uEu" -ForegroundColor Cyan; $urls += $uEu }
+    if ($Ir) { Write-Host "   WIPO (IR/Int.):     $uIr" -ForegroundColor Cyan; $urls += $uIr }
+    if ($Hr) { Write-Host "   Handelsregister:    $uHr  (Begriff: $term)" -ForegroundColor Cyan; $urls += $uHr }
+  }
+  if ($Open) {
+    Set-Clipboard -Value $terms[0]
+    Write-Host "   '$($terms[0])' wurde in die Zwischenablage kopiert (Strg+V)." -ForegroundColor DarkGray
+    foreach ($u in $urls) { Start-Process $u; Start-Sleep -Milliseconds 350 }
+    Write-Host "   $($urls.Count) Recherche-Tab(s) im Standardbrowser geoeffnet." -ForegroundColor Green
+  }
+  _domq_footer
 }
 
 function Invoke-domquninstallCore {

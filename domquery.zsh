@@ -30,7 +30,7 @@ _domq_de_core() {
 '*}"
     if [[ "$code" == "200" ]] && echo "$body" | command grep -q '"free"'; then code="404"; fi
     case "$code" in
-      404) echo "✅ ${domain} ist FREI" ;;
+      404) echo "✅ ${domain} ist FREI"; _domq_legal_hint "$domain" ;;
       200)
         echo "❌ ${domain} ist BELEGT"
         if echo "$body" | command grep -qi 'redemption'; then
@@ -136,7 +136,7 @@ except Exception:
     esac
     local code=$(/usr/bin/curl -s -L -H "Accept: application/rdap+json" -o /dev/null -w "%{http_code}" "$target")
     case "$code" in
-      404) echo "✅ ${domain} ist FREI" ;;
+      404) echo "✅ ${domain} ist FREI"; _domq_legal_hint "$domain" ;;
       200) echo "❌ ${domain} ist BELEGT" ;;
       429) echo "⚠️  ${domain} -> Rate-Limit erreicht (bitte kurz warten)" ;;
       *)   echo "❓ ${domain} -> Fehler/Unbekannt (HTTP-Code: $code)" ;;
@@ -495,7 +495,7 @@ if not rows:
 
 if fmt == "json":
     with open(outfile, "w", encoding="utf-8") as f:
-        json.dump(rows, f, ensure_ascii=False, indent=2)
+        json.dump({"_disclaimer": "HINWEIS: Rein technische Verfuegbarkeitsabfrage (RDAP/WHOIS/DNS) ohne Gewaehr. Keine Pruefung auf Marken-, Firmen- oder Namensrechte (DPMA/EUIPO/WIPO/Handelsregister).", "results": rows}, f, ensure_ascii=False, indent=2)
 else:
     with open(outfile, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=["domain", "status", "details", "timestamp"], delimiter=";")
@@ -520,7 +520,7 @@ _domq_dpma_core() {
     shift
   done
   if [ ${#terms[@]} -eq 0 ]; then
-    echo "Verwendung: domq-dpma <marke1> [marke2 ...] [--de|--eu|--ir|--all] [--open]"
+    echo "Verwendung: domq-dpma <marke1> [marke2 ...] [--de|--eu|--ir|--hr|--all] [--open]"
     return 1
   fi
   if [ "$scope_de" = false ] && [ "$scope_eu" = false ] && [ "$scope_ir" = false ]; then
@@ -567,51 +567,107 @@ _domq_dpma_core() {
     fi
   done
 }
-domq-dpma() { _domq_run _domq_dpma_core "$@"; }
+_domq_legal_hint() {
+  local raw="${1:-}"
+  local name="${raw%%.*}"
+  name=$(printf "%s" "$name" | tr '[:upper:]' '[:lower:]')
+  [[ -z "$name" ]] && return 0
 
-_domq_rollback_core() {
-  local target_ver="${1:-}"
-  local repo="Only4Demo/M1K3-DomQuery"
-  if [ -z "$target_ver" ]; then
-    echo "🕰️  Verfügbare Release-Versionen auf GitHub (${repo}):"
-    python3 -c '
-import urllib.request, json, sys
-url = "https://api.github.com/repos/" + sys.argv[1] + "/tags?per_page=10"
-req = urllib.request.Request(url, headers={"User-Agent": "M1K3-DomQuery"})
-with urllib.request.urlopen(req, timeout=10) as r:
-    tags = [t["name"] for t in json.loads(r.read().decode("utf-8"))]
-for t in tags: print("   •", t)
-' "$repo" 2>/dev/null || echo "   ⚠️  Tags konnten nicht abgerufen werden."
-    echo "Verwendung: domq-rollback <version>  (z. B. domq-rollback v3.1.1)"
-    return 0
+  local reason=""
+  if [[ "$name" =~ (^|-)(gmbh|ag|ug|kg|ohg|kgaa|mbh|ev|inc|ltd|llc|corp|sarl|srl|bv|nv)$ ]]; then
+    reason="Rechtsform-Zusatz (Unternehmenskennzeichen § 5 MarkenG / § 37 HGB)"
+  elif [[ "$name" =~ (^|-)(berlin|muenchen|münchen|hamburg|koeln|köln|frankfurt|stuttgart|duesseldorf|düsseldorf|dortmund|essen|leipzig|bremen|dresden|hannover|nuernberg|nürnberg|bayern|hessen|sachsen|nrw|deutschland|austria|wien|zuerich|zürich|schweiz|swiss)(-|$) ]]; then
+    reason="Städte-/Gebietsname (Namensrecht § 12 BGB beachten)"
+  elif [[ "$name" =~ (sparkasse|volksbank|bundes|polizei|finanzamt|tuev|tüv|dekra|apple|google|amazon|microsoft|meta|sap|siemens|bmw|mercedes|porsche|audi|volkswagen|telekom|vodafone|lufthansa|dhl|adidas|puma|bosch|allianz) ]]; then
+    reason="Möglicher Konflikt mit geschützter Marke / Institution"
   fi
-  [[ "$target_ver" != v* ]] && target_ver="v${target_ver}"
-  local tmp_dir; tmp_dir=$(mktemp -d)
-  local zip_file="${tmp_dir}/rollback.zip"
-  local url="https://github.com/${repo}/archive/refs/tags/${target_ver}.zip"
-  echo "🕰️  Lade Version ${target_ver} von GitHub..."
-  if ! /usr/bin/curl -fsSL "$url" -o "$zip_file"; then
-    echo "❌ Version ${target_ver} wurde auf GitHub nicht gefunden."
-    rm -rf "$tmp_dir"
+
+  if [[ -n "$reason" ]]; then
+    echo -e "   ⚠️  ${C_YELLOW}Rechtshinweis ($raw):${C_RESET} ${C_DIM}$reason – vor Registrierung Register prüfen!${C_RESET}"
+  fi
+}
+
+domq-dpma() {
+    local terms=()
+  local do_open=0
+  local show_de=0 show_eu=0 show_ir=0 show_hr=0
+  for arg in "$@"; do
+    case "$arg" in
+      --open|-o) do_open=1 ;;
+      --de) show_de=1 ;;
+      --eu) show_eu=1 ;;
+      --ir) show_ir=1 ;;
+      --hr) show_hr=1 ;;
+      --all) show_de=1; show_eu=1; show_ir=1; show_hr=1 ;;
+      --belegt|--nolog) ;;
+      *) terms+=("$arg") ;;
+    esac
+  done
+  if [[ $show_de -eq 0 && $show_eu -eq 0 && $show_ir -eq 0 && $show_hr -eq 0 ]]; then
+    show_de=1; show_eu=1; show_ir=1
+  fi
+  if [[ ${#terms[@]} -eq 0 ]]; then
+    echo -e "${C_YELLOW}Verwendung: domq-dpma <marke1> [marke2 ...] [--de|--eu|--ir|--hr|--all] [--open]${C_RESET}"
+    _domq_footer
     return 1
   fi
-  unzip -q "$zip_file" -d "$tmp_dir"
-  local ext_dir; ext_dir=$(find "$tmp_dir" -mindepth 1 -maxdepth 1 -type d | head -n 1)
-  if [ -z "$ext_dir" ] || [ ! -f "$ext_dir/install.sh" ]; then
-    echo "❌ Ungültiges Release-Archiv für ${target_ver}."
-    rm -rf "$tmp_dir"
-    return 1
+  local urls=()
+  local first_term="${terms[0]}"
+  [[ -n "${ZSH_VERSION:-}" ]] && first_term="${terms[1]}"
+
+  for term in "${terms[@]}"; do
+    local enc
+    enc=$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))" "$term" 2>/dev/null || printf "%s" "$term")
+    local u_de="https://"
+    u_de="${u_de}register.dpma.de/DPMAregister/marke/basis"
+    local u_eu="https://"
+    u_eu="${u_eu}euipo.europa.eu/eSearch/#basic/1+1+1+1/100+100+100+100/${enc}"
+    local u_ir="https://"
+    u_ir="${u_ir}www3.wipo.int/madrid/monitor/en/"
+    local u_hr="https://"
+    u_hr="${u_hr}www.handelsregister.de/rp_web/normalesuche/welcome.xhtml"
+
+    echo -e "──────────────────────────────────────────────────────────────────────"
+    echo -e "⚖️  Marken- & Registerrecherche für '${C_BOLD}${term}${C_RESET}':"
+    if [[ $show_de -eq 1 ]]; then
+      echo -e "   🇩🇪 ${C_CYAN}DPMA (DE):${C_RESET}          $u_de  ${C_DIM}(Begriff: $term)${C_RESET}"
+      urls+=("$u_de")
+    fi
+    if [[ $show_eu -eq 1 ]]; then
+      echo -e "   🇪🇺 ${C_CYAN}EUIPO (EU):${C_RESET}         $u_eu"
+      urls+=("$u_eu")
+    fi
+    if [[ $show_ir -eq 1 ]]; then
+      echo -e "   🌍 ${C_CYAN}WIPO (IR/Int.):${C_RESET}     $u_ir"
+      urls+=("$u_ir")
+    fi
+    if [[ $show_hr -eq 1 ]]; then
+      echo -e "   🏢 ${C_CYAN}Handelsregister:${C_RESET}    $u_hr  ${C_DIM}(Begriff: $term)${C_RESET}"
+      urls+=("$u_hr")
+    fi
+  done
+
+  if [[ $do_open -eq 1 ]]; then
+    if command -v pbcopy >/dev/null 2>&1; then
+      printf "%s" "$first_term" | pbcopy
+      echo -e "   📋 ${C_DIM}'$first_term' wurde in die Zwischenablage kopiert (Cmd+V).${C_RESET}"
+    elif command -v xclip >/dev/null 2>&1; then
+      printf "%s" "$first_term" | xclip -selection clipboard
+      echo -e "   📋 ${C_DIM}'$first_term' wurde in die Zwischenablage kopiert (Strg+V).${C_RESET}"
+    fi
+    local opened=0
+    for u in "${urls[@]}"; do
+      if command -v open >/dev/null 2>&1; then
+        open "$u" >/dev/null 2>&1
+      elif command -v xdg-open >/dev/null 2>&1; then
+        xdg-open "$u" >/dev/null 2>&1 &
+      fi
+      opened=$((opened + 1))
+      sleep 0.35
+    done
+    echo -e "   🌐 ${C_GREEN}${opened} Recherche-Tab(s) im Standardbrowser geöffnet.${C_RESET}"
   fi
-  local saved_src=""
-  [ -f "$HOME/.domquery/.source_path" ] && saved_src=$(cat "$HOME/.domquery/.source_path")
-  bash "$ext_dir/install.sh"
-  [ -n "$saved_src" ] && echo "$saved_src" > "$HOME/.domquery/.source_path"
-  rm -rf "$tmp_dir"
-  for _fn in domq-rollback domq-uninstall; do unset -f "$_fn" 2>/dev/null || true; done
-  if [ -n "${ZSH_VERSION:-}" ] && [ -f "$HOME/.domquery/domquery.zsh" ]; then source "$HOME/.domquery/domquery.zsh"
-  elif [ -f "$HOME/.domquery/domquery_linux.bash" ] && [[ "$(uname -s)" == "Linux" ]]; then source "$HOME/.domquery/domquery_linux.bash"
-  elif [ -f "$HOME/.domquery/domquery.bash" ]; then source "$HOME/.domquery/domquery.bash"; fi
-  echo "✅ Rollback auf ${target_ver} erfolgreich abgeschlossen."
+  _domq_footer
 }
 
 _domq_uninstall_core() {
@@ -650,7 +706,7 @@ _domq_help_core() {
   printf " 2. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domq-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"${r}\n"
   printf " 3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n    Beispiel:  ${y}domq-de meinefirma beispiel.de${r}\n"
   printf " 4. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domq-dns only4demo.de${r}\n"
-  printf " 5. ${c}domq-dpma${r} <marke1> [marke2 ...] [--de|--eu|--ir|--all] [--open]\n    Beispiel:  ${y}domq-dpma meinefirma --open${r}\n"
+  printf " 5. ${c}domq-dpma${r} <marke1> [marke2 ...] [--de|--eu|--ir|--hr|--all] [--open]\n    Beispiel:  ${y}domq-dpma meinefirma --open${r}\n"
   printf " 6. ${c}domq-export${r} <csv|json> <domq-befehl ...>\n    Beispiel:  ${y}domq-export csv domq-set meinefirma${r}\n"
   printf " 7. ${c}domq-fav${r} <add|list|check|del|clear> [domain ...]\n    Beispiel:  ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
   printf " 8. ${c}domq-file${r} <datei.txt> [--all]\n    Beispiel:  ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
