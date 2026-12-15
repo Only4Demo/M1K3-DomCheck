@@ -514,6 +514,52 @@ function Invoke-domqdpmaCore {
 }
 function domq-dpma { Invoke-DomQRun -Target ${function:Invoke-domqdpmaCore} -CallArgs $args -CmdTag "dpma" }
 
+function Invoke-domqrollbackCore {
+    param([string]$TargetVer = "")
+    $repo = "Only4Demo/M1K3-DomQuery"
+    if (-not $TargetVer) {
+        Write-Host "🕰️  Verfügbare Release-Versionen auf GitHub ($repo):" -ForegroundColor Cyan
+        try {
+            $tags = Invoke-RestMethod -Uri ("https://https://github.com/repos/$repo/tags?per_page=10") -Headers @{ "User-Agent" = "M1K3-DomQuery" }
+            foreach ($t in $tags) { Write-Host "   • $($t.name)" }
+        } catch { Write-Host "   ⚠️  Tags konnten nicht abgerufen werden." }
+        Write-Host "Verwendung: domq-rollback <version>  (z. B. domq-rollback v3.1.1)"
+        return
+    }
+    if ($TargetVer -notmatch '^v') { $TargetVer = "v$TargetVer" }
+    $tmpDir = Join-Path $env:TEMP ("domq_rb_" + [guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
+    $zipFile = Join-Path $tmpDir "rollback.zip"
+    $url = "https://github.com/$repo/archive/refs/tags/$TargetVer.zip"
+    Write-Host "🕰️  Lade Version $TargetVer von GitHub..."
+    try {
+        Invoke-WebRequest -Uri $url -OutFile $zipFile -UseBasicParsing -ErrorAction Stop
+        Expand-Archive -Path $zipFile -DestinationPath $tmpDir -Force
+        $extDir = Get-ChildItem -Path $tmpDir -Directory | Select-Object -First 1
+        $savedSrc = if (Test-Path (Join-Path $HOME ".domquery\.source_path")) { Get-Content (Join-Path $HOME ".domquery\.source_path") -Raw } else { "" }
+        & (Join-Path $extDir.FullName "install.ps1")
+        if ($savedSrc) { Set-Content -Path (Join-Path $HOME ".domquery\.source_path") -Value $savedSrc.Trim() -Encoding UTF8 }
+        . $PROFILE
+        Write-Host "✅ Rollback auf $TargetVer erfolgreich abgeschlossen." -ForegroundColor Green
+    } catch {
+        Write-Host "❌ Version $TargetVer wurde auf GitHub nicht gefunden." -ForegroundColor Red
+    } finally {
+        Remove-Item $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Invoke-domquninstallCore {
+    param([switch]$Purge)
+    $uninst = Join-Path $HOME ".domquery\uninstall.ps1"
+    if (Test-Path $uninst) {
+        if ($Purge) { & $uninst -Purge } else { & $uninst }
+    } else {
+        Remove-Item (Join-Path $HOME ".domquery") -Recurse -Force -ErrorAction SilentlyContinue
+        Get-ChildItem Function:\domq-* -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+        Write-Host "✅ M1K3-DomQuery wurde vollständig entfernt."
+    }
+}
+
 function Invoke-domqhelpCore {
     $v = Get-DomQVersion
     Write-Host "🌐 M1K3-DomQuery ($v) – BEFEHLE (AI GENERATED)" -ForegroundColor White
@@ -532,11 +578,13 @@ function Invoke-domqhelpCore {
         @("11. ", "domq-info", " <domain1[.de|.tld]> [domain2 ...]", "domq-info only4demo.de denic.de"),
         @("12. ", "domq-price", " [-Dach|-Tech|-Biz|-Short|-All] <tld|domain> [tld2 ...]", "domq-price de com eu io ai"),
         @("13. ", "domq-release", " <version> [nachricht] (nur Entwicklungs-Mac)", "domq-release v3.1.1 'Release-Notiz'"),
-        @("14. ", "domq-set", " [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]", "domq-set -Dach meinefirma"),
-        @("15. ", "domq-test", " [basisname]", "domq-test meinprojekt"),
-        @("16. ", "domq-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domq-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
-        @("17. ", "domq-update", " [C:\Pfad | -Github]", "domq-update -Github"),
-        @("18. ", "domq-version", "", "domq-version")
+        @("14. ", "domq-rollback", " [version]", "domq-rollback v3.1.1"),
+        @("15. ", "domq-set", " [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]", "domq-set -Dach meinefirma"),
+        @("17. ", "domq-test", " [basisname]", "domq-test meinprojekt"),
+        @("18. ", "domq-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domq-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
+        @("19. ", "domq-uninstall", " [-Purge]", "domq-uninstall -Purge"),
+        @("20. ", "domq-update", " [C:\Pfad | -Github]", "domq-update -Github"),
+        @("21. ", "domq-version", "", "domq-version")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
@@ -845,5 +893,7 @@ function domq-file    { Invoke-DomQRun ${function:Invoke-domqfileCore} $args "fi
 function domq-gen     { Invoke-DomQRun ${function:Invoke-domqgenCore} $args "gen" }
 function domq-fav     { Invoke-DomQRun ${function:Invoke-domqfavCore} $args "fav" }
 function domq-test    { $script:DomQLastLog = ""; $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqtestCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter; $script:DomQLastLog = "" }
+function domq-rollback  { Invoke-DomQRun ${function:Invoke-domqrollbackCore} $args "rollback" }
+function domq-uninstall { Invoke-domquninstallCore @args }
 function domq-update  { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqupdateCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
 function domq-help    { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqhelpCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }

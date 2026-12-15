@@ -22,7 +22,7 @@ rm -f "$TARGET_DIR"/checkdom*.zsh "$TARGET_DIR"/domcheck*.zsh "$TARGET_DIR"/doma
 
 cp -f "$SCRIPT_DIR"/*.zsh "$SCRIPT_DIR"/*.bash "$SCRIPT_DIR"/*.md "$SCRIPT_DIR"/*.txt "$SCRIPT_DIR"/VERSION "$SCRIPT_DIR"/install.sh "$TARGET_DIR/" 2>/dev/null || true
 rm -f "$TARGET_DIR/PROMPT_FORTSETZUNG.md" "$TARGET_DIR/PROMPT_FORTSETZUNGS.md"
-chmod +x "$TARGET_DIR/install.sh"
+chmod +x "$TARGET_DIR/install.sh" "$TARGET_DIR/uninstall.sh" 2>/dev/null || true
 echo "$SCRIPT_DIR" > "$TARGET_DIR/.source_path"
 
 # Alte Backup-Ordner & lose Skriptdateien auf dem System entfernen (außer dem aktuellen Quellordner)

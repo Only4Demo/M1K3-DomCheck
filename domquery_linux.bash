@@ -538,6 +538,77 @@ _domq_dpma_core() {
 }
 domq-dpma() { _domq_run _domq_dpma_core "$@"; }
 
+_domq_rollback_core() {
+  local target_ver="${1:-}"
+  local repo="Only4Demo/M1K3-DomQuery"
+  if [ -z "$target_ver" ]; then
+    echo "🕰️  Verfügbare Release-Versionen auf GitHub (${repo}):"
+    python3 -c '
+import urllib.request, json, sys
+url = "https://https://github.com/repos/" + sys.argv[1] + "/tags?per_page=10"
+req = urllib.request.Request(url, headers={"User-Agent": "M1K3-DomQuery"})
+with urllib.request.urlopen(req, timeout=10) as r:
+    tags = [t["name"] for t in json.loads(r.read().decode("utf-8"))]
+for t in tags: print("   •", t)
+' "$repo" 2>/dev/null || echo "   ⚠️  Tags konnten nicht abgerufen werden."
+    echo "Verwendung: domq-rollback <version>  (z. B. domq-rollback v3.1.1)"
+    return 0
+  fi
+  [[ "$target_ver" != v* ]] && target_ver="v${target_ver}"
+  local tmp_dir; tmp_dir=$(mktemp -d)
+  local zip_file="${tmp_dir}/rollback.zip"
+  local url="https://github.com/${repo}/archive/refs/tags/${target_ver}.zip"
+  echo "🕰️  Lade Version ${target_ver} von GitHub..."
+  if ! /usr/bin/curl -fsSL "$url" -o "$zip_file"; then
+    echo "❌ Version ${target_ver} wurde auf GitHub nicht gefunden."
+    rm -rf "$tmp_dir"
+    return 1
+  fi
+  unzip -q "$zip_file" -d "$tmp_dir"
+  local ext_dir; ext_dir=$(find "$tmp_dir" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+  if [ -z "$ext_dir" ] || [ ! -f "$ext_dir/install.sh" ]; then
+    echo "❌ Ungültiges Release-Archiv für ${target_ver}."
+    rm -rf "$tmp_dir"
+    return 1
+  fi
+  local saved_src=""
+  [ -f "$HOME/.domquery/.source_path" ] && saved_src=$(cat "$HOME/.domquery/.source_path")
+  bash "$ext_dir/install.sh"
+  [ -n "$saved_src" ] && echo "$saved_src" > "$HOME/.domquery/.source_path"
+  rm -rf "$tmp_dir"
+  for _fn in domq-rollback domq-uninstall; do unset -f "$_fn" 2>/dev/null || true; done
+  if [ -n "${ZSH_VERSION:-}" ] && [ -f "$HOME/.domquery/domquery.zsh" ]; then source "$HOME/.domquery/domquery.zsh"
+  elif [ -f "$HOME/.domquery/domquery_linux.bash" ] && [[ "$(uname -s)" == "Linux" ]]; then source "$HOME/.domquery/domquery_linux.bash"
+  elif [ -f "$HOME/.domquery/domquery.bash" ]; then source "$HOME/.domquery/domquery.bash"; fi
+  echo "✅ Rollback auf ${target_ver} erfolgreich abgeschlossen."
+}
+
+_domq_uninstall_core() {
+  local purge_flag=""
+  if [[ "${1:-}" == "--purge" ]]; then
+    if [ -t 0 ]; then
+      printf "⚠️  Wirklich ALLE Verlaufs- & Exportdateien unter ~/_/DomQuery unwiderruflich löschen? [j/N]: "
+      local ans=""; read -r ans
+      [[ "$ans" =~ ^[jJyY]$ ]] && purge_flag="--purge" || echo "ℹ️  Purge abgebrochen – Logs unter ~/_/DomQuery bleiben erhalten."
+    else
+      purge_flag="--purge"
+    fi
+  fi
+  if [ -f "$HOME/.domquery/uninstall.sh" ]; then
+    bash "$HOME/.domquery/uninstall.sh" $purge_flag
+  else
+    rm -rf "$HOME/.domquery" "$HOME/.domcheck"
+    for rc in "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile"; do
+      [ -f "$rc" ] && sed -i.bak '/M1K3-DomQuery/d;/M1K3-DomCheck/d;/\.domquery/d;/domquery\./d' "$rc" 2>/dev/null && rm -f "${rc}.bak"
+    done
+    [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
+    echo "✅ M1K3-DomQuery wurde vollständig entfernt."
+  fi
+  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
+    unset -f "$_fn" 2>/dev/null || true
+  done
+}
+
 _domq_help_core() {
   local c="\033[1;36m" y="\033[0;33m" g="\033[1;32m" b="\033[1;34m" r="\033[0m"
   local v="v2.10.5"
@@ -973,6 +1044,8 @@ domq-file()    { _domq_run _domq_file_core "$@"; }
 domq-gen()     { _domq_run _domq_gen_core "$@"; }
 domq-fav()     { _domq_run _domq_fav_core "$@"; }
 domq-test()    { local rc=0; _DOMQ_LAST_LOG=""; _DOMQ_NESTED=1 _domq_test_core "$@" || rc=$?; _domq_footer; _DOMQ_LAST_LOG=""; return $rc; }
+domq-rollback() { _domq_run _domq_rollback_core "$@"; }
+domq-uninstall() { _domq_uninstall_core "$@"; }
 domq-update()  { local rc=0; _DOMQ_NESTED=1 _domq_update_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-release() { local rc=0; _DOMQ_NESTED=1 _domq_release_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-help()    { local rc=0; _DOMQ_NESTED=1 _domq_help_core "$@" || rc=$?; _domq_footer; return $rc; }
