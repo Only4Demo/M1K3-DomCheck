@@ -2,7 +2,7 @@
 function Get-DomQVersion {
     $vf = Join-Path $env:USERPROFILE ".domcheck\VERSION"
     if (Test-Path $vf) { return (Get-Content $vf -Raw).Trim() }
-    return "v1.5.0"
+    return "v3.2.6"
 }
 function domq-version {
     Write-Host "🌐 M1K3-DomQuery $(Get-DomQVersion) (PowerShell)"
