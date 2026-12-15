@@ -531,11 +531,12 @@ function Invoke-domqhelpCore {
         @("10. ", "domq-help", " [-Belegt] [-NoLog]", "domq-set -All firma -Belegt -NoLog"),
         @("11. ", "domq-info", " <domain1[.de|.tld]> [domain2 ...]", "domq-info only4demo.de denic.de"),
         @("12. ", "domq-price", " [-Dach|-Tech|-Biz|-Short|-All] <tld|domain> [tld2 ...]", "domq-price de com eu io ai"),
-        @("13. ", "domq-set", " [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]", "domq-set -Dach meinefirma"),
-        @("14. ", "domq-test", " [basisname]", "domq-test meinprojekt"),
-        @("15. ", "domq-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domq-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
-        @("16. ", "domq-update", " [C:\Pfad | -Github]", "domq-update -Github"),
-        @("17. ", "domq-version", "", "domq-version")
+        @("13. ", "domq-release", " <version> [nachricht] (nur Entwicklungs-Mac)", "domq-release v3.1.1 'Release-Notiz'"),
+        @("14. ", "domq-set", " [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]", "domq-set -Dach meinefirma"),
+        @("15. ", "domq-test", " [basisname]", "domq-test meinprojekt"),
+        @("16. ", "domq-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domq-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
+        @("17. ", "domq-update", " [C:\Pfad | -Github]", "domq-update -Github"),
+        @("18. ", "domq-version", "", "domq-version")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
