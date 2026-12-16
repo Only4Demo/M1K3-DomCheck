@@ -1207,8 +1207,11 @@ function domq-help    { $prev = $script:DomQNested; $script:DomQNested = $true; 
 
 
 function domq-check {
-  param([string]$Name)
-  if ([string]::IsNullOrWhiteSpace($Name)) { Write-Host "Verwendung: domq-check <Wunschname>" -ForegroundColor Yellow; return }
+  param(
+    [Parameter(Position=0)][string]$Name,
+    [switch]$Social
+  )
+  if ([string]::IsNullOrWhiteSpace($Name)) { Write-Host "Verwendung: domq-check <Wunschname> [-Social]" -ForegroundColor Yellow; return }
   $base = $Name.Split('.')[0]
   Write-Host "======================================================================" -ForegroundColor DarkGray
   Write-Host "ALL-IN-ONE VORAB-CHECK FUER: $base" -ForegroundColor White
@@ -1216,14 +1219,68 @@ function domq-check {
   $global:DomQSuppressLog = $true
   try {
     Invoke-domqsetCore $base -Dach
+
+    $variants = @()
+    if ($base -match '-') {
+      $variants += ($base -replace '-', '')
+    } elseif ($base.Length -ge 6) {
+      $mid = [int]($base.Length / 2)
+      $variants += ($base.Substring(0, $mid) + "-" + $base.Substring($mid))
+    }
+    $vUml = $base -replace 'ae','ä' -replace 'oe','ö' -replace 'ue','ü'
+    if ($vUml -ne $base) { $variants += $vUml }
+    $vAsc = $base -replace 'ä','ae' -replace 'ö','oe' -replace 'ü','ue' -replace 'ß','ss'
+    if ($vAsc -ne $base) { $variants += $vAsc }
+
+    $variants = @($variants | Select-Object -Unique | Where-Object { $_ -ne $base })
+    if ($variants.Count -gt 0) {
+      Write-Host ""
+      Write-Host "Varianten- & Verwechslungs-Check (.de):" -ForegroundColor Cyan
+      foreach ($v in $variants) {
+        $res = (Invoke-domqdeCore "$v.de" 6>&1 | Out-String)
+        if ($res -match "BELEGT") {
+          Write-Host "   ⚠️  Verwechslungsgefahr: $v.de ist bereits BELEGT!" -ForegroundColor Yellow
+        } else {
+          Write-Host "   ✅ Variante $v.de ist ebenfalls FREI" -ForegroundColor Green
+        }
+      }
+    }
+
     Invoke-domqpriceCore de at ch eu com
     Invoke-domqdnsCore "$base.de"
     Invoke-domqdpmaCore $base -All
+
+    if ($Social) {
+      Write-Host ""
+      Write-Host "Social-Handle-Check (@$base):" -ForegroundColor Cyan
+      $targets = @(
+        @("GitHub", ("https://github.com/" + $base)),
+        @("Instagram", ("https://instagram.com/" + $base + "/")),
+        @("X", ("https://x.com/" + $base)),
+        @("LinkedIn", ("https://linkedin.com/in/" + $base))
+      )
+      foreach ($t in $targets) {
+        $pName = $t[0]; $u = $t[1]; $code = 0
+        try {
+          $resp = Invoke-WebRequest -Uri $u -Method Head -MaximumRedirection 3 -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
+          $code = [int]$resp.StatusCode
+        } catch {
+          if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
+        }
+        if ($code -eq 404) {
+          Write-Host "   ✅ ${pName}: @$base wirkt FREI (HTTP 404)" -ForegroundColor Green
+        } elseif ($code -eq 200) {
+          Write-Host "   ❌ ${pName}: @$base ist BELEGT ($u)" -ForegroundColor Red
+        } else {
+          Write-Host "   ❓ ${pName}: Status HTTP $code ($u)" -ForegroundColor DarkGray
+        }
+      }
+    }
   } finally { $global:DomQSuppressLog = $false }
 }
 Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-info,domq-price,domq-release,domq-rollback,domq-set,domq-test,domq-th,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
-  @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Belegt','-NoLog','-Raw','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
+  @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Belegt','-NoLog','-Raw','-Social','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }
 
 
