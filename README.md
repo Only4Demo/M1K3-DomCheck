@@ -61,29 +61,29 @@ domq-update
 
 | Nr. | Befehl & Funktion | Beispiel-Aufruf |
 | :--- | :--- | :--- |
-| **0** | **`domq-check`** `<name>`<br>All-in-One Schnell-Check für `.de`, DACH-Set, Preise, DNS & Marken | `domq-check meinefirma` |
 | **1** | **`domq-all`** `<domain1.tld> [domain2 ...]`<br>Prüft beliebige Endungen via RDAP & WHOIS | `domq-all meinefirma.com meinefirma.eu meinefirma.ai` |
-| **2** | **`domq-combo`** `"<w1,w2>" "<w3,w4>" "<tld>" [--all] [--delay <sek>]`<br>Kombiniert Wortlisten und prüft alle Varianten | `domq-combo "smart,cloud,pro" "app,hub,lab" "de"` |
-| **3** | **`domq-de`** `<name1[.de]> [name2 ...]`<br>Prüft `.de`-Domains via DENIC RDAP (inkl. `redemptionPeriod`-Auto-Fav) | `domq-de meinefirma beispiel.de` |
-| **4** | **`domq-dns`** `<domain1.tld> [domain2 ...]`<br>Prüft DNS-Records (`A`, `AAAA`, `MX`, `NS`) & SSL/TLS-Zertifikat | `domq-dns domquery.de` |
-| **5** | **`domq-dpma`** `<marke1> [marke2 ...] [--open]`<br>Marken- & Registerrecherche für DPMA (DE), EUIPO (EU), WIPO (Int.) & Handelsregister | `domq-dpma meinefirma --all --open` |
-| **6** | **`domq-export`** `<csv\|json\|md\|html> <domq-befehl ...>`<br>Speichert Prüfergebnisse als CSV, JSON, Markdown oder HTML-Pitch-Report nach `~/_/DomQuery` | `domq-export html domq-set meinefirma` |
-| **7** | **`domq-fav`** `<add\|list\|check\|watch\|schedule\|unschedule\|del\|clear> [domain ...]`<br>Verwaltet & prüft deine dauerhafte Domain-Merkliste (`favorites.txt`) | `domq-fav add wunschname.de && domq-fav check` |
-| **8** | **`domq-file`** `<datei.txt> [--all] [--delay <sek>]`<br>Prüft Domain-Listen aus Textdateien inkl. Export | `domq-file ~/Desktop/ideen.txt --all` |
-| **9** | **`domq-gen`** `<länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]`<br>Generiert deutsche Kunstwörter oder Wortergänzungen & prüft sie | `domq-gen --word dom 10 de --check` |
-| **10** | **`domq-help`**<br>Zeigt die farbige Befehlsübersicht im Terminal | `domq-help` |
-| **11** | **`domq-info`** `<domain1[.de\|.tld]> [domain2 ...]`<br>Zeigt RDAP-Status, Zeitstempel und Nameserver an | `domq-info domquery.de denic.de` |
-| **12** | **`domq-price`** `[--dach\|--tech\|--biz\|--short\|--all] <tld\|domain>`<br>Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD) | `domq-price de com eu io ai` |
-| **13** | **`domq-release`** `<version> [nachricht]`<br>*(Entwicklungs-Mac)* Aktualisiert Version/Doku, pusht & archiviert | `domq-release v3.9.1 "Release-Notiz"` |
-| **14** | **`domq-rollback`** `[version]`<br>Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v3.9.1` |
-| **15** | **`domq-set`** `[--dach\|--tech\|--biz\|--short\|--all] <name1> [name2 ...]`<br>Prüft TLD-Sets (Standard, DACH, Tech, Business, Short, All = 35 TLDs) | `domq-set --dach meinefirma` |
-| **16** | **`domq-test`** `[basisname]`<br>Führt Selbsttest aller Befehle inkl. Fehler-Detailausgabe aus | `domq-test meinprojekt` |
-| **17** | **`domq-th`** `"<präfix>" "<suffix>" "<tld>" [--all] [--delay <sek>]`<br>Serienabfrage mit Fortschritt und Export nach `~/_/DomQuery` | `domq-th "{{a..z},{0..9}}" "th" "de"` |
-| **18** | **`domq-uninstall`** `[-Purge \| --purge]`<br>Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
-| **19** | **`domq-update`** `[/pfad \| --github \| -Github]`<br>Aktualisiert `~/.domquery/` vom NAS/lokal (mit automatischem GitHub-Fallback) | `domq-update` |
-| **20** | **`domq-version`**<br>Zeigt die installierte Toolkit-Version an | `domq-version` |
-| **21** | **`domq-ui`**<br>Interaktives Terminal-Menü für Checks, Pitch-Reports & Watchlist | `domq-ui` |
-| **22** | **`domq-whois`** `<domain1.tld> [domain2 ...] [--raw]`<br>Klassischer Port-43-WHOIS-Lookup (inkl. Registrar, DNSSEC & RDAP-Fallback) | `domq-whois domquery.de github.com` |
+| **2** | **`domq-check`** `<name>`<br>All-in-One Schnell-Check für `.de`, DACH-Set, Preise, DNS & Marken | `domq-check meinefirma` |
+| **3** | **`domq-combo`** `"<w1,w2>" "<w3,w4>" "<tld>" [--all] [--delay <sek>]`<br>Kombiniert Wortlisten und prüft alle Varianten | `domq-combo "smart,cloud,pro" "app,hub,lab" "de"` |
+| **4** | **`domq-de`** `<name1[.de]> [name2 ...]`<br>Prüft `.de`-Domains via DENIC RDAP (inkl. `redemptionPeriod`-Auto-Fav) | `domq-de meinefirma beispiel.de` |
+| **5** | **`domq-dns`** `<domain1.tld> [domain2 ...]`<br>Prüft DNS-Records (`A`, `AAAA`, `MX`, `NS`) & SSL/TLS-Zertifikat | `domq-dns domquery.de` |
+| **6** | **`domq-dpma`** `<marke1> [marke2 ...] [--open]`<br>Marken- & Registerrecherche für DPMA (DE), EUIPO (EU), WIPO (Int.) & Handelsregister | `domq-dpma meinefirma --all --open` |
+| **7** | **`domq-export`** `<csv\|json\|md\|html> <domq-befehl ...>`<br>Speichert Prüfergebnisse als CSV, JSON, Markdown oder HTML-Pitch-Report nach `~/_/DomQuery` | `domq-export html domq-set meinefirma` |
+| **8** | **`domq-fav`** `<add\|list\|check\|watch\|schedule\|unschedule\|del\|clear> [domain ...]`<br>Verwaltet & prüft deine dauerhafte Domain-Merkliste (`favorites.txt`) | `domq-fav add wunschname.de && domq-fav check` |
+| **9** | **`domq-file`** `<datei.txt> [--all] [--delay <sek>]`<br>Prüft Domain-Listen aus Textdateien inkl. Export | `domq-file ~/Desktop/ideen.txt --all` |
+| **10** | **`domq-gen`** `<länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]`<br>Generiert deutsche Kunstwörter oder Wortergänzungen & prüft sie | `domq-gen --word dom 10 de --check` |
+| **11** | **`domq-help`**<br>Zeigt die farbige Befehlsübersicht im Terminal | `domq-help` |
+| **12** | **`domq-info`** `<domain1[.de\|.tld]> [domain2 ...]`<br>Zeigt RDAP-Status, Zeitstempel und Nameserver an | `domq-info domquery.de denic.de` |
+| **13** | **`domq-price`** `[--dach\|--tech\|--biz\|--short\|--all] <tld\|domain>`<br>Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD) | `domq-price de com eu io ai` |
+| **14** | **`domq-release`** `<version> [nachricht]`<br>*(Entwicklungs-Mac)* Aktualisiert Version/Doku, pusht & archiviert | `domq-release v3.9.1 "Release-Notiz"` |
+| **15** | **`domq-rollback`** `[version]`<br>Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v3.9.1` |
+| **16** | **`domq-set`** `[--dach\|--tech\|--biz\|--short\|--all] <name1> [name2 ...]`<br>Prüft TLD-Sets (Standard, DACH, Tech, Business, Short, All = 35 TLDs) | `domq-set --dach meinefirma` |
+| **17** | **`domq-test`** `[basisname]`<br>Führt Selbsttest aller Befehle inkl. Fehler-Detailausgabe aus | `domq-test meinprojekt` |
+| **18** | **`domq-th`** `"<präfix>" "<suffix>" "<tld>" [--all] [--delay <sek>]`<br>Serienabfrage mit Fortschritt und Export nach `~/_/DomQuery` | `domq-th "{{a..z},{0..9}}" "th" "de"` |
+| **19** | **`domq-ui`**<br>Interaktives Terminal-Menü für Checks, Pitch-Reports & Watchlist | `domq-ui` |
+| **20** | **`domq-uninstall`** `[-Purge \| --purge]`<br>Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
+| **21** | **`domq-update`** `[/pfad \| --github \| -Github]`<br>Aktualisiert `~/.domquery/` vom NAS/lokal (mit automatischem GitHub-Fallback) | `domq-update` |
+| **22** | **`domq-version`**<br>Zeigt die installierte Toolkit-Version an | `domq-version` |
+| **23** | **`domq-whois`** `<domain1.tld> [domain2 ...] [--raw]`<br>Klassischer Port-43-WHOIS-Lookup (inkl. Registrar, DNSSEC & RDAP-Fallback) | `domq-whois domquery.de github.com` |
 
 **Globale Parameter & Auto-Protokollierung:** Alle Domain-Meldungen (`✅ FREI`, `❌ BELEGT`, `⚠️`, `❓`) werden automatisch in `~/_/DomQuery/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log` protokolliert. Mit **`--belegt`** (`-Belegt`) werden `BELEGT`-Meldungen nur in der Protokolldatei ausgeblendet (im Terminal bleiben alle Meldungen sichtbar), mit **`--nolog`** (`-NoLog`) wird die Datei-Protokollierung deaktiviert. Jeder Befehlsaufruf beginnt zudem mit einem optischen Prompt-Header (`▶ domq-...`) samt Trennlinie (ideal bei verketteten Befehlen) und endet – ebenso wie jede Logdatei – mit einem kompakten Vorbehalts- und Rechtshinweis auf diese Bestimmungen.
 

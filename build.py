@@ -1,3 +1,4 @@
+import shutil
 #!/usr/bin/env python3
 """Zentraler Build-Generator für M1K3-DomQuery (Unix-Targets + SHA256SUMS)."""
 from pathlib import Path
