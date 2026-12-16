@@ -987,6 +987,50 @@ function Invoke-domqinfoCore {
 }
 
 
+function Invoke-domqsslCore {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $domains = @($ArgsList | Where-Object { $_ -and $_ -notlike "-*" })
+    if ($domains.Count -eq 0) { Write-Host "Verwendung: domq-ssl <domain1.tld> [domain2 ...]" -ForegroundColor Yellow; return }
+    foreach ($raw in $domains) {
+        $d = ($raw -replace "^https?://", "" -replace "/.*$", "" -replace ":[0-9]+$", "").ToLower()
+        if (-not $d) { continue }
+        Write-Host "🔒 SSL- & Redirect-Inspektor fuer ${d}:" -ForegroundColor Cyan
+        try {
+            $resp = Invoke-WebRequest -Uri "http://$d" -MaximumRedirection 5 -TimeoutSec 6 -UseBasicParsing -ErrorAction Stop
+            $final = $resp.BaseResponse.ResponseUri.AbsoluteUri
+            if ($final -like "https://*") {
+                Write-Host "   ✅ HTTP-Redirect:  http://$d -> $final (HTTP $([int]$resp.StatusCode))" -ForegroundColor Green
+            } else {
+                Write-Host "   ⚠️  HTTP-Redirect:  Bleibt auf $final (HTTP $([int]$resp.StatusCode))" -ForegroundColor Yellow
+            }
+        } catch {
+            Write-Host "   ℹ️  HTTP-Port 80:   Nicht erreichbar / HTTPS wird direkt geprueft" -ForegroundColor DarkGray
+        }
+        try {
+            $tcp = New-Object System.Net.Sockets.TcpClient
+            $iar = $tcp.BeginConnect($d, 443, $null, $null)
+            if (-not $iar.AsyncWaitHandle.WaitOne(5000, $false)) { $tcp.Close(); throw "Timeout" }
+            $tcp.EndConnect($iar)
+            $ssl = New-Object System.Net.Security.SslStream($tcp.GetStream(), $false, ({ $true }))
+            $ssl.AuthenticateAsClient($d)
+            $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($ssl.RemoteCertificate)
+            $days = [int](($cert.NotAfter.ToUniversalTime() - [DateTime]::UtcNow).TotalDays)
+            Write-Host "   🔐 TLS-Protokoll:  $($ssl.SslProtocol) (Cipher: $($ssl.CipherAlgorithm))" -ForegroundColor Gray
+            Write-Host "   🏢 Aussteller/CA:  $($cert.Issuer)" -ForegroundColor Gray
+            if ($days -lt 0) {
+                Write-Host "   ❌ Gueltigkeit:     ABGELAUFEN seit $([Math]::Abs($days)) Tagen ($($cert.NotAfter.ToString('yyyy-MM-dd')))" -ForegroundColor Red
+            } elseif ($days -lt 30) {
+                Write-Host "   ⚠️  Gueltigkeit:     Noch $days Tage gueltig (laeuft bald ab: $($cert.NotAfter.ToString('yyyy-MM-dd')))" -ForegroundColor Yellow
+            } else {
+                Write-Host "   ✅ Gueltigkeit:     Noch $days Tage gueltig (bis $($cert.NotAfter.ToString('yyyy-MM-dd')))" -ForegroundColor Green
+            }
+            $ssl.Close(); $tcp.Close()
+        } catch {
+            Write-Host "   ❌ TLS-Verbindung: Kein gueltiges SSL/TLS-Zertifikat auf ${d}:443 erreichbar" -ForegroundColor Red
+        }
+    }
+}
+
 function Invoke-domqsocialCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Names)
     if (-not $Names -or $Names.Count -eq 0) { Write-Host "Verwendung: domq-social <name1|@handle|domain> [name2 ...]"; return }
@@ -1165,6 +1209,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-info ($baseName.de)" { Invoke-domqinfoCore "$baseName.de" }
     Invoke-SingleTest "domq-whois ($baseName.de)" { Invoke-domqwhoisCore "$baseName.de" }
     Invoke-SingleTest "domq-social ($baseName)" { Invoke-domqsocialCore $baseName }
+    Invoke-SingleTest "domq-ssl ($baseName.de)" { Invoke-domqsslCore "$baseName.de" }
     Invoke-SingleTest "domq-price (de com ag)" { Invoke-domqpriceCore "de" "com" "ag" }
     Invoke-SingleTest "domq-dns ($baseName.de)" { Invoke-domqdnsCore "$baseName.de" }
     Invoke-SingleTest "domq-combo (m1k3,demo + test.li)" { Invoke-domqcomboCore "m1k3,demo" "test" "li" }
@@ -1288,6 +1333,7 @@ function domq-all     { Invoke-DomQRun ${function:Invoke-domqallCore} $args "all
 function domq-set     { Invoke-DomQRun ${function:Invoke-domqsetCore} $args "set" }
 function domq-info    { Invoke-DomQRun ${function:Invoke-domqinfoCore} $args "info" }
 function domq-social  { Invoke-DomQRun ${function:Invoke-domqsocialCore} $args "social" }
+function domq-ssl     { Invoke-DomQRun ${function:Invoke-domqsslCore} $args "ssl" }
 function domq-typo    { Invoke-DomQRun ${function:Invoke-domqtypoCore} $args "typo" }
 function domq-whois   { Invoke-DomQRun ${function:Invoke-domqwhoisCore} $args "whois" }
 function domq-price   { Invoke-DomQRun ${function:Invoke-domqpriceCore} $args "price" }
@@ -1333,7 +1379,7 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-info,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-test,domq-th,domq-typo,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-info,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-ssl,domq-test,domq-th,domq-typo,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Belegt','-NoLog','-Raw','-Social','-Typo','-Full','-Limit','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }
