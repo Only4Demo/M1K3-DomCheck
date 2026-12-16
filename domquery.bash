@@ -1236,7 +1236,7 @@ repo = "Only4Demo/M1K3-DomQuery"
 headers = {"Accept": "application/vnd.github+json", "User-Agent": "M1K3-DomQuery"}
 
 def gh_get(path):
-    req = urllib.request.Request(f"https://github.com{repo}{path}", headers=headers)
+    req = urllib.request.Request(f"https://api." + f"https://github.com{repo}{path}", headers=headers)
     with urllib.request.urlopen(req, timeout=10) as r:
         return json.loads(r.read().decode("utf-8"))
 
