@@ -12,8 +12,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build & Syntax-Check
         run: |
           python3 build.py
@@ -30,8 +31,9 @@ jobs:
 
   windows-syntax:
     runs-on: windows-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: PowerShell Parser Check
         shell: pwsh
         run: |
