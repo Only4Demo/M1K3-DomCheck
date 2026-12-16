@@ -1624,16 +1624,18 @@ domq-whois()   { _domq_run _domq_whois_core "$@"; }
 
 
 domq-check() {
-  local name="" social=0
+  local name="" social=0 typo=0
   for arg in "$@"; do
     case "$arg" in
       --social|-social) social=1 ;;
+      --typo|-typo)     typo=1 ;;
+      --full|-full)     social=1; typo=1 ;;
       -*) ;;
       *) [[ -z "$name" ]] && name="$arg" ;;
     esac
   done
   if [[ -z "$name" ]]; then
-    echo -e "${C_YELLOW}Verwendung: domq-check <wunschname> [--social]${C_RESET}"
+    echo -e "${C_YELLOW}Verwendung: domq-check <wunschname> [--social] [--typo] [--full]${C_RESET}"
     return 1
   fi
   name="${name%%.*}"
@@ -1641,56 +1643,16 @@ domq-check() {
   echo -e "🔎 ALL-IN-ONE VORAB-CHECK FÜR: ${C_BOLD}${name}${C_RESET}"
   echo -e "══════════════════════════════════════════════════════════════════════"
   domq-set --dach "$name" --nolog
-
-  # Typosquatting- & Varianten-Check (.de: Bindestrich & Umlaut-Umschreibung)
-  local -a variants=()
-  if [[ "$name" == *-* ]]; then
-    variants+=("${name//-/}")
-  elif [[ ${#name} -ge 6 ]]; then
-    local mid=$(( ${#name} / 2 ))
-    variants+=("${name:0:$mid}-${name:$mid}")
-  fi
-  local v_uml="$name"
-  v_uml="${v_uml//ae/ä}"; v_uml="${v_uml//oe/ö}"; v_uml="${v_uml//ue/ü}"
-  [[ "$v_uml" != "$name" ]] && variants+=("$v_uml")
-  local v_asc="$name"
-  v_asc="${v_asc//ä/ae}"; v_asc="${v_asc//ö/oe}"; v_asc="${v_asc//ü/ue}"; v_asc="${v_asc//ß/ss}"
-  [[ "$v_asc" != "$name" ]] && variants+=("$v_asc")
-
-  if [[ ${#variants[@]} -gt 0 ]]; then
-    echo -e "\n🛡️  ${C_BOLD}Varianten- & Verwechslungs-Check (.de):${C_RESET}"
-    local v
-    for v in "${variants[@]}"; do
-      [[ "$v" == "$name" ]] && continue
-      local res
-      res=$(_DOMQ_NESTED=1 _domq_de_core "${v}.de" --nolog 2>/dev/null)
-      if echo "$res" | grep -q "BELEGT"; then
-        echo -e "   ⚠️  Verwechslungsgefahr: ${C_YELLOW}${v}.de${C_RESET} ist bereits BELEGT!"
-      else
-        echo -e "   ✅ Variante ${v}.de ist ebenfalls FREI"
-      fi
-    done
-  fi
-
   domq-price de at ch eu com --nolog
   domq-dns "${name}.de" --nolog
   domq-dpma "$name" --all --nolog
-
+  if [[ "$typo" -eq 1 ]]; then
+    echo ""
+    _DOMQ_NESTED=1 _domq_typo_core "${name}.de" --limit 10
+  fi
   if [[ "$social" -eq 1 ]]; then
-    echo -e "\n📱 ${C_BOLD}Social-Handle-Check (@${name}):${C_RESET}"
-    local plat url code
-    for plat in "GitHub|https://github.com//${name}" "Instagram|https://instagram.com//${name}/" "X|https://x.com//${name}" "LinkedIn|https://linkedin.com/in//${name}"; do
-      url="${plat#*|}"
-      plat="${plat%%|*}"
-      code=$(curl -s -o /dev/null -w "%{http_code}" -L --max-time 5 -A "Mozilla/5.0" "$url" 2>/dev/null)
-      if [[ "$code" == "404" ]]; then
-        echo -e "   ✅ ${plat}: @${name} wirkt FREI (HTTP 404)"
-      elif [[ "$code" == "200" ]]; then
-        echo -e "   ❌ ${plat}: @${name} ist BELEGT ($url)"
-      else
-        echo -e "   ❓ ${plat}: Status HTTP ${code:-000} ($url)"
-      fi
-    done
+    echo ""
+    _DOMQ_NESTED=1 _domq_social_core "$name"
   fi
 }
 
@@ -1707,17 +1669,21 @@ domq-ui() {
     echo "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)"
     echo "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)"
     echo "║  6) ⚖️  Marken- & Register-Check (domq-dpma --all)"
+    echo "║  7) 🔍 Typosquatting-Schutz-Check (domq-typo)"
+    echo "║  8) 📱 Social-Media-Handle-Check (domq-social)"
     echo "║  0) 🚪 Beenden"
     echo "╚══════════════════════════════════════════════════════════════════"
-    printf "Auswahl [0-6]: "
+    printf "Auswahl [0-8]: "
     read -r choice
     case "$choice" in
-      1) printf "Wunschname (ohne TLD): "; read -r q; [ -n "$q" ] && domq-check "$q" ;;
+      1) printf "Wunschname (ohne TLD): "; read -r q; [ -n "$q" ] && domq-check "$q" --full ;;
       2) printf "Wunschname (ohne TLD): "; read -r q; [ -n "$q" ] && domq-set --dach "$q" ;;
       3) printf "Domain (z.B. domquery.de): "; read -r q; [ -n "$q" ] && domq-dns "$q" ;;
       4) printf "Wunschname für DACH HTML-Report: "; read -r q; [ -n "$q" ] && domq-export html domq-set --dach "$q" ;;
       5) domq-fav watch ;;
       6) printf "Marken-/Projektname: "; read -r q; [ -n "$q" ] && domq-dpma "$q" --all ;;
+      7) printf "Domain (z.B. domquery.de): "; read -r q; [ -n "$q" ] && domq-typo "$q" ;;
+      8) printf "Name oder @Handle: "; read -r q; [ -n "$q" ] && domq-social "$q" ;;
       0|q|exit) echo "👋 domq-ui beendet."; break ;;
       *) echo "⚠️  Ungültige Auswahl." ;;
     esac
@@ -1728,7 +1694,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
   _domq_zsh_complete() {
     local -a cmds flags
     cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-social domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
-    flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --limit --raw --word --real --check --github --purge)
+    flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --limit --raw --social --typo --full --word --real --check --github --purge)
     if (( CURRENT == 2 )); then
       compadd -a cmds
     else
