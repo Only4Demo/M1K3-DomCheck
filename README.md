@@ -84,6 +84,8 @@ domq-update
 | **21** | **`domq-update`** `[/pfad \| --github \| -Github]`<br>Aktualisiert `~/.domquery/` vom NAS/lokal (mit automatischem GitHub-Fallback) | `domq-update` |
 | **22** | **`domq-version`**<br>Zeigt die installierte Toolkit-Version an | `domq-version` |
 | **23** | **`domq-whois`** `<domain1.tld> [domain2 ...] [--raw]`<br>Klassischer Port-43-WHOIS-Lookup (inkl. Registrar, DNSSEC & RDAP-Fallback) | `domq-whois domquery.de github.com` |
+| **24** | **`domq-typo`** `<domain1.tld> [domain2 ...] [--limit <n>]`<br>Prüft Typosquatting- & Phishing-Varianten (Dreher, Auslassungen, Tastatur-Nachbarn) | `domq-typo domquery.de --limit 25` |
+| **25** | **`domq-social`** `<name1\|@handle> [name2 ...]`<br>Prüft Social-Media-Handles auf GitHub, Instagram, X, TikTok, YouTube, Reddit & LinkedIn | `domq-social domquery @meinefirma` |
 
 **Globale Parameter & Auto-Protokollierung:** Alle Domain-Meldungen (`✅ FREI`, `❌ BELEGT`, `⚠️`, `❓`) werden automatisch in `~/_/DomQuery/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log` protokolliert. Mit **`--belegt`** (`-Belegt`) werden `BELEGT`-Meldungen nur in der Protokolldatei ausgeblendet (im Terminal bleiben alle Meldungen sichtbar), mit **`--nolog`** (`-NoLog`) wird die Datei-Protokollierung deaktiviert. Jeder Befehlsaufruf beginnt zudem mit einem optischen Prompt-Header (`▶ domq-...`) samt Trennlinie (ideal bei verketteten Befehlen) und endet – ebenso wie jede Logdatei – mit einem kompakten Vorbehalts- und Rechtshinweis auf diese Bestimmungen.
 
@@ -95,6 +97,11 @@ domq-update
 
 
 **⏱ Hinweis zu Watchlist, Scheduler & Register-Links:** Automatisierte Prüfungen (`domq-fav watch` / `schedule`) respektieren Registry-Rate-Limits und bieten **keine Reservierungs- oder Dropcatching-Garantie**. Recherchen über `domq-dpma` öffnen öffentliche Register-Links und ersetzen keine anwaltliche Ähnlichkeitsrecherche (Phonetik, Waren-/Dienstleistungsklassen). Auch HTML-Pitch-Reports (`domq-export html`) unterliegen der Transparenzpflicht gemäß **EU AI Act (Art. 50)**.
+
+### 📱 Social-Media-Handle-Check in domq-social (ab v4.10.0)
+
+*   **7 Kern-Plattformen in Sekunden:** Prüft `@handle` gleichzeitig auf **GitHub**, **Instagram**, **X (Twitter)**, **TikTok**, **YouTube**, **Reddit** und **LinkedIn**.
+*   **Smarte Eingabe:** Akzeptiert Markennamen (`meinefirma`), Handles (`@meinefirma`) oder Domains (`meinefirma.de`) und kennzeichnet Bot-Walls/Rate-Limits transparent zur manuellen Prüfung.
 
 ### 🔍 Typosquatting- & Phishing-Schutz-Check in domq-typo (ab v4.9.0)
 

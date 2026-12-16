@@ -377,7 +377,7 @@ _domq_update_core() {
     local tmp_zip="/tmp/m1k3_domcheck_gh.zip"
     local tmp_dir="/tmp/m1k3_domcheck_gh_extract"
     rm -rf "$tmp_zip" "$tmp_dir"
-    /usr/bin/curl -sL "https://github.com/Only4Demo/M1K3-DomQuery/archive/refs/heads/main.zip" -o "$tmp_zip"
+    /usr/bin/curl -sL "https://github.com//Only4Demo/M1K3-DomQuery/archive/refs/heads/main.zip" -o "$tmp_zip"
     /usr/bin/unzip -q "$tmp_zip" -d "$tmp_dir"
     local extracted=$(find "$tmp_dir" -maxdepth 1 -type d -name "M1K3-DomQuery-*" | head -n 1)
     if [ -n "$extracted" ] && [ -f "$extracted/install.sh" ]; then
@@ -883,7 +883,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ M1K3-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-social domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -919,7 +919,7 @@ _domq_help_core() {
     Beispiel:  ${y}domq-ui${r}
 22. ${c}domq-typo${r} <domain1.tld> [--limit <n>]
     Beispiel:  ${y}domq-typo domquery.de --limit 15${r}
-23. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n"
+23. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n24. ${c}domq-social${r} <name1|@handle> [name2 ...]\n    Beispiel:  ${y}domq-social domquery @meinefirma${r}\n"
   echo "======================================================================"
   printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht.${r}\n"
 }
@@ -1246,6 +1246,30 @@ if ns: print("   Nameserver:  ", ", ".join(ns))
 }
 
 
+# 11d. Social-Media-Handle-Check (domq-social)
+_domq_social_core() {
+  [ $# -eq 0 ] && { echo "Verwendung: domq-social <name1|@handle|domain> [name2 ...]"; return 1; }
+  local _s_idx=0
+  for raw_n in "$@"; do
+    [ "$_s_idx" -gt 0 ] && echo "──────────────────────────────────────────────────────────────────────"
+    _s_idx=$((_s_idx + 1))
+    local name=$(printf "%s" "${raw_n#@}" | cut -d. -f1 | tr "[:upper:]" "[:lower:]" | xargs)
+    [[ -z "$name" || ! "$name" =~ ^[a-z0-9._-]+$ ]] && { echo "❓ ${raw_n} -> Ungültiges Handle-Format"; continue; }
+    echo "📱 Social-Media-Handle-Check für @${name}:"
+    local free_c=0 used_c=0 warn_c=0 entry plat url code
+    for entry in "GitHub|https://github.com/${name}" "Instagram|https://instagram.com/${name}/" "X (Twitter)|https://x.com/${name}" "TikTok|https://tiktok.com/@${name}" "YouTube|https://youtube.com/@${name}" "Reddit|https://reddit.com/user/${name}" "LinkedIn|https://linkedin.com/in/${name}"; do
+      plat="${entry%%|*}"; url="${entry#*|}"
+      code=$(/usr/bin/curl -s -o /dev/null -w "%{http_code}" -L --max-time 6 -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36" "$url" 2>/dev/null)
+      case "$code" in
+        404) printf "   ✅ %-13s @%s ist FREI (HTTP 404)\n" "${plat}:" "$name"; ((free_c++)) ;;
+        200) printf "   ❌ %-13s @%s ist BELEGT (%s)\n" "${plat}:" "$name" "$url"; ((used_c++)) ;;
+        *)   printf "   ⚠️  %-13s @%s -> Manuell prüfen (HTTP %s: %s)\n" "${plat}:" "$name" "${code:-000}" "$url"; ((warn_c++)) ;;
+      esac
+    done
+    echo "📊 Social-Fazit (@${name}): ${free_c} frei · ${used_c} belegt · ${warn_c} manuell prüfen"
+  done
+}
+
 # 11c. Typosquatting- & Phishing-Schutz-Check (domq-typo)
 _domq_typo_core() {
   if [ $# -eq 0 ]; then
@@ -1442,6 +1466,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-set (Standard-Set: ${base_name})" _domq_set_core ${base_name}
   _run_t "domq-info (${base_name}.de)" _domq_info_core ${base_name}.de
   _run_t "domq-whois (${base_name}.de)" _domq_whois_core ${base_name}.de
+  _run_t "domq-social (${base_name})" _domq_social_core ${base_name}
   _run_t "domq-price (de com ag)" _domq_price_core de com ag
   _run_t "domq-dns (${base_name}.de)" _domq_dns_core ${base_name}.de
   _run_t "domq-combo (m1k3,demo + test.li)" _domq_combo_core "m1k3,demo" "test" "li"
@@ -1593,6 +1618,7 @@ domq-test()    { local rc=0; _DOMQ_LAST_LOG=""; _DOMQ_NESTED=1 _domq_test_core "
 domq-th()      { _domq_run _domq_th_core "$@"; }
 domq-uninstall() { _domq_uninstall_core "$@"; }
 domq-update()  { local rc=0; _DOMQ_NESTED=1 _domq_update_core "$@" || rc=$?; _domq_footer; return $rc; }
+domq-social()  { _domq_run _domq_social_core "$@"; }
 domq-typo()    { _domq_run _domq_typo_core "$@"; }
 domq-whois()   { _domq_run _domq_whois_core "$@"; }
 
@@ -1653,7 +1679,7 @@ domq-check() {
   if [[ "$social" -eq 1 ]]; then
     echo -e "\n📱 ${C_BOLD}Social-Handle-Check (@${name}):${C_RESET}"
     local plat url code
-    for plat in "GitHub|https://github.com/${name}" "Instagram|https://instagram.com/${name}/" "X|https://x.com/${name}" "LinkedIn|https://linkedin.com/${name}"; do
+    for plat in "GitHub|https://github.com//${name}" "Instagram|https://instagram.com//${name}/" "X|https://x.com//${name}" "LinkedIn|https://linkedin.com/in//${name}"; do
       url="${plat#*|}"
       plat="${plat%%|*}"
       code=$(curl -s -o /dev/null -w "%{http_code}" -L --max-time 5 -A "Mozilla/5.0" "$url" 2>/dev/null)
@@ -1701,7 +1727,7 @@ domq-ui() {
 if [[ -n "${ZSH_VERSION:-}" ]]; then
   _domq_zsh_complete() {
     local -a cmds flags
-    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
+    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-social domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
     flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --limit --raw --word --real --check --github --purge)
     if (( CURRENT == 2 )); then
       compadd -a cmds
@@ -1709,11 +1735,11 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       compadd -a flags
     fi
   }
-  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-social domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --limit --raw --word --real --check --github --purge" -- "$cur"))
   }
-  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-social domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
