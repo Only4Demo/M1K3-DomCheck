@@ -357,7 +357,7 @@ _domq_update_core() {
     if [ -n "$extracted" ] && [ -f "$extracted/install.sh" ]; then
       bash "$extracted/install.sh"
       rm -rf "$tmp_zip" "$tmp_dir"
-      [ -n "$ZSH_VERSION" ] && source "$HOME/.zshrc" || source "$HOME/.bashrc"
+      [ -n "$ZSH_VERSION" ] && source "$HOME/.zshrc" || [ -n "${ZSH_VERSION:-}" ] && [ -f "$HOME/.zshrc" ] && source "$HOME/.zshrc" || { [ -f "$HOME/.bashrc" ] && source "$HOME/.bashrc"; }
       rm -f "$HOME/.domquery/PROMPT_FORTSETZUNG.md" "$HOME/.domquery/PROMPT_FORTSETZUNGS.md"
   rm -f "$HOME/.domquery/.latest_version" "$HOME/.domquery/.last_update_check"
     echo "🔄 GitHub-Update erfolgreich eingespielt!"
@@ -400,7 +400,7 @@ _domq_update_core() {
     echo "🔐 Integritätsprüfung (SHA256SUMS) erfolgreich."
   fi
   [ -n "$ZSH_VERSION" ] && source "$HOME/.zshrc"
-  [ -z "$ZSH_VERSION" ] && [ -f "$HOME/.bashrc" ] && source "$HOME/.bashrc"
+  [ -z "$ZSH_VERSION" ] && [ -f "$HOME/.bashrc" ] && [ -n "${ZSH_VERSION:-}" ] && [ -f "$HOME/.zshrc" ] && source "$HOME/.zshrc" || { [ -f "$HOME/.bashrc" ] && source "$HOME/.bashrc"; }
   echo "🔄 Toolkit wurde neu geladen und ist sofort einsatzbereit!"
 }
 
