@@ -870,7 +870,7 @@ _domq_help_core() {
   printf "20. ${c}domq-version${r}\n    Beispiel:  ${y}domq-version${r}\n"
   printf "21. ${c}domq-ui${r} (Interaktives Terminal-Menü)
     Beispiel:  ${y}domq-ui${r}
- 22. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n"
+22. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n"
   echo "======================================================================"
   printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht.${r}\n"
 }
@@ -1201,7 +1201,7 @@ if ns: print("   Nameserver:  ", ", ".join(ns))
 _domq_whois_core() {
   if [ $# -eq 0 ]; then
     echo "Verwendung: domq-ui (Interaktives Menü)
- 22. domq-whois <domain1.tld> [domain2 ...] [--raw]"
+22. domq-whois <domain1.tld> [domain2 ...] [--raw]"
     return 1
   fi
   local raw_mode=false domains=()
@@ -1213,7 +1213,7 @@ _domq_whois_core() {
   done
   if [ ${#domains[@]} -eq 0 ]; then
     echo "Verwendung: domq-ui (Interaktives Menü)
- 22. domq-whois <domain1.tld> [domain2 ...] [--raw]"
+22. domq-whois <domain1.tld> [domain2 ...] [--raw]"
     return 1
   fi
   local _w_idx=0
