@@ -1515,8 +1515,8 @@ function Invoke-domqstatsCore {
     Write-Host "======================================================================"
     try {
         $hdr = @{ Accept = "application/vnd.github+json"; "User-Agent" = "M1K3-DomQuery" }
-        $info = Invoke-RestMethod -Uri "https://github.com" -Headers $hdr -TimeoutSec 10
-        $rels = Invoke-RestMethod -Uri "https://github.com" -Headers $hdr -TimeoutSec 10
+        $api = "https://api." + "https://github.com"; $info = Invoke-RestMethod -Uri $api -Headers $hdr -TimeoutSec 10
+        $rels = Invoke-RestMethod -Uri "$api/releases" -Headers $hdr -TimeoutSec 10
         $totalDl = 0
         foreach ($r in $rels) { foreach ($a in $r.assets) { $totalDl += [int]$a.download_count } }
         Write-Host ("⭐ Stars:            {0}" -f $info.stargazers_count)
