@@ -562,13 +562,19 @@ PYEOF
             done
         fi
         if [[ -n "$spf" ]]; then
+            echo "   SPF:          ✅ $spf"
         else
+            echo "   SPF:          ⚠️ Kein SPF-Eintrag gefunden"
         fi
         if [[ -n "$dmarc" ]]; then
+            echo "   DMARC:        ✅ $dmarc"
         else
+            echo "   DMARC:        ⚠️ Kein DMARC-Eintrag gefunden"
         fi
         if [[ -n "$dkim" ]]; then
+            echo "   DKIM:         ✅ Selector '$dkim' gefunden"
         else
+            echo "   DKIM:         ℹ️ Kein Standard-DKIM-Selector gefunden"
         fi
         local hdrs=$(curl -sI -L --max-time 5 "https://$ace" 2>/dev/null)
         local hsts="❌" csp="❌" xfo="❌" xcto="❌"

@@ -556,19 +556,19 @@ PYEOF
             done
         fi
         if [[ -n "$spf" ]]; then
-            echo "   SPF-Record:   ✅ $spf"; _domq_log "   SPF-Record:   ✅ $spf"
+            echo "   SPF:          ✅ $spf"
         else
-            echo "   SPF-Record:   ❌ Nicht gesetzt"; _domq_log "   SPF-Record:   ❌ Nicht gesetzt"
+            echo "   SPF:          ⚠️ Kein SPF-Eintrag gefunden"
         fi
         if [[ -n "$dmarc" ]]; then
-            echo "   DMARC-Record: ✅ $dmarc"; _domq_log "   DMARC-Record: ✅ $dmarc"
+            echo "   DMARC:        ✅ $dmarc"
         else
-            echo "   DMARC-Record: ❌ Nicht gesetzt"; _domq_log "   DMARC-Record: ❌ Nicht gesetzt"
+            echo "   DMARC:        ⚠️ Kein DMARC-Eintrag gefunden"
         fi
         if [[ -n "$dkim" ]]; then
-            echo "   DKIM (def.):  ✅ Vorhanden (Selektor: $dkim)"; _domq_log "   DKIM (def.):  ✅ Vorhanden (Selektor: $dkim)"
+            echo "   DKIM:         ✅ Selector '$dkim' gefunden"
         else
-            echo "   DKIM (def.):  ❌ Nicht gesetzt"; _domq_log "   DKIM (def.):  ❌ Nicht gesetzt"
+            echo "   DKIM:         ℹ️ Kein Standard-DKIM-Selector gefunden"
         fi
         local hdrs=$(curl -sI -L --max-time 5 "https://$ace" 2>/dev/null)
         local hsts="❌" csp="❌" xfo="❌" xcto="❌"
@@ -577,7 +577,6 @@ PYEOF
         echo "$hdrs" | grep -qi '^x-frame-options:' && xfo="✅"
         echo "$hdrs" | grep -qi '^x-content-type-options:' && xcto="✅"
         local hline="   Web-Header:   HSTS $hsts | CSP $csp | X-Frame $xfo | X-Content-Type $xcto"
-        echo "$hline"; _domq_log "$hline"
     done
 }
 
