@@ -616,7 +616,7 @@ footer{margin-top:1.5rem;font-size:.82rem;color:#94a3b8}
   <div class="card"><span style="color:#f87171">$busyCnt</span>Belegt</div>
   <div class="card"><span style="color:#fbbf24">$warnCnt</span>Hinweis</div>
 </div>
-<table><thead><tr><th>Status</th><th>Domain</th><th>Details</th></tr></thead><tbody>
+<div class="flt"><button type="button" class="fbtn act" onclick="dqFlt('all',this)">Alle ($($rows.Count))</button><button type="button" class="fbtn" onclick="dqFlt('free',this)">✅ Nur Frei ($freeC)</button><button type="button" class="fbtn" onclick="dqFlt('used',this)">❌ Nur Belegt ($usedC)</button><input id="dqS" class="fsearch" type="search" placeholder="Filtern..." oninput="dqFlt(window._dqM||'all')"></div><table><thead><tr><th>Status</th><th>Domain</th><th>Details</th></tr></thead><tbody>
 $trHtml</tbody></table>
 <footer>🤖 AI GENERATED · Technische Verfügbarkeitsprüfung ohne Gewähr. Bitte Marken- und Namensrechte (DPMA/EUIPO/WIPO) eigenständig prüfen.</footer>
 </body></html>
@@ -1515,7 +1515,7 @@ function Invoke-domqstatsCore {
     Write-Host "======================================================================"
     try {
         $hdr = @{ Accept = "application/vnd.github+json"; "User-Agent" = "M1K3-DomQuery" }
-        $api = "https://apiabout:sanitized"; $info = Invoke-RestMethod -Uri $api -Headers $hdr -TimeoutSec 10
+        $api = "https://api.github.com/repos/Only4Demo/M1K3-DomQuery"; $info = Invoke-RestMethod -Uri $api -Headers $hdr -TimeoutSec 10
         $rels = Invoke-RestMethod -Uri "$api/releases" -Headers $hdr -TimeoutSec 10
         $totalDl = 0
         foreach ($r in $rels) { foreach ($a in $r.assets) { $totalDl += [int]$a.download_count } }
