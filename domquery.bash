@@ -388,13 +388,19 @@ _domq_update_core() {
     return 1
   fi
   bash "$src/install.sh"
-  if [ -n "$ZSH_VERSION" ]; then
-    source "$HOME/.zshrc"
-  elif [ -f "$HOME/.bashrc" ]; then
-    source "$HOME/.bashrc"
-  elif [ -f "$HOME/.bash_profile" ]; then
-    source "$HOME/.bash_profile"
+  if [ -f "$src/SHA256SUMS" ]; then
+    cp -f "$src/SHA256SUMS" "$HOME/.domquery/SHA256SUMS"
+    if ! (cd "$HOME/.domquery" && while read -r h f; do
+      [ -z "$h" ] || [ ! -f "$f" ] && continue
+      a=$(shasum -a 256 "$f" 2>/dev/null || sha256sum "$f")
+      [ "$h" != "${a%% *}" ] && exit 1
+    done < SHA256SUMS; true); then
+      echo "❌ Integritätsprüfung (SHA256SUMS) fehlgeschlagen!" && return 1
+    fi
+    echo "🔐 Integritätsprüfung (SHA256SUMS) erfolgreich."
   fi
+  [ -n "$ZSH_VERSION" ] && source "$HOME/.zshrc"
+  [ -z "$ZSH_VERSION" ] && [ -f "$HOME/.bashrc" ] && source "$HOME/.bashrc"
   echo "🔄 Toolkit wurde neu geladen und ist sofort einsatzbereit!"
 }
 

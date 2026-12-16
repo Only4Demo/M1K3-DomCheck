@@ -283,7 +283,7 @@ _domq_th_core() {
     elif [[ "$result" == *"⚠️"* || "$result" == *"❓"* || "$show_all" = true ]]; then
       printf "\r\033[K%s\n" "$result"
     fi
-    [ "$count" -gt 5 ] && sleep 0.6
+    [ "$count" -gt 5 ] && sleep "${delay_sec:-0.6}"
   done
   printf "\r\033[K"
   echo "🏁 Fertig (${count} geprüft). ${found} freie Domain(s) gefunden."
@@ -336,7 +336,7 @@ _domq_file_core() {
     elif [[ "$result" == *"⚠️"* || "$result" == *"❓"* || "$show_all" = true ]]; then
       printf "\r\033[K%s\n" "$result"
     fi
-    [ "$count" -gt 5 ] && sleep 0.6
+    [ "$count" -gt 5 ] && sleep "${delay_sec:-0.6}"
   done
   printf "\r\033[K"
   echo "🏁 Fertig (${count} geprüft). ${found} freie Domain(s) gefunden."
@@ -388,13 +388,19 @@ _domq_update_core() {
     return 1
   fi
   bash "$src/install.sh"
-  if [ -n "$ZSH_VERSION" ]; then
-    source "$HOME/.zshrc"
-  elif [ -f "$HOME/.bashrc" ]; then
-    source "$HOME/.bashrc"
-  elif [ -f "$HOME/.bash_profile" ]; then
-    source "$HOME/.bash_profile"
+  if [ -f "$src/SHA256SUMS" ]; then
+    cp -f "$src/SHA256SUMS" "$HOME/.domquery/SHA256SUMS"
+    if ! (cd "$HOME/.domquery" && while read -r h f; do
+      [ -z "$h" ] || [ ! -f "$f" ] && continue
+      a=$(shasum -a 256 "$f" 2>/dev/null || sha256sum "$f")
+      [ "$h" != "${a%% *}" ] && exit 1
+    done < SHA256SUMS; true); then
+      echo "❌ Integritätsprüfung (SHA256SUMS) fehlgeschlagen!" && return 1
+    fi
+    echo "🔐 Integritätsprüfung (SHA256SUMS) erfolgreich."
   fi
+  [ -n "$ZSH_VERSION" ] && source "$HOME/.zshrc"
+  [ -z "$ZSH_VERSION" ] && [ -f "$HOME/.bashrc" ] && source "$HOME/.bashrc"
   echo "🔄 Toolkit wurde neu geladen und ist sofort einsatzbereit!"
 }
 
@@ -550,19 +556,13 @@ PYEOF
             done
         fi
         if [[ -n "$spf" ]]; then
-            echo "   SPF-Record:   ✅ $spf"; _domq_log "   SPF-Record:   ✅ $spf"
         else
-            echo "   SPF-Record:   ❌ Nicht gesetzt"; _domq_log "   SPF-Record:   ❌ Nicht gesetzt"
         fi
         if [[ -n "$dmarc" ]]; then
-            echo "   DMARC-Record: ✅ $dmarc"; _domq_log "   DMARC-Record: ✅ $dmarc"
         else
-            echo "   DMARC-Record: ❌ Nicht gesetzt"; _domq_log "   DMARC-Record: ❌ Nicht gesetzt"
         fi
         if [[ -n "$dkim" ]]; then
-            echo "   DKIM (def.):  ✅ Vorhanden (Selektor: $dkim)"; _domq_log "   DKIM (def.):  ✅ Vorhanden (Selektor: $dkim)"
         else
-            echo "   DKIM (def.):  ❌ Nicht gesetzt"; _domq_log "   DKIM (def.):  ❌ Nicht gesetzt"
         fi
         local hdrs=$(curl -sI -L --max-time 5 "https://$ace" 2>/dev/null)
         local hsts="❌" csp="❌" xfo="❌" xcto="❌"
@@ -571,7 +571,6 @@ PYEOF
         echo "$hdrs" | grep -qi '^x-frame-options:' && xfo="✅"
         echo "$hdrs" | grep -qi '^x-content-type-options:' && xcto="✅"
         local hline="   Web-Header:   HSTS $hsts | CSP $csp | X-Frame $xfo | X-Content-Type $xcto"
-        echo "$hline"; _domq_log "$hline"
     done
 }
 
@@ -821,6 +820,7 @@ _domq_help_core() {
   [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
   printf "${b}🌐 M1K3-DomQuery (${v}) – BEFEHLE (AI GENERATED)${r}\n"
   echo "======================================================================"
+  printf " 0. ${c}domq-check${r} <name> (Schnell-Check .de + DACH + Info)\n    Beispiel:  ${y}domq-check meinefirma${r}\n"
   printf " 1. ${c}domq-all${r} <domain1.tld> [domain2.tld ...]\n    Beispiel:  ${y}domq-all meinefirma.com meinefirma.eu meinefirma.ai${r}\n"
   printf " 2. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domq-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"${r}\n"
   printf " 3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n    Beispiel:  ${y}domq-de meinefirma beispiel.de${r}\n"
@@ -963,7 +963,7 @@ for x in sorted(sel): print(x)
     elif [[ "$result" == *"⚠️"* || "$result" == *"❓"* || "$show_all" = true ]]; then printf "
 [K%s
 " "$result"; fi
-    [ "$actual" -gt 5 ] && sleep 0.6
+    [ "$actual" -gt 5 ] && sleep "${delay_sec:-0.6}"
   done
   printf "
 [K"
@@ -1019,12 +1019,12 @@ _domq_release_core() {
   fi
 
   echo "$ver" > "$proj/VERSION"
+  (cd "$proj" && shasum -a 256 domquery.zsh domquery.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || sha256sum domquery.zsh domquery.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS)
   domq-update "$proj"
 
   echo "🐙 Pushe Release $ver zu GitHub..."
   (
     cd "$proj" || exit 1
-    (cd "$proj_dir" && shasum -a 256 domquery.zsh domquery.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || true)
     git add -A
     git commit -m "$ver: $msg" || true
     git tag -f "$ver"
@@ -1199,7 +1199,7 @@ for w in seen: print(w)
     elif [[ "$res" == *"⚠️"* || "$res" == *"❓"* || "$show_all" = true ]]; then
       printf "\r\033[K%s\n" "$res"
     fi
-    [ "$count" -gt 5 ] && sleep 0.6
+    [ "$count" -gt 5 ] && sleep "${delay_sec:-0.6}"
   done
   printf "\r\033[K"
   echo "🏁 Fertig (${count} geprüft). ${found} freie Domain(s) gefunden."

@@ -1,6 +1,6 @@
 ﻿Get-ChildItem Function:\domchk-* -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 function Get-DomQVersion {
-    $vf = Join-Path $env:USERPROFILE ".domcheck\VERSION"
+    $vf = Join-Path $env:USERPROFILE ".domquery\VERSION"
     if (Test-Path $vf) { return (Get-Content $vf -Raw).Trim() }
     return "v3.5.2"
 }
@@ -126,7 +126,7 @@ function Invoke-domqdeCore {
                 $body = $sr.ReadToEnd()
             }
             if (-not $body) { $body = [string]$resp.Content }
-            if ($body -match '"free"') { Write-Host "✅ $domain ist FREI"; continue }; _domq_legal_hint $domain
+            if ($body -match '"free"') { Write-Host "✅ $domain ist FREI"; continue ; _domq_legal_hint $domain }
             Write-Host "❌ $domain ist BELEGT"
             if ($body -match 'redemption') {
                 $favDir = Split-Path $favFile -Parent
@@ -138,7 +138,7 @@ function Invoke-domqdeCore {
             }
         } catch {
             $sc = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
-            if ($sc -eq 404) { Write-Host "✅ $domain ist FREI" }; _domq_legal_hint $domain
+            if ($sc -eq 404) { Write-Host "✅ $domain ist FREI" ; _domq_legal_hint $domain }
             elseif ($sc -eq 429) { Write-Host "⚠️  $domain -> Rate-Limit erreicht" }
             else { Write-Host "❓ $domain -> Fehler (HTTP-Code: $sc)" }
         }
@@ -191,7 +191,7 @@ function Invoke-domqallCore {
                 $reader = New-Object System.IO.StreamReader($stream)
                 $wOut = $reader.ReadToEnd()
                 $tcp.Close()
-                if ($wOut -match "(?i)No Object Found|NOT FOUND|Domain not found") { Write-Host "✅ $domain ist FREI" }; _domq_legal_hint $domain
+                if ($wOut -match "(?i)No Object Found|NOT FOUND|Domain not found") { Write-Host "✅ $domain ist FREI" ; _domq_legal_hint $domain }
                 elseif ($wOut -match "(?i)Domain Name:|Registrar:|Name Server:") { Write-Host "❌ $domain ist BELEGT" }
                 else { Write-Host "❓ $domain -> Unbekannte Antwort von $whoisHost" }
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $whoisHost" }
@@ -224,14 +224,14 @@ function Invoke-domqallCore {
                 $reader = New-Object System.IO.StreamReader($stream)
                 $wOut = $reader.ReadToEnd()
                 $tcp.Close()
-                if ($wOut -match "(?i)No Object Found|NOT FOUND|Status:\s*AVAILABLE|No match|is free|nothing found|No information available|do not have an entry") { Write-Host "✅ $domain ist FREI" }; _domq_legal_hint $domain
+                if ($wOut -match "(?i)No Object Found|NOT FOUND|Status:\s*AVAILABLE|No match|is free|nothing found|No information available|do not have an entry") { Write-Host "✅ $domain ist FREI" ; _domq_legal_hint $domain }
                 else { Write-Host "❌ $domain ist BELEGT" }
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei $wh" }
             continue
         }
         if ($aceDomain -match '\.(to|es)$') {
             $ns = try { Resolve-DnsName -Name $aceDomain -Type NS -ErrorAction Stop } catch { $null }
-            if ($ns) { Write-Host "❌ $domain ist BELEGT" } else { Write-Host "✅ $domain ist FREI" }; _domq_legal_hint $domain
+            if ($ns) { Write-Host "❌ $domain ist BELEGT" } else { Write-Host "✅ $domain ist FREI" ; _domq_legal_hint $domain }
             continue
         }
         if ($aceDomain.EndsWith(".eu")) {
@@ -240,7 +240,7 @@ function Invoke-domqallCore {
                 $stream = $client.GetStream()
                 $writer = New-Object System.IO.StreamWriter($stream); $writer.WriteLine($aceDomain); $writer.Flush()
                 $reader = New-Object System.IO.StreamReader($stream); $euOut = $reader.ReadToEnd(); $client.Close()
-                if ($euOut -match "(?i)Status:\s*AVAILABLE") { Write-Host "✅ $domain ist FREI" }; _domq_legal_hint $domain
+                if ($euOut -match "(?i)Status:\s*AVAILABLE") { Write-Host "✅ $domain ist FREI" ; _domq_legal_hint $domain }
                 elseif ($euOut -match "(?i)Status:\s*(NOT AVAILABLE|REGISTERED)|Name servers:|Registrar:") { Write-Host "❌ $domain ist BELEGT" }
                 else { Write-Host "❓ $domain -> Fehler/Limit bei EURid" }
             } catch { Write-Host "❓ $domain -> Verbindungsfehler bei EURid" }
@@ -248,7 +248,7 @@ function Invoke-domqallCore {
         }
         $code = Get-HttpStatusCode (Get-DomRdapUrl $aceDomain)
         switch ($code) {
-            404 { Write-Host "✅ $domain ist FREI" }; _domq_legal_hint $domain
+            404 { Write-Host "✅ $domain ist FREI" ; _domq_legal_hint $domain }
             200 { Write-Host "❌ $domain ist BELEGT" }
             429 { Write-Host "⚠️  $domain -> Rate-Limit erreicht" }
             default { Write-Host "❓ $domain -> Fehler (HTTP-Code: $code)" }
@@ -296,7 +296,7 @@ function Invoke-domqsetCore {
 
 
 function Invoke-domqthCore {
-    param([string]$Prefix, [string]$Suffix = "", [string]$Tld, [switch]$All)
+    param([string]$Prefix, [string]$Suffix = "", [string]$Tld, [switch]$All, [double]$Delay = 0.6)
     if (-not $Prefix -or -not $Tld) { Write-Host 'Verwendung: domq-th "<präfix>" "<suffix>" "<tld>" [-All]'; return }
     $cleanTld = $Tld.TrimStart('.')
     $prefixes = Expand-DomBrace $Prefix
@@ -311,14 +311,14 @@ function Invoke-domqthCore {
         $res = (domq-all $domain 6>&1 | Out-String).Trim()
         if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }
         elseif ($res -match "⚠️|❓" -or $All) { Write-Host "`r$res                              " }
-        if ($count -gt 5) { Start-Sleep -Milliseconds 600 }
+        if ($count -gt 5) { Start-Sleep -Milliseconds ([int]($Delay * 1000)) }
     }
     Write-Host "`r🏁 Fertig ($count geprüft). $found freie Domain(s) gefunden.          "
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
 function Invoke-domqfileCore {
-    param([string]$FilePath, [switch]$All)
+    param([string]$FilePath, [switch]$All, [double]$Delay = 0.6)
     if (-not $FilePath) { Write-Host "Verwendung: domq-file <pfad\zur\datei.txt> [-All]"; return }
     if (-not (Test-Path $FilePath)) { $alt = Join-Path (Get-DomCheckOutDir) $FilePath; if (Test-Path $alt) { $FilePath = $alt } }
     if (-not (Test-Path $FilePath)) { Write-Host "❌ Datei nicht gefunden: $FilePath"; return }
@@ -348,7 +348,7 @@ function Invoke-domqfileCore {
         $res = (domq-all $domain 6>&1 | Out-String).Trim()
         if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }
         elseif ($res -match "⚠️|❓" -or $All) { Write-Host "`r$res                              " }
-        if ($count -gt 5) { Start-Sleep -Milliseconds 600 }
+        if ($count -gt 5) { Start-Sleep -Milliseconds ([int]($Delay * 1000)) }
     }
     Write-Host "`r🏁 Fertig ($count geprüft). $found freie Domain(s) gefunden.          "
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
@@ -357,7 +357,7 @@ function Invoke-domqfileCore {
 function Invoke-domqupdateCore {
     param([string]$SourceDir, [switch]$Github)
     $ToolkitDir = Join-Path $HOME ".domquery"
-    $oldDomChkDir = Join-Path $HOME ".domcheck"
+    $oldDomChkDir = Join-Path $HOME ".domquery"
     if (-not (Test-Path $ToolkitDir)) { New-Item -ItemType Directory -Force -Path $ToolkitDir | Out-Null }
     $oldFav = Join-Path $oldDomChkDir "favorites.txt"
     $newFav = Join-Path $ToolkitDir "favorites.txt"
@@ -797,7 +797,7 @@ function Invoke-domqgenCore {
         $res = (domq-all $domain 6>&1 | Out-String).Trim()
         if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }
         elseif ($res -match "⚠️|❓" -or $All) { Write-Host "`r$res                              " }
-        if ($items.Count -gt 5) { Start-Sleep -Milliseconds 600 }
+        if ($items.Count -gt 5) { Start-Sleep -Milliseconds ([int]($Delay * 1000)) }
     }
     Write-Host "`r🏁 Fertig ($($items.Count) geprüft). $found freie Domain(s) gefunden.          "
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
@@ -932,7 +932,7 @@ function Invoke-domqwhoisCore {
 }
 
 function Invoke-domqcomboCore {
-    param([string]$List1, [string]$List2, [string]$Tld, [switch]$All)
+    param([string]$List1, [string]$List2, [string]$Tld, [switch]$All, [double]$Delay = 0.6)
     if (-not $List1 -or -not $List2 -or -not $Tld) { Write-Host 'Verwendung: domq-combo "w1,w2" "w3,w4" "tld" [-All]'; return }
     $cleanTld = $Tld.TrimStart('.')
     $a = @($List1 -split ',' | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
@@ -949,7 +949,7 @@ function Invoke-domqcomboCore {
         $res = (domq-all $domain 6>&1 | Out-String).Trim()
         if ($res -match "✅") { Write-Host "`r$res                              "; Add-Content -Path $outFile -Value $domain -Encoding UTF8; $found++ }
         elseif ($res -match "⚠️|❓" -or $All) { Write-Host "`r$res                              " }
-        if ($items.Count -gt 5) { Start-Sleep -Milliseconds 600 }
+        if ($items.Count -gt 5) { Start-Sleep -Milliseconds ([int]($Delay * 1000)) }
     }
     Write-Host "`r🏁 Fertig ($($items.Count) geprüft). $found freie Domain(s) gefunden.          "
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
@@ -1128,7 +1128,7 @@ Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,d
 
 
 function domq-release {
-    _domq_header "domq-release"
+    Write-Host "▶ domq-release" -ForegroundColor Cyan
     Write-Host "  ℹ️  domq-release ist ausschließlich für den Entwicklungs-Mac (macOS/Zsh) vorgesehen." -ForegroundColor Yellow
     _domq_footer
 }
