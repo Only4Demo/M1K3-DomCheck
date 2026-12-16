@@ -627,7 +627,7 @@ function domq-dpma {
   if (-not $De -and -not $Eu -and -not $Ir -and -not $Hr) { $De = $true; $Eu = $true; $Ir = $true }
   if ($terms.Count -eq 0) {
     Write-Host "Verwendung: domq-dpma <Marke1> [<Marke2> ...] [-De|-Eu|-Ir|-Hr|-All] [-Open]" -ForegroundColor Yellow
-    _domq_footer
+    Write-DomFooter
     return
   }
   $urls = @()
@@ -650,7 +650,7 @@ function domq-dpma {
     foreach ($u in $urls) { Start-Process $u; Start-Sleep -Milliseconds 350 }
     Write-Host "   $($urls.Count) Recherche-Tab(s) im Standardbrowser geoeffnet." -ForegroundColor Green
   }
-  _domq_footer
+  Write-DomFooter
 }
 
 function Invoke-domquninstallCore {
@@ -1171,7 +1171,7 @@ Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,d
 function domq-release {
     Write-Host "▶ domq-release" -ForegroundColor Cyan
     Write-Host "  ℹ️  domq-release ist ausschließlich für den Entwicklungs-Mac (macOS/Zsh) vorgesehen." -ForegroundColor Yellow
-    _domq_footer
+    Write-DomFooter
 }
 
 function domq-ui {
