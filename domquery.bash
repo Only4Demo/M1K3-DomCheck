@@ -847,7 +847,7 @@ _domq_help_core() {
   [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
   printf "${b}🌐 M1K3-DomQuery (${v}) – BEFEHLE (AI GENERATED)${r}\n"
   echo "======================================================================"
-  printf " 0. ${c}domq-check${r} <name> (Schnell-Check .de + DACH + Info)\n    Beispiel:  ${y}domq-check meinefirma${r}\n"
+  printf " 0. ${c}domq-check${r} <name> [--social] (Schnell-Check .de + DACH + Varianten + Info + Social)\n    Beispiel:  ${y}domq-check meinefirma${r}\n"
   printf " 1. ${c}domq-all${r} <domain1.tld> [domain2.tld ...]\n    Beispiel:  ${y}domq-all meinefirma.com meinefirma.eu meinefirma.ai${r}\n"
   printf " 2. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domq-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"${r}\n"
   printf " 3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n    Beispiel:  ${y}domq-de meinefirma beispiel.de${r}\n"
