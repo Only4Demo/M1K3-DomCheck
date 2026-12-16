@@ -853,7 +853,7 @@ _domq_help_core() {
   printf " 3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n    Beispiel:  ${y}domq-de meinefirma beispiel.de${r}\n"
   printf " 4. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domq-dns only4demo.de${r}\n"
   printf " 5. ${c}domq-dpma${r} <marke1> [marke2 ...] [--de|--eu|--ir|--hr|--all] [--open]\n    Beispiel:  ${y}domq-dpma meinefirma --open${r}\n"
-  printf " 6. ${c}domq-export${r} <csv|json> <domq-befehl ...>\n    Beispiel:  ${y}domq-export csv domq-set meinefirma${r}\n"
+  printf " 6. ${c}domq-export${r} <csv|json> <domq-befehl ...>\n    Beispiel:  ${y}domq-export html domq-set meinefirma${r}\n"
   printf " 7. ${c}domq-fav${r} <add|list|check|del|clear> [domain ...]\n    Beispiel:  ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
   printf " 8. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n    Beispiel:  ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
   printf " 9. ${c}domq-gen${r} <länge> [anzahl] [tld] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]\n    Beispiel:  ${y}domq-gen 6 15 --hack de --real --check${r}\n"
