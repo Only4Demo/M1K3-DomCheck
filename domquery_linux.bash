@@ -1,3 +1,65 @@
+
+_domq_curl_rdap_raw() {
+    local url="$1" raw="" code="" attempt=1 wait_sec=1.5
+    while (( attempt <= 3 )); do
+        raw=$(/usr/bin/curl -s -H "Accept: application/rdap+json" -A "M1K3-DomQuery/3.9" -w "\n%{http_code}" --max-time 8 "$url")
+        code="${raw##*$'
+'}"
+        if [[ "$code" != "429" ]]; then
+            printf "%s" "$raw"
+            return 0
+        fi
+        sleep "$wait_sec"
+        wait_sec="3.0"
+        (( attempt++ ))
+    done
+    printf "%s" "$raw"
+}
+
+_domq_validate_domain() {
+    local dom="$1"
+    if [[ -z "$dom" || "$dom" == "INVALID" || "$dom" != *.* ]]; then
+        echo "Ungültiges Domain-Format oder IDN-Fehler"
+        return 1
+    fi
+    if (( ${#dom} > 253 )); then
+        echo "Gesamtlänge > 253 Zeichen"
+        return 1
+    fi
+    local tld="${dom##*.}"
+    if [[ ! "$tld" =~ ^[a-zA-Z]{2,63}$ ]]; then
+        echo "Ungültige Endung (.$tld)"
+        return 1
+    fi
+    local rest="$dom" label=""
+    while [[ -n "$rest" ]]; do
+        if [[ "$rest" == *.* ]]; then
+            label="${rest%%.*}"
+            rest="${rest#*.}"
+        else
+            label="$rest"
+            rest=""
+        fi
+        if (( ${#label} == 0 || ${#label} > 63 )); then
+            echo "Label '${label:0:12}...' nicht zwischen 1 und 63 Zeichen"
+            return 1
+        fi
+        if [[ "$label" == -* || "$label" == *- ]]; then
+            echo "Label '$label' darf nicht mit '-' beginnen/enden"
+            return 1
+        fi
+        if [[ "${#label}" -ge 4 && "${label:2:2}" == "--" && "$label" != xn--* ]]; then
+            echo "Ungültiger Doppelbindestrich in '$label'"
+            return 1
+        fi
+        if [[ ! "$label" =~ ^[a-zA-Z0-9-]+$ ]]; then
+            echo "Unerlaubte Zeichen in '$label'"
+            return 1
+        fi
+    done
+    return 0
+}
+
 for _old_fn in domchk-all domchk-combo domchk-de domchk-dns domchk-dpma domchk-export domchk-fav domchk-file domchk-gen domchk-help domchk-info domchk-price domchk-release domchk-set domchk-test domchk-th domchk-update domchk-version; do
   unset -f "$_old_fn" 2>/dev/null || true
 done
@@ -23,12 +85,36 @@ _domq_de_core() {
   for domain in "$@"; do
     domain=$(python3 -c 'import sys; print(sys.argv[1].strip().lower())' "$domain" 2>/dev/null || echo "$domain" | tr '[:upper:]' '[:lower:]')
     [[ "$domain" != *.* ]] && domain="${domain}.de"
-    local ace_domain=$(python3 -c 'import sys; d=sys.argv[1]; print(d.encode("idna").decode("ascii"))' "$domain" 2>/dev/null || echo "INVALID")
-    if [[ "$ace_domain" == "INVALID" || ! "$ace_domain" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?\.de$ ]]; then
-      echo "❓ ${domain} -> Ungültiger Name oder falsche Endung (nur .de erlaubt)"
+    local ace_domain=$(python3 -c '
+import sys
+d = sys.argv[1].strip(".")
+for lbl in d.split("."):
+    if len(lbl) > 63:
+        print("ERR:Label \x27" + lbl[:12] + "...\x27 nicht zwischen 1 und 63 Zeichen")
+        sys.exit(0)
+try:
+    enc = d.encode("idna").decode("ascii")
+    for lbl in enc.split("."):
+        if len(lbl) > 63:
+            print("ERR:Punycode-Label > 63 Zeichen")
+            sys.exit(0)
+    print(enc)
+except Exception:
+    print("INVALID")
+' "$domain" 2>/dev/null || echo "INVALID")
+    local _verr=""
+    if [[ "$ace_domain" == ERR:* ]]; then
+      _verr="${ace_domain#ERR:}"
+    elif [[ "$ace_domain" != "INVALID" && "$ace_domain" != *.de ]]; then
+      _verr="Falsche Endung (nur .de erlaubt)"
+    else
+      _verr="$(_domq_validate_domain "$ace_domain")"
+    fi
+    if [[ -n "$_verr" ]]; then
+      echo "❓ ${domain} -> $_verr"
       continue
     fi
-    local raw=$(/usr/bin/curl -s -H "Accept: application/rdap+json" -A "M1K3-DomQuery/2.10" -w "\n%{http_code}" "${base_url}${ace_domain}")
+    local raw=$(_domq_curl_rdap_raw "${base_url}${ace_domain}")
     local code="${raw##*$'
 '}"
     local body="${raw%$'
@@ -459,6 +545,39 @@ except ssl.SSLCertVerificationError as e:
 except Exception:
     print("   SSL-Status:   — Kein HTTPS/Port 443 erreichbar")
 PYEOF
+        # SPF, DMARC, DKIM & Web-Header
+        local spf="" dmarc="" dkim=""
+        if command -v dig >/dev/null 2>&1; then
+            spf=$(dig +short +time=3 +tries=1 TXT "$ace" 2>/dev/null | tr -d '"' | grep -i '^v=spf1' | head -n1)
+            dmarc=$(dig +short +time=3 +tries=1 TXT "_dmarc.$ace" 2>/dev/null | tr -d '"' | grep -i '^v=DMARC1' | head -n1)
+            for sel in default selector1 selector2 google k1 s1 mail; do
+                local dk=$(dig +short +time=2 +tries=1 TXT "${sel}._domainkey.${ace}" 2>/dev/null | tr -d '"')
+                if [[ "$dk" == *v=DKIM1* || "$dk" == *p=* ]]; then dkim="$sel"; break; fi
+            done
+        fi
+        if [[ -n "$spf" ]]; then
+            echo "   SPF-Record:   ✅ $spf"; _domq_log "   SPF-Record:   ✅ $spf"
+        else
+            echo "   SPF-Record:   ❌ Nicht gesetzt"; _domq_log "   SPF-Record:   ❌ Nicht gesetzt"
+        fi
+        if [[ -n "$dmarc" ]]; then
+            echo "   DMARC-Record: ✅ $dmarc"; _domq_log "   DMARC-Record: ✅ $dmarc"
+        else
+            echo "   DMARC-Record: ❌ Nicht gesetzt"; _domq_log "   DMARC-Record: ❌ Nicht gesetzt"
+        fi
+        if [[ -n "$dkim" ]]; then
+            echo "   DKIM (def.):  ✅ Vorhanden (Selektor: $dkim)"; _domq_log "   DKIM (def.):  ✅ Vorhanden (Selektor: $dkim)"
+        else
+            echo "   DKIM (def.):  ❌ Nicht gesetzt"; _domq_log "   DKIM (def.):  ❌ Nicht gesetzt"
+        fi
+        local hdrs=$(curl -sI -L --max-time 5 "https://$ace" 2>/dev/null)
+        local hsts="❌" csp="❌" xfo="❌" xcto="❌"
+        echo "$hdrs" | grep -qi '^strict-transport-security:' && hsts="✅"
+        echo "$hdrs" | grep -qi '^content-security-policy:' && csp="✅"
+        echo "$hdrs" | grep -qi '^x-frame-options:' && xfo="✅"
+        echo "$hdrs" | grep -qi '^x-content-type-options:' && xcto="✅"
+        local hline="   Web-Header:   HSTS $hsts | CSP $csp | X-Frame $xfo | X-Content-Type $xcto"
+        echo "$hline"; _domq_log "$hline"
     done
 }
 
@@ -911,6 +1030,7 @@ _domq_release_core() {
   echo "🐙 Pushe Release $ver zu GitHub..."
   (
     cd "$proj" || exit 1
+    (cd "$proj_dir" && shasum -a 256 domquery.zsh domquery.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || true)
     git add -A
     git commit -m "$ver: $msg" || true
     git tag -f "$ver"

@@ -51,6 +51,61 @@ function Expand-DomBrace([string]$Pattern) {
     return @($Pattern)
 }
 
+
+function _domq_validate_domain {
+    param([string]$Domain)
+    if ([string]::IsNullOrWhiteSpace($Domain) -or ($Domain -notmatch '\.')) {
+        return "Ungültiges Domain-Format (TLD fehlt)"
+    }
+    if ($Domain.Length -gt 253) {
+        return "Gesamtlänge > 253 Zeichen"
+    }
+    $labels = $Domain.Split('.')
+    $tld = $labels[-1]
+    if ($tld -notmatch '^[a-zA-Z]{2,63}$') {
+        return "Ungültige Endung (.$tld)"
+    }
+    foreach ($lbl in $labels) {
+        if ($lbl.Length -lt 1 -or $lbl.Length -gt 63) {
+            $short = if ($lbl.Length -gt 12) { $lbl.Substring(0, 12) + "..." } else { $lbl }
+            return "Label '$short' nicht zwischen 1 und 63 Zeichen"
+        }
+        if ($lbl.StartsWith('-') -or $lbl.EndsWith('-')) {
+            return "Label '$lbl' darf nicht mit '-' beginnen/enden"
+        }
+        if ($lbl.Length -ge 4 -and $lbl.Substring(2, 2) -eq '--' -and -not $lbl.StartsWith('xn--')) {
+            return "Ungültiger Doppelbindestrich in '$lbl'"
+        }
+        if ($lbl -notmatch '^[a-zA-Z0-9-]+$') {
+            return "Unerlaubte Zeichen in '$lbl'"
+        }
+    }
+    return ""
+}
+
+function _domq_http_rdap {
+    param([string]$Url)
+    $waitSec = 1.5
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        try {
+            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ Accept = "application/rdap+json" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
+            return [int]$resp.StatusCode
+        } catch {
+            $status = 0
+            if ($_.Exception.Response) {
+                $status = [int]$_.Exception.Response.StatusCode
+            }
+            if ($status -eq 429 -and $attempt -lt 3) {
+                Start-Sleep -Milliseconds ([int]($waitSec * 1000))
+                $waitSec = 3.0
+                continue
+            }
+            return $status
+        }
+    }
+    return 0
+}
+
 function Invoke-domqdeCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
     if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-de <domain1[.de]> [domain2 ...]"; return }
@@ -1069,4 +1124,11 @@ function domq-check {
 Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-info,domq-price,domq-release,domq-rollback,domq-set,domq-test,domq-th,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Belegt','-NoLog','-Raw','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
+}
+
+
+function domq-release {
+    _domq_header "domq-release"
+    Write-Host "  ℹ️  domq-release ist ausschließlich für den Entwicklungs-Mac (macOS/Zsh) vorgesehen." -ForegroundColor Yellow
+    _domq_footer
 }
