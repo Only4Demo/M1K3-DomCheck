@@ -883,7 +883,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ M1K3-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-social domq-ssl domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -1210,7 +1210,69 @@ _domq_release_core() {
     echo "⚠️  NAS unter $nas_base ist aktuell nicht gemountet (NAS-Sync übersprungen)."
   fi
 
+  if command -v gh >/dev/null 2>&1; then
+    local gh_zip="/tmp/M1K3-DomQuery_${ver}.zip"
+    rm -f "$gh_zip"
+    (cd "$HOME/Developer" && /usr/bin/zip -rq "$gh_zip" "_M1K3-DomQuery" -x "*_M1K3-DomQuery/.git/*" "*.DS_Store")
+    if gh release view "$ver" --repo Only4Demo/M1K3-DomQuery >/dev/null 2>&1; then
+      gh release upload "$ver" "$gh_zip" --clobber --repo Only4Demo/M1K3-DomQuery >/dev/null 2>&1 && echo "🚀 GitHub-Release-Asset aktualisiert: M1K3-DomQuery_${ver}.zip"
+    else
+      gh release create "$ver" "$gh_zip" --title "M1K3-DomQuery $ver" --notes "$msg" --repo Only4Demo/M1K3-DomQuery >/dev/null 2>&1 && echo "🚀 GitHub-Release inkl. Download-Asset erstellt: M1K3-DomQuery_${ver}.zip"
+    fi
+    rm -f "$gh_zip"
+  fi
+
   echo "✅ Release $ver erfolgreich abgeschlossen!"
+}
+
+_domq_stats_core() {
+  echo "📈 GitHub- & Nutzungs-Statistiken (Only4Demo/M1K3-DomQuery)"
+  echo "   (Zero-Tracking: reine passive GitHub-Repo- & Release-Metriken)"
+  echo "======================================================================"
+  python3 - <<'PYSTATS'
+import json, urllib.request, subprocess
+
+repo = "Only4Demo/M1K3-DomQuery"
+headers = {"Accept": "application/vnd.github+json", "User-Agent": "M1K3-DomQuery"}
+
+def gh_get(path):
+    req = urllib.request.Request(f"https://github.com{repo}{path}", headers=headers)
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+try:
+    info = gh_get("")
+    rels = gh_get("/releases")
+    tags = gh_get("/tags?per_page=100")
+    total_dl = 0
+    for rel in rels:
+        for a in rel.get("assets", []):
+            total_dl += int(a.get("download_count", 0))
+    print(f"⭐ Stars:            {info.get('stargazers_count', 0)}")
+    print(f"🍴 Forks:            {info.get('forks_count', 0)}")
+    print(f"👀 Watchers:         {info.get('subscribers_count', 0)}")
+    print(f"🏷️  Releases / Tags:  {len(rels)} GitHub-Releases / {len(tags)} Tags")
+    print(f"📦 Asset-Downloads:  {total_dl} (über alle veröffentlichten ZIP-Assets)")
+    if rels:
+        latest = rels[0]
+        adl = sum(int(a.get("download_count", 0)) for a in latest.get("assets", []))
+        print(f"🆕 Aktuellstes Rel.: {latest.get('tag_name')} ({adl} Downloads)")
+except Exception as e:
+    print(f"⚠️  GitHub API nicht erreichbar: {e}")
+
+try:
+    c_out = subprocess.check_output(["gh", "api", f"repos/{repo}/traffic/clones"], stderr=subprocess.DEVNULL, timeout=6).decode("utf-8")
+    v_out = subprocess.check_output(["gh", "api", f"repos/{repo}/traffic/views"], stderr=subprocess.DEVNULL, timeout=6).decode("utf-8")
+    cdata = json.loads(c_out)
+    vdata = json.loads(v_out)
+    print("----------------------------------------------------------------------")
+    print(f"📥 Git Clones (14 Tage): {cdata.get('count', 0)} gesamt ({cdata.get('uniques', 0)} eindeutig)")
+    print(f"👁️  Repo-Views (14 Tage): {vdata.get('count', 0)} gesamt ({vdata.get('uniques', 0)} eindeutig)")
+except Exception:
+    print("----------------------------------------------------------------------")
+    print("ℹ️  14-Tage-Traffic (Clones/Views) sichtbar nach Login via: gh auth login")
+PYSTATS
+  echo "======================================================================"
 }
 
 _domq_info_core() {
@@ -1732,6 +1794,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
   _run_t "domq-history" _domq_history_core 5
   _run_t "domq-matrix (${base_name} & demo)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de,com
+  _run_t "domq-stats" _domq_stats_core
   _run_t "domq-help" _domq_help_core
 
   echo "" | tee -a "$testlog"
@@ -1873,6 +1936,7 @@ domq-social()  { _domq_run _domq_social_core "$@"; }
 domq-ssl()     { _domq_run _domq_ssl_core "$@"; }
 domq-history() { local rc=0; _DOMQ_NESTED=1 _domq_history_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-matrix()  { _domq_run _domq_matrix_core "$@"; }
+domq-stats()   { local rc=0; _DOMQ_NESTED=1 _domq_stats_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-typo()    { _domq_run _domq_typo_core "$@"; }
 domq-whois()   { _domq_run _domq_whois_core "$@"; }
 
@@ -1949,7 +2013,7 @@ domq-ui() {
 if [[ -n "${ZSH_VERSION:-}" ]]; then
   _domq_zsh_complete() {
     local -a cmds flags
-    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
+    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
     flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --free --limit --raw --social --typo --full --word --real --check --github --purge)
     if (( CURRENT == 2 )); then
       compadd -a cmds
@@ -1957,11 +2021,11 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       compadd -a flags
     fi
   }
-  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --free --limit --raw --word --real --check --github --purge" -- "$cur"))
   }
-  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi

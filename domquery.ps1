@@ -1355,6 +1355,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-version" { domq-version | Out-Null }
     Invoke-SingleTest "domq-history" { Invoke-domqhistoryCore 5 }
     Invoke-SingleTest "domq-matrix ($baseName & demo)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de,com" }
+    Invoke-SingleTest "domq-stats" { Invoke-domqstatsCore }
     Invoke-SingleTest "domq-help" { Invoke-domqhelpCore }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
@@ -1502,11 +1503,38 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-matrix,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-ssl,domq-test,domq-th,domq-typo,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-matrix,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-typo,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Belegt','-NoLog','-Free','-Raw','-Social','-Typo','-Full','-Limit','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }
 
+
+function Invoke-domqstatsCore {
+    Write-Host "📈 GitHub- & Nutzungs-Statistiken (Only4Demo/M1K3-DomQuery)" -ForegroundColor Cyan
+    Write-Host "   (Zero-Tracking: reine passive GitHub-Repo- & Release-Metriken)" -ForegroundColor DarkGray
+    Write-Host "======================================================================"
+    try {
+        $hdr = @{ Accept = "application/vnd.github+json"; "User-Agent" = "M1K3-DomQuery" }
+        $info = Invoke-RestMethod -Uri "https://github.com" -Headers $hdr -TimeoutSec 10
+        $rels = Invoke-RestMethod -Uri "https://github.com" -Headers $hdr -TimeoutSec 10
+        $totalDl = 0
+        foreach ($r in $rels) { foreach ($a in $r.assets) { $totalDl += [int]$a.download_count } }
+        Write-Host ("⭐ Stars:            {0}" -f $info.stargazers_count)
+        Write-Host ("🍴 Forks:            {0}" -f $info.forks_count)
+        Write-Host ("👀 Watchers:         {0}" -f $info.subscribers_count)
+        Write-Host ("🏷️  GitHub-Releases:  {0}" -f @($rels).Count)
+        Write-Host ("📦 Asset-Downloads:  {0} (über alle veröffentlichten ZIP-Assets)" -f $totalDl)
+    } catch {
+        Write-Host "⚠️  GitHub API nicht erreichbar: $($_.Exception.Message)" -ForegroundColor Yellow
+    }
+    Write-Host "======================================================================"
+}
+
+function domq-stats {
+    Write-Host "▶ domq-stats" -ForegroundColor Cyan
+    Invoke-domqstatsCore
+    Show-DomQFooter
+}
 
 function domq-release {
     Write-Host "▶ domq-release" -ForegroundColor Cyan
