@@ -581,7 +581,7 @@ $trHtml</tbody></table>
 </body></html>
 "@
         $html | Set-Content -Path $outFile -Encoding UTF8
-        Start-Process $outFile -ErrorAction SilentlyContinue
+        if (-not $script:DomQNested) { Start-Process -FilePath $outFile -UseShellExecute -ErrorAction SilentlyContinue }
     } else {
         if ($PSVersionTable.PSVersion.Major -ge 7) {
             $rows | Export-Csv -Path $outFile -Delimiter ";" -Encoding UTF8
@@ -823,7 +823,7 @@ function Invoke-domqgenCore {
         foreach ($item in $items) { Write-Host "   $item"; Add-Content -Path $listFile -Value $item -Encoding UTF8 }
         Write-Host "💾 Wortliste gespeichert unter: $listFile"
         Write-Host ""
-        $ans = Read-Host "❓ Möchtest du die $($items.Count) generierten Namen jetzt mit domq-set (Standard-Set) prüfen? [j/N]"
+        $ans = if ($script:DomQNested) { "N" } else { Read-Host "❓ Möchtest du die $($items.Count) generierten Namen jetzt mit domq-set (Standard-Set) prüfen? [j/N]" }
         if ($ans -match '^[jJyY]$') { $bases = @($items | ForEach-Object { ($_ -split '\.')[0] }); Invoke-domqsetCore @bases }
         return
     }
@@ -1076,7 +1076,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-gen (-Icao 4 2)" { Invoke-domqgenCore -Length 4 -Count 2 -Icao -Check }
     Invoke-SingleTest "domq-fav (add/list/del)" { Invoke-domqfavCore "add" "test-selfcheck-xyz.li"; Invoke-domqfavCore "list"; Invoke-domqfavCore "del" "test-selfcheck-xyz.li" }
     Invoke-SingleTest "domq-dpma (meinefirma)" { Invoke-domqdpmaCore "meinefirma" }
-    Invoke-SingleTest "domq-gen (-Word dom 3)" { Invoke-domqgenCore -Word "dom" -Count 3 }
+    Invoke-SingleTest "domq-gen (-Word dom 3)" { Invoke-domqgenCore -Word "dom" -Count 3 -Check:$false }
     Invoke-SingleTest "domq-check ($baseName)" { domq-check $baseName }
     Invoke-SingleTest "domq-file (Temp-Liste)" {
         $tf = [System.IO.Path]::GetTempFileName()
@@ -1213,10 +1213,13 @@ function domq-check {
   Write-Host "======================================================================" -ForegroundColor DarkGray
   Write-Host "ALL-IN-ONE VORAB-CHECK FUER: $base" -ForegroundColor White
   Write-Host "======================================================================" -ForegroundColor DarkGray
-  domq-set -Dach $base -NoLog
-  domq-price de at ch eu com -NoLog
-  domq-dns "$base.de" -NoLog
-  domq-dpma $base -All -NoLog
+  $global:DomQSuppressLog = $true
+  try {
+    Invoke-domqsetCore $base -Dach
+    Invoke-domqpriceCore de at ch eu com
+    Invoke-domqdnsCore "$base.de"
+    Invoke-domqdpmaCore $base -All
+  } finally { $global:DomQSuppressLog = $false }
 }
 Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-info,domq-price,domq-release,domq-rollback,domq-set,domq-test,domq-th,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
@@ -1231,6 +1234,7 @@ function domq-release {
 }
 
 function domq-ui {
+    param([string]$Choice = '')
     while ($true) {
         Write-Host ""
         Write-Host "╔══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
@@ -1244,7 +1248,7 @@ function domq-ui {
         Write-Host "║  6) ⚖️  Marken- & Register-Check (domq-dpma -All)"
         Write-Host "║  0) 🚪 Beenden"
         Write-Host "╚══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
-        $ch = Read-Host "Auswahl [0-6]"
+        $ch = if ($Choice -ne '') { $c = $Choice; $Choice = ''; $c } else { Read-Host "Auswahl [0-6]" }
         switch ($ch) {
             "1" { $q = Read-Host "Wunschname (ohne TLD)"; if ($q) { domq-check $q } }
             "2" { $q = Read-Host "Wunschname (ohne TLD)"; if ($q) { domq-set -Dach $q } }
