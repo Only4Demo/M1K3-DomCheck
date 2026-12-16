@@ -834,7 +834,7 @@ _domq_help_core() {
   printf " 5. ${c}domq-dpma${r} <marke1> [marke2 ...] [--de|--eu|--ir|--hr|--all] [--open]\n    Beispiel:  ${y}domq-dpma meinefirma --open${r}\n"
   printf " 6. ${c}domq-export${r} <csv|json> <domq-befehl ...>\n    Beispiel:  ${y}domq-export csv domq-set meinefirma${r}\n"
   printf " 7. ${c}domq-fav${r} <add|list|check|del|clear> [domain ...]\n    Beispiel:  ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
-  printf " 8. ${c}domq-file${r} <datei.txt> [--all]\n    Beispiel:  ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
+  printf " 8. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n    Beispiel:  ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
   printf " 9. ${c}domq-gen${r} <länge> [anzahl] [tld] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]\n    Beispiel:  ${y}domq-gen 6 15 --hack de --real --check${r}\n"
   printf "10. ${c}domq-help${r}\n    Globale Flags: ${g}--belegt${r} (BELEGT nur im Log ausblenden) · ${g}--nolog${r} (Protokoll deaktivieren)\n"
   printf "11. ${c}domq-info${r} <domain1[.de|.tld]> [domain2 ...]\n    Beispiel:  ${y}domq-info only4demo.de denic.de${r}\n"
