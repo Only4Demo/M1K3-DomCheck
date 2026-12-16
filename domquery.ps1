@@ -1048,7 +1048,7 @@ function Invoke-domqsocialCore {
             $lbl = ("{0,-14}" -f ($pName + ":"))
             if ($code -eq 404) { Write-Host "   ✅ $lbl @$name ist FREI (HTTP 404)" -ForegroundColor Green; $freeC++ }
             elseif ($code -eq 200) { Write-Host "   ❌ $lbl @$name ist BELEGT ($u)" -ForegroundColor Red; $usedC++ }
-            else { Write-Host "   ⚠️  $lbl @$name -> Manuell prüfen (HTTP $code: $u)" -ForegroundColor Yellow; $warnC++ }
+            else { Write-Host "   ⚠️  $lbl @$name -> Manuell prüfen (HTTP ${code}: $u)" -ForegroundColor Yellow; $warnC++ }
         }
         Write-Host "📊 Social-Fazit (@${name}): $freeC frei · $usedC belegt · $warnC manuell prüfen"
     }
