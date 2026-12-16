@@ -96,6 +96,11 @@ domq-update
 
 **⏱ Hinweis zu Watchlist, Scheduler & Register-Links:** Automatisierte Prüfungen (`domq-fav watch` / `schedule`) respektieren Registry-Rate-Limits und bieten **keine Reservierungs- oder Dropcatching-Garantie**. Recherchen über `domq-dpma` öffnen öffentliche Register-Links und ersetzen keine anwaltliche Ähnlichkeitsrecherche (Phonetik, Waren-/Dienstleistungsklassen). Auch HTML-Pitch-Reports (`domq-export html`) unterliegen der Transparenzpflicht gemäß **EU AI Act (Art. 50)**.
 
+### 🛡 Erweiterter DNS-audit in domq-dns (ab v4.8.0)
+
+- **E-Mail- & Domain-Sicherheit:** Prüft neben SPF, DMARC & DKIM jetzt auch **CAA-Policy**, **MTA-STS** und **BIMI-Logo** (VMC/SVG).
+- **Web-Security-Header:** Prüft HTTPS-Antwortheader auf **HSTS**, **CSP**, **X-Frame-Options** und **X-Content-Type-Options**.
+
 ### 🚦 Einheitliche Skript-Exit-Codes & HTTP-429-Backoff (ab v4.7.0)
 
 - **Exit-Codes (`domq-de`, `domq-all`, `domq-set`, `domq-check`, `domq-combo`, `domq-th`, `domq-file`):** `0` = mindestens eine Domain frei (oder Erfolg), `1` = alle geprüften Domains belegt, `2` = technischer Fehler, ungültige Eingabe oder anhaltendes Rate-Limit.

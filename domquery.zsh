@@ -596,13 +596,34 @@ PYEOF
         else
             echo "   DKIM:         ℹ️ Kein Standard-DKIM-Selector gefunden"
         fi
+        local caa="" mtasts="" bimi=""
+        if command -v dig >/dev/null 2>&1; then
+            caa=$(dig +short +time=3 +tries=1 CAA "$ace" 2>/dev/null | tr '\n' '; ' | sed 's/; $//')
+            mtasts=$(dig +short +time=3 +tries=1 TXT "_mta-sts.$ace" 2>/dev/null | tr -d '"' | grep -i '^v=STSv1' | head -n1)
+            bimi=$(dig +short +time=3 +tries=1 TXT "default._bimi.$ace" 2>/dev/null | tr -d '"' | grep -i '^v=BIMI1' | head -n1)
+        fi
+        if [[ -n "$caa" ]]; then
+            echo "   CAA-Policy:   ✅ $caa"
+        else
+            echo "   CAA-Policy:   ℹ️ Kein CAA-Eintrag (alle CAs zulässig)"
+        fi
+        if [[ -n "$mtasts" ]]; then
+            echo "   MTA-STS:      ✅ $mtasts"
+        else
+            echo "   MTA-STS:      ℹ️ Kein MTA-STS-Eintrag"
+        fi
+        if [[ -n "$bimi" ]]; then
+            echo "   BIMI-Logo:    ✅ $bimi"
+        else
+            echo "   BIMI-Logo:    ℹ️ Kein BIMI-Eintrag"
+        fi
         local hdrs=$(curl -sI -L --max-time 5 "https://$ace" 2>/dev/null)
         local hsts="❌" csp="❌" xfo="❌" xcto="❌"
         echo "$hdrs" | grep -qi '^strict-transport-security:' && hsts="✅"
         echo "$hdrs" | grep -qi '^content-security-policy:' && csp="✅"
         echo "$hdrs" | grep -qi '^x-frame-options:' && xfo="✅"
         echo "$hdrs" | grep -qi '^x-content-type-options:' && xcto="✅"
-        local hline="   Web-Header:   HSTS $hsts | CSP $csp | X-Frame $xfo | X-Content-Type $xcto"
+        echo "   Web-Header:   HSTS $hsts | CSP $csp | X-Frame $xfo | X-Content-Type $xcto"
     done
 }
 

@@ -514,6 +514,33 @@ function Invoke-domqdnsCore {
         } catch {
             Write-Host "   SSL-Status:   — Kein HTTPS/Port 443 erreichbar oder Zertifikatsfehler"
         }
+
+        $spf = try { ((Resolve-DnsName -Name $ace -Type TXT -ErrorAction Stop | ForEach-Object { $_.Strings -join "" }) | Where-Object { $_ -match '^v=spf1' } | Select-Object -First 1) } catch { "" }
+        $dmarc = try { ((Resolve-DnsName -Name "_dmarc.$ace" -Type TXT -ErrorAction Stop | ForEach-Object { $_.Strings -join "" }) | Where-Object { $_ -match '^v=DMARC1' } | Select-Object -First 1) } catch { "" }
+        $dkimSel = ""
+        foreach ($sel in @("default","selector1","selector2","google","k1","s1","mail")) {
+            $dk = try { ((Resolve-DnsName -Name "$sel._domainkey.$ace" -Type TXT -ErrorAction Stop | ForEach-Object { $_.Strings -join "" }) -join "") } catch { "" }
+            if ($dk -match 'v=DKIM1|p=') { $dkimSel = $sel; break }
+        }
+        $caa = try { ((Resolve-DnsName -Name $ace -Type CAA -ErrorAction Stop | ForEach-Object { "$($_.Flags) $($_.Tag) $($_.Value)" }) -join "; ") } catch { "" }
+        $mtasts = try { ((Resolve-DnsName -Name "_mta-sts.$ace" -Type TXT -ErrorAction Stop | ForEach-Object { $_.Strings -join "" }) | Where-Object { $_ -match '^v=STSv1' } | Select-Object -First 1) } catch { "" }
+        $bimi = try { ((Resolve-DnsName -Name "default._bimi.$ace" -Type TXT -ErrorAction Stop | ForEach-Object { $_.Strings -join "" }) | Where-Object { $_ -match '^v=BIMI1' } | Select-Object -First 1) } catch { "" }
+
+        Write-Host $(if ($spf) { "   SPF:          ✅ $spf" } else { "   SPF:          ⚠️ Kein SPF-Eintrag gefunden" })
+        Write-Host $(if ($dmarc) { "   DMARC:        ✅ $dmarc" } else { "   DMARC:        ⚠️ Kein DMARC-Eintrag gefunden" })
+        Write-Host $(if ($dkimSel) { "   DKIM:         ✅ Selector '$dkimSel' gefunden" } else { "   DKIM:         ℹ️ Kein Standard-DKIM-Selector gefunden" })
+        Write-Host $(if ($caa) { "   CAA-Policy:   ✅ $caa" } else { "   CAA-Policy:   ℹ️ Kein CAA-Eintrag (alle CAs zulässig)" })
+        Write-Host $(if ($mtasts) { "   MTA-STS:      ✅ $mtasts" } else { "   MTA-STS:      ℹ️ Kein MTA-STS-Eintrag" })
+        Write-Host $(if ($bimi) { "   BIMI-Logo:    ✅ $bimi" } else { "   BIMI-Logo:    ℹ️ Kein BIMI-Eintrag" })
+
+        try {
+            $wr = Invoke-WebRequest -Uri "https://$ace" -Method Head -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop
+            $hsts = if ($wr.Headers["Strict-Transport-Security"]) { "✅" } else { "❌" }
+            $csp  = if ($wr.Headers["Content-Security-Policy"]) { "✅" } else { "❌" }
+            $xfo  = if ($wr.Headers["X-Frame-Options"]) { "✅" } else { "❌" }
+            $xcto = if ($wr.Headers["X-Content-Type-Options"]) { "✅" } else { "❌" }
+            Write-Host "   Web-Header:   HSTS $hsts | CSP $csp | X-Frame $xfo | X-Content-Type $xcto"
+        } catch {}
     }
 }
 
