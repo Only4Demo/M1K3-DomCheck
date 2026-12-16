@@ -1093,7 +1093,11 @@ _domq_fav_core() {
     check) local favs=(); while IFS= read -r l; do [ -n "$l" ] && favs+=("$l"); done < "$favfile"
       [ ${#favs[@]} -eq 0 ] && echo "📭 Keine Favoriten gespeichert." && return 0
       echo "🔍 Prüfe ${#favs[@]} Favorit(en)..."; _domq_all_core "${favs[@]}" ;;
-    watch|--watch) local favs=(); while IFS= read -r l; do [ -n "$l" ] && favs+=("$l"); done < "$favfile"
+    watch|--diff)
+      shift
+      _domq_diff_core --watch "$@"
+      return $? ;;
+    watch) local favs=(); while IFS= read -r l; do [ -n "$l" ] && favs+=("$l"); done < "$favfile"
       [ ${#favs[@]} -eq 0 ] && echo "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)." && return 0
       echo "👁️  Watch-Check für ${#favs[@]} Favorit(en)..."
       local raw; raw=$(_domq_all_core "${favs[@]}")
@@ -1849,6 +1853,8 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-dns (--audit)" _domq_dns_core --audit ${base_name}.de
   _run_t "domq-ssl (--audit)" _domq_ssl_core --audit ${base_name}.de
   _run_t "domq-diff (${base_name}.de)" _domq_diff_core ${base_name}.de --reset
+  _run_t "domq-diff (--watch)" _domq_diff_core --watch
+  _run_t "domq-check (--audit)" domq-check --audit ${base_name}.de
   _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
   _run_t "domq-matrix (--sort score)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de --sort score
   _run_t "domq-help" _domq_help_core
@@ -2064,19 +2070,37 @@ PYEOF
 
 
 _domq_diff_core() {
-  local dom="" reset_snap=0
+  local dom="" reset_snap=0 watch_all=0
   for arg in "$@"; do
     case "$arg" in
       --reset) reset_snap=1 ;;
+      --watch) watch_all=1 ;;
       -h|--help)
-        echo "Verwendung: domq-diff <domain.tld> [--reset]"
-        echo "  Speichert & vergleicht DNS-, SSL- & WHOIS-Snapshots unter ~/_/DomQuery/snapshots/"
+        echo "Verwendung: domq-diff <domain.tld> [--reset] | --watch"
+        echo "  Speichert & vergleicht DNS-/SSL-Snapshots unter ~/_/DomQuery/snapshots/"
+        echo "  --watch: Prüft alle Domains aus der Watchlist (~/_/DomQuery/favorites.txt)"
         return 0 ;;
       -*) ;;
       *) dom="$arg" ;;
     esac
   done
-  [[ -z "$dom" ]] && { echo "❌ Bitte Domain angeben (z. B. domq-diff domquery.de)"; return 2; }
+  if (( watch_all )); then
+    local fav_file="$HOME/_/DomQuery/favorites.txt"
+    if [[ ! -s "$fav_file" ]]; then
+      echo "ℹ️  Watchlist ist leer ($fav_file)."
+      return 0
+    fi
+    local line d_clean count=0
+    while IFS= read -r line; do
+      d_clean="${line%% *}"
+      [[ -z "$d_clean" || "$d_clean" == \#* ]] && continue
+      ((count++))
+      _domq_diff_core "$d_clean"
+    done < "$fav_file"
+    (( count == 0 )) && echo "ℹ️  Keine gültigen Domains in der Watchlist gefunden."
+    return 0
+  fi
+  [[ -z "$dom" ]] && { echo "❌ Bitte Domain angeben (z. B. domq-diff domquery.de oder domq-diff --watch)"; return 2; }
   python3 - "$dom" "$reset_snap" << 'PYEOF'
 import sys, os, json, ssl, socket, subprocess, urllib.request
 from datetime import datetime, timezone
