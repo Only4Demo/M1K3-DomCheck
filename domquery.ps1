@@ -808,6 +808,7 @@ function Invoke-domqfavCore {
     param([string]$Action = "list", [Parameter(ValueFromRemainingArguments=$true)][string[]]$Domains)
     $dir = Join-Path $env:USERPROFILE ".domquery"; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
     $favFile = Join-Path $dir "favorites.txt"; if (-not (Test-Path $favFile)) { New-Item -ItemType File -Path $favFile -Force | Out-Null }
+    $stateFile = Join-Path $dir "favorites_state.json"
     switch ($Action.ToLower()) {
         "add" { if (-not $Domains -or $Domains.Count -eq 0) { Write-Host "Verwendung: domq-fav add <domain.tld> [...]"; return }
             $ex = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
@@ -817,9 +818,35 @@ function Invoke-domqfavCore {
             $ex = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
             foreach ($d in $Domains) { $dom = $d.ToLower().Trim(); if ($dom -notmatch '\.') { $dom = "$dom.de" }; $ex = @($ex | Where-Object { $_ -ne $dom }); Write-Host "🗑️  Entfernt: $dom" }
             Set-Content -Path $favFile -Value $ex -Encoding UTF8 }
-        "clear" { Set-Content -Path $favFile -Value @() -Encoding UTF8; Write-Host "🧹 Favoritenliste geleert." }
+        "clear" { Set-Content -Path $favFile -Value @() -Encoding UTF8; if (Test-Path $stateFile) { Remove-Item $stateFile -Force }; Write-Host "🧹 Favoritenliste & Watch-Status geleert." }
         "check" { $favs = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
             if ($favs.Count -eq 0) { Write-Host "📭 Keine Favoriten gespeichert."; return }; Write-Host "🔍 Prüfe $($favs.Count) Favorit(en)..."; Invoke-domqallCore @favs }
+        { $_ -in @("watch","--watch","-watch") } {
+            $favs = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
+            if ($favs.Count -eq 0) { Write-Host "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)."; return }
+            Write-Host "👁️  Watch-Check für $($favs.Count) Favorit(en)..."
+            $prev = @{}
+            if (Test-Path $stateFile) {
+                try { $obj = Get-Content $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json; $obj.PSObject.Properties | ForEach-Object { $prev[$_.Name] = $_.Value } } catch {}
+            }
+            $lines = Invoke-domqallCore @favs 6>&1 | ForEach-Object { "$_" }
+            $curr = [ordered]@{}
+            foreach ($l in $lines) {
+                $c = ($l -replace '\x1b\[[0-9;]*m', '').Trim()
+                if ($c -match '^✅\s+([^\s]+)\s+ist\s+FREI') { $curr[$Matches[1]] = "FREI" }
+                elseif ($c -match '^❌\s+([^\s]+)\s+ist\s+BELEGT') { $curr[$Matches[1]] = "BELEGT" }
+                elseif ($c -match '^(?:⚠️|❓)\s+([^\s]+)\s+->\s+(.+)$') { $curr[$Matches[1]] = "HINWEIS ($($Matches[2]))" }
+            }
+            $changes = 0
+            foreach ($k in $curr.Keys) {
+                $st = $curr[$k]
+                if (-not $prev.ContainsKey($k)) { Write-Host "🆕 ${k}: $st (erstmals erfasst)" }
+                elseif ($prev[$k] -ne $st) { $changes++; $ic = if ($st -eq "FREI") { "🎉" } else { "🔄" }; Write-Host "$ic ${k}: STATUSWECHSEL $($prev[$k])  ➡️  $st" }
+                else { Write-Host "🟰 ${k}: $st (unverändert)" }
+            }
+            $curr | ConvertTo-Json -Depth 3 | Set-Content -Path $stateFile -Encoding UTF8
+            Write-Host "💾 Watch-Status gespeichert ($($curr.Count) Domains, $changes Änderungen · $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))"
+        }
         default { $favs = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
             if ($favs.Count -eq 0) { Write-Host "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)."; return }
             Write-Host "⭐ Gespeicherte Favoriten ($($favs.Count)):"; for ($i = 0; $i -lt $favs.Count; $i++) { Write-Host ("{0,2}. {1}" -f ($i + 1), $favs[$i]) } }
@@ -1131,4 +1158,32 @@ function domq-release {
     Write-Host "▶ domq-release" -ForegroundColor Cyan
     Write-Host "  ℹ️  domq-release ist ausschließlich für den Entwicklungs-Mac (macOS/Zsh) vorgesehen." -ForegroundColor Yellow
     _domq_footer
+}
+
+function domq-ui {
+    while ($true) {
+        Write-Host ""
+        Write-Host "╔══════════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+        Write-Host "║  🌐 M1K3-DomQuery – Interaktives Menü (domq-ui)                  ║" -ForegroundColor Cyan
+        Write-Host "╠══════════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
+        Write-Host "║  1) 🔎 All-in-One Schnell-Check (domq-check)                     ║"
+        Write-Host "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set -Dach)           ║"
+        Write-Host "║  3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)               ║"
+        Write-Host "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)            ║"
+        Write-Host "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)                    ║"
+        Write-Host "║  6) ⚖️  Marken- & Register-Check (domq-dpma -All)                ║"
+        Write-Host "║  0) 🚪 Beenden                                                   ║"
+        Write-Host "╚══════════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+        $ch = Read-Host "Auswahl [0-6]"
+        switch ($ch) {
+            "1" { $q = Read-Host "Wunschname (ohne TLD)"; if ($q) { domq-check $q } }
+            "2" { $q = Read-Host "Wunschname (ohne TLD)"; if ($q) { domq-set -Dach $q } }
+            "3" { $q = Read-Host "Domain (z.B. domquery.de)"; if ($q) { domq-dns $q } }
+            "4" { $q = Read-Host "Wunschname für DACH HTML-Report"; if ($q) { domq-export html { domq-set -Dach $q } } }
+            "5" { domq-fav watch }
+            "6" { $q = Read-Host "Marken-/Projektname"; if ($q) { domq-dpma $q -All } }
+            { $_ -in @("0","q","exit") } { Write-Host "👋 domq-ui beendet."; return }
+            default { Write-Host "⚠️  Ungültige Auswahl." -ForegroundColor Yellow }
+        }
+    }
 }

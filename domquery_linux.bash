@@ -1005,7 +1005,8 @@ for x in sorted(sel): print(x)
 
 # 8b. Favoriten-Merkliste (domq-fav)
 _domq_fav_core() {
-  local favfile="$HOME/.domquery/favorites.txt"; mkdir -p "$HOME/.domquery"; touch "$favfile"
+  local favfile="$HOME/.domquery/favorites.txt" statefile="$HOME/.domquery/favorites_state.json"
+  mkdir -p "$HOME/.domquery"; touch "$favfile"
   local sub="${1:-list}"
   case "$sub" in
     add) shift; [ $# -eq 0 ] && echo "Verwendung: domq-fav add <domain.tld> [...]" && return 1
@@ -1019,10 +1020,49 @@ _domq_fav_core() {
         python3 -c 'import sys, pathlib; p=pathlib.Path(sys.argv[1]); l=[x for x in p.read_text("utf-8").splitlines() if x.strip() and x.strip()!=sys.argv[2]]; p.write_text("\n".join(l)+("\n" if l else ""),"utf-8")' "$favfile" "$d"
         echo "🗑️  Entfernt: $d"
       done ;;
-    clear) : > "$favfile"; echo "🧹 Favoritenliste geleert." ;;
+    clear) : > "$favfile"; rm -f "$statefile"; echo "🧹 Favoritenliste & Watch-Status geleert." ;;
     check) local favs=(); while IFS= read -r l; do [ -n "$l" ] && favs+=("$l"); done < "$favfile"
       [ ${#favs[@]} -eq 0 ] && echo "📭 Keine Favoriten gespeichert." && return 0
       echo "🔍 Prüfe ${#favs[@]} Favorit(en)..."; _domq_all_core "${favs[@]}" ;;
+    watch|--watch) local favs=(); while IFS= read -r l; do [ -n "$l" ] && favs+=("$l"); done < "$favfile"
+      [ ${#favs[@]} -eq 0 ] && echo "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)." && return 0
+      echo "👁️  Watch-Check für ${#favs[@]} Favorit(en)..."
+      local raw; raw=$(_domq_all_core "${favs[@]}")
+      python3 - "$statefile" "$raw" << 'PYEOF'
+import sys, json, re, pathlib
+from datetime import datetime
+
+sf = pathlib.Path(sys.argv[1])
+raw = sys.argv[2]
+prev = json.loads(sf.read_text("utf-8")) if sf.exists() else {}
+curr = {}
+ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+for line in raw.splitlines():
+    clean = re.sub(r'\x1b\[[0-9;]*m', '', line).strip()
+    m1 = re.match(r'^✅\s+([^\s]+)\s+ist\s+FREI', clean)
+    m2 = re.match(r'^❌\s+([^\s]+)\s+ist\s+BELEGT', clean)
+    m3 = re.match(r'^(?:⚠️|❓)\s+([^\s]+)\s+->\s+(.+)$', clean)
+    if m1: curr[m1.group(1)] = "FREI"
+    elif m2: curr[m2.group(1)] = "BELEGT"
+    elif m3: curr[m3.group(1)] = f"HINWEIS ({m3.group(2)})"
+
+changes = 0
+for dom, st in curr.items():
+    old = prev.get(dom)
+    if old is None:
+        print(f"🆕 {dom}: {st} (erstmals erfasst)")
+    elif old != st:
+        changes += 1
+        icon = "🎉" if st == "FREI" else "🔄"
+        print(f"{icon} {dom}: STATUSWECHSEL {old}  ➡️  {st}")
+    else:
+        print(f"🟰 {dom}: {st} (unverändert)")
+
+sf.write_text(json.dumps(curr, ensure_ascii=False, indent=2), encoding="utf-8")
+print(f"💾 Watch-Status gespeichert ({len(curr)} Domains, {changes} Änderungen · {ts})")
+PYEOF
+      ;;
     *) local cnt=$(wc -l < "$favfile" | tr -d ' ')
       [ "$cnt" -eq 0 ] && echo "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)." && return 0
       echo "⭐ Gespeicherte Favoriten ($cnt):"; nl -w2 -s'. ' "$favfile" ;;
@@ -1123,7 +1163,8 @@ if ns: print("   Nameserver:  ", ", ".join(ns))
 # 11b. Klassischer WHOIS & RDAP-Lookup (domq-whois)
 _domq_whois_core() {
   if [ $# -eq 0 ]; then
-    echo "Verwendung: domq-whois <domain1.tld> [domain2 ...] [--raw]"
+    echo "Verwendung: domq-ui (Interaktives Menü)
+ 22. domq-whois <domain1.tld> [domain2 ...] [--raw]"
     return 1
   fi
   local raw_mode=false domains=()
@@ -1134,7 +1175,8 @@ _domq_whois_core() {
     esac
   done
   if [ ${#domains[@]} -eq 0 ]; then
-    echo "Verwendung: domq-whois <domain1.tld> [domain2 ...] [--raw]"
+    echo "Verwendung: domq-ui (Interaktives Menü)
+ 22. domq-whois <domain1.tld> [domain2 ...] [--raw]"
     return 1
   fi
   local _w_idx=0
@@ -1413,10 +1455,39 @@ domq-check() {
 }
 
 
+domq-ui() {
+  while true; do
+    echo ""
+    echo "╔══════════════════════════════════════════════════════════════════╗"
+    echo "║  🌐 M1K3-DomQuery – Interaktives Menü (domq-ui)                  ║"
+    echo "╠══════════════════════════════════════════════════════════════════╣"
+    echo "║  1) 🔎 All-in-One Schnell-Check (domq-check)                     ║"
+    echo "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set --dach)          ║"
+    echo "║  3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)               ║"
+    echo "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)            ║"
+    echo "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)                    ║"
+    echo "║  6) ⚖️  Marken- & Register-Check (domq-dpma --all)               ║"
+    echo "║  0) 🚪 Beenden                                                   ║"
+    echo "╚══════════════════════════════════════════════════════════════════╝"
+    printf "Auswahl [0-6]: "
+    read -r choice
+    case "$choice" in
+      1) printf "Wunschname (ohne TLD): "; read -r q; [ -n "$q" ] && domq-check "$q" ;;
+      2) printf "Wunschname (ohne TLD): "; read -r q; [ -n "$q" ] && domq-set --dach "$q" ;;
+      3) printf "Domain (z.B. domquery.de): "; read -r q; [ -n "$q" ] && domq-dns "$q" ;;
+      4) printf "Wunschname für DACH HTML-Report: "; read -r q; [ -n "$q" ] && domq-export html domq-set --dach "$q" ;;
+      5) domq-fav watch ;;
+      6) printf "Marken-/Projektname: "; read -r q; [ -n "$q" ] && domq-dpma "$q" --all ;;
+      0|q|exit) echo "👋 domq-ui beendet."; break ;;
+      *) echo "⚠️  Ungültige Auswahl." ;;
+    esac
+  done
+}
+
 if [[ -n "${ZSH_VERSION:-}" ]]; then
   _domq_zsh_complete() {
     local -a cmds flags
-    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version domq-whois)
+    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-ui domq-update domq-version domq-whois)
     flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --raw --word --real --check --github --purge)
     if (( CURRENT == 2 )); then
       compadd -a cmds
@@ -1424,11 +1495,11 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       compadd -a flags
     fi
   }
-  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version domq-whois 2>/dev/null
+  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --raw --word --real --check --github --purge" -- "$cur"))
   }
-  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
