@@ -752,30 +752,33 @@ function Invoke-domqhelpCore {
     Write-Host "======================================================================" -ForegroundColor DarkGray
     $items = @(
         @(" 1. ", "domq-all", " <domain1.tld> [domain2.tld ...]", "domq-all meinefirma.com meinefirma.eu meinefirma.ai"),
-        @(" 2. ", "domq-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domq-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
-        @(" 3. ", "domq-de", " <name1[.de]> [name2 ...]", "domq-de meinefirma beispiel.de"),
-        @(" 4. ", "domq-dns", " <domain1.tld> [domain2 ...]", "domq-dns only4demo.de"),
-        @(" 5. ", "domq-dpma", " <marke1> [marke2 ...] [-Open]", "domq-dpma meinefirma -Open"),
+        @(" 2. ", "domq-check", " <name> [-Social] [-Typo] [-Full]", "domq-check meinefirma -Full"),
+        @(" 3. ", "domq-combo", " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [-All]", "domq-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`""),
+        @(" 4. ", "domq-de", " <name1[.de]> [name2 ...]", "domq-de meinefirma beispiel.de"),
+        @(" 5. ", "domq-dns", " <domain1.tld> [domain2 ...]", "domq-dns only4demo.de"),
+        @(" 6. ", "domq-dpma", " <marke1> [marke2 ...] [-Open]", "domq-dpma meinefirma -Open"),
         @(" 7. ", "domq-export", " <csv|json> { <befehl> }", "domq-export csv { domq-set meinefirma }"),
-        @(" 7. ", "domq-fav", " <add|list|check|del|clear> [domain ...]", "domq-fav add wunschname.de; domq-fav check"),
-        @(" 8. ", "domq-file", " <pfad\zur\datei.txt> [-All]", "domq-file C:\Users\Name\Desktop\ideen.txt -All"),
-        @(" 9. ", "domq-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Word <stamm>] [-Real] [-Icao] [-Din] [-All]", "domq-gen 6 15 -Hack de -Real -Check"),
-        @("10. ", "domq-help", " [-Belegt] [-NoLog]", "domq-set -All firma -Belegt -NoLog"),
-        @("11. ", "domq-info", " <domain1[.de|.tld]> [domain2 ...]", "domq-info only4demo.de denic.de"),
-        @("12. ", "domq-price", " [-Dach|-Tech|-Biz|-Short|-All] <tld|domain> [tld2 ...]", "domq-price de com eu io ai"),
-        @("13. ", "domq-release", " <version> [nachricht] (nur Entwicklungs-Mac)", "domq-release v3.1.1 'Release-Notiz'"),
-        @("14. ", "domq-rollback", " [version]", "domq-rollback v3.1.1"),
-        @("15. ", "domq-set", " [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]", "domq-set -Dach meinefirma"),
-        @("17. ", "domq-test", " [basisname]", "domq-test meinprojekt"),
-        @("18. ", "domq-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domq-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
-        @("19. ", "domq-uninstall", " [-Purge]", "domq-uninstall -Purge"),
-        @("20. ", "domq-update", " [C:\Pfad | -Github]", "domq-update"),
-        @("20. ", "domq-version", "", "domq-version"),
-        @("21. ", "domq-typo", " <domain1.tld> [-Limit <n>]", "domq-typo domquery.de -Limit 15"),
-        @("22. ", "domq-whois", " <domain1.tld> [domain2 ...] [-Raw]", "domq-whois domquery.de github.com/"),
-        @("23. ", "domq-social", " <name1|@handle> [name2 ...]", "domq-social domquery @meinefirma"),
-        @("24. ", "domq-ssl", " <domain1.tld> [domain2 ...]", "domq-ssl domquery.de github.com"),
-        @("25. ", "domq-history", " [suchbegriff|-Free|-Open]", "domq-history -Free")
+        @(" 8. ", "domq-fav", " <add|list|check|del|clear> [domain ...]", "domq-fav add wunschname.de; domq-fav check"),
+        @(" 9. ", "domq-file", " <pfad\zur\datei.txt> [-All]", "domq-file C:\Users\Name\Desktop\ideen.txt -All"),
+        @("10. ", "domq-gen", " <länge> [anzahl] [tld] [-Check] [-Hack <tld>] [-Word <stamm>] [-Real] [-Icao] [-Din] [-All]", "domq-gen 6 15 -Hack de -Real -Check"),
+        @("11. ", "domq-help", " [-Belegt] [-NoLog]", "domq-set -All firma -Belegt -NoLog"),
+        @("12. ", "domq-history", " [suchbegriff|-Free|-Open]", "domq-history -Free"),
+        @("13. ", "domq-info", " <domain1[.de|.tld]> [domain2 ...]", "domq-info only4demo.de denic.de"),
+        @("14. ", "domq-matrix", " <name1> <name2> [name3 ...] [-Tlds de,com,eu,io,ai] [-Social]", "domq-matrix novapulse cloudwerk -Social"),
+        @("15. ", "domq-price", " [-Dach|-Tech|-Biz|-Short|-All] <tld|domain> [tld2 ...]", "domq-price de com eu io ai"),
+        @("16. ", "domq-release", " <version> [nachricht] (nur Entwicklungs-Mac)", "domq-release v3.1.1 'Release-Notiz'"),
+        @("17. ", "domq-rollback", " [version]", "domq-rollback v3.1.1"),
+        @("18. ", "domq-set", " [-Dach|-Tech|-Biz|-Short|-All] <name1> [name2 ...]", "domq-set -Dach meinefirma"),
+        @("19. ", "domq-social", " <name1|@handle> [name2 ...]", "domq-social domquery @meinefirma"),
+        @("20. ", "domq-ssl", " <domain1.tld> [domain2 ...]", "domq-ssl domquery.de github.com"),
+        @("21. ", "domq-test", " [basisname]", "domq-test meinprojekt"),
+        @("22. ", "domq-th", " `"<präfix>`" `"<suffix>`" `"<tld>`" [-All]", "domq-th `"{{a..z},{0..9}}`" `"th`" `"de`""),
+        @("23. ", "domq-typo", " <domain1.tld> [-Limit <n>]", "domq-typo domquery.de -Limit 15"),
+        @("24. ", "domq-ui", " (Interaktives Terminal-Menü)", "domq-ui"),
+        @("25. ", "domq-uninstall", " [-Purge]", "domq-uninstall -Purge"),
+        @("26. ", "domq-update", " [C:\Pfad | -Github]", "domq-update"),
+        @("27. ", "domq-version", "", "domq-version"),
+        @("28. ", "domq-whois", " <domain1.tld> [domain2 ...] [-Raw]", "domq-whois domquery.de github.com/")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
@@ -1222,6 +1225,75 @@ function Invoke-domqhistoryCore {
     }
 }
 
+# 11g. Namens- & Wettbewerbs-Matrix (domq-matrix)
+function Invoke-domqmatrixCore {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $tldsRaw = "de,com,eu,io,ai"; $checkSocial = $false; $names = @()
+    for ($i = 0; $i -lt $ArgsList.Count; $i++) {
+        $a = $ArgsList[$i]
+        if ($a -match "^(?i)--?tlds$") { if ($i + 1 -lt $ArgsList.Count) { $tldsRaw = $ArgsList[++$i] } }
+        elseif ($a -match "^(?i)--?tlds=(.+)$") { $tldsRaw = $Matches[1] }
+        elseif ($a -match "^(?i)--?social$") { $checkSocial = $true }
+        elseif ($a) { $names += $a }
+    }
+    if ($names.Count -eq 0) {
+        Write-Host "Verwendung: domq-matrix <name1> <name2> [name3 ...] [-Tlds de,com,eu,io,ai] [-Social]"
+        Write-Host "Beispiel:   domq-matrix novapulse cloudwerk nexora -Social"
+        return
+    }
+    $tlds = @($tldsRaw -split "," | ForEach-Object { $_.Trim().ToLower().TrimStart(".") } | Where-Object { $_ })
+    if ($tlds.Count -eq 0) { $tlds = @("de","com","eu","io","ai") }
+    $socTxt = if ($checkSocial) { " · inkl. Social" } else { "" }
+    Write-Host ("📊 Namens- & Wettbewerbs-Matrix (0 Kandidaten · TLDs: 12)" -f $names.Count, ($tlds -join ","), $socTxt) -ForegroundColor Cyan
+    Write-Host "⏳ Prüfe Domains & Verfügbarkeit..." -ForegroundColor DarkGray
+    $prices = @{ de=@(5,12); com=@(10,15); net=@(11,16); org=@(10,15); info=@(4,22); eu=@(5,10); at=@(12,18); ch=@(10,16); li=@(10,16); bayern=@(25,39); io=@(35,55); ai=@(65,95); dev=@(12,18); app=@(13,19); cloud=@(10,24); tech=@(5,45); digital=@(5,35); gmbh=@(25,39); ag=@(65,89); company=@(10,24); group=@(10,24) }
+    $rows = @()
+    foreach ($rawN in $names) {
+        $clean = ($rawN.TrimStart("@") -split "\.")[0].Trim().ToLower()
+        if (-not $clean -or $clean -notmatch "^[a-z0-9äöüß-]+$") { Write-Host "❓ $rawN -> Ungültiger Markenname" -ForegroundColor Yellow; continue }
+        $stMap = @{}; $freeCnt = 0; $minE = 0; $maxE = 0
+        foreach ($t in $tlds) {
+            $out = (& Invoke-domqallCore "$clean.$t" 6>&1 | Out-String)
+            if ($out -match "✅") {
+                $stMap[$t] = "✅"; $freeCnt++
+                $p = if ($prices.ContainsKey($t)) { $prices[$t] } else { @(15,25) }
+                $minE += $p[0]; $maxE += $p[1]
+            } elseif ($out -match "❌") { $stMap[$t] = "❌" } else { $stMap[$t] = "❓" }
+        }
+        $socFree = -1
+        if ($checkSocial) {
+            $socFree = 0
+            foreach ($u in @("https://github.com$clean","https://instagram.com$clean/","https://x.com$clean","https://tiktok.com@$clean","https://youtube.com@$clean","https://reddit.com$clean","https://linkedin.com$clean")) {
+                try { $null = Invoke-WebRequest -Uri $u -Method Head -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop } catch { if ($_.Exception.Response.StatusCode.value__ -eq 404) { $socFree++ } }
+            }
+        }
+        $score = $freeCnt * 10 + $(if ($checkSocial -and $socFree -ge 0) { $socFree * 2 } else { 0 })
+        $rows += [pscustomobject]@{ Name=$clean; Map=$stMap; Free=$freeCnt; MinE=$minE; MaxE=$maxE; Soc=$socFree; Score=$score }
+    }
+    if ($rows.Count -eq 0) { return }
+    $nw = 14; foreach ($r in $rows) { if ($r.Name.Length + 2 -gt $nw) { $nw = $r.Name.Length + 2 } }
+    $th = ($tlds | ForEach-Object { (".{0,-5}" -f $_) }) -join " "
+    $sh = if ($checkSocial) { " Social   " } else { "" }
+    $sep = "=" * ($nw + $th.Length + $sh.Length + 28)
+    Write-Host $sep -ForegroundColor DarkGray
+    Write-Host ("{0,-$nw} $th {1,-6} {2,-18}$sh" -f "Name", "Frei", "Paket (1.J. ca.)")
+    Write-Host ("-" * $sep.Length) -ForegroundColor DarkGray
+    $best = $null
+    foreach ($r in $rows) {
+        $cells = ($tlds | ForEach-Object { "{0,-6}" -f $r.Map[$_] }) -join " "
+        $cost = if ($r.Free -gt 0) { "$($r.MinE)–$($r.MaxE) €" } else { "—" }
+        $ss = if ($checkSocial) { " $($r.Soc)/7 frei" } else { "" }
+        Write-Host ("{0,-$nw} $cells {1}/{2,-4} {3,-18}$ss" -f $r.Name, $r.Free, $tlds.Count, $cost)
+        if (-not $best -or $r.Score -gt $best.Score) { $best = $r }
+    }
+    Write-Host $sep -ForegroundColor DarkGray
+    if ($best -and $best.Free -gt 0) {
+        $ex = if ($checkSocial) { " · Social: $($best.Soc)/7 frei" } else { "" }
+        Write-Host ("🏆 Top-Kandidat: 0 (1/2 TLDs frei · ca. 3–4 €/1.J.5)" -f $best.Name, $best.Free, $tlds.Count, $best.MinE, $best.MaxE, $ex) -ForegroundColor Green
+    } else { Write-Host "ℹ️  Keine freien Domains in der gewählten TLD-Matrix gefunden." -ForegroundColor Yellow }
+    Write-Host "⚠️  Hinweis: Alle Angaben & Preis-Richtwerte unverbindlich unter Vorbehalt ohne Gewähr. Markenrechte separat prüfen!" -ForegroundColor DarkGray
+}
+
 # 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
 function Invoke-domqtestCore {
         param([string]$TestDomain = "meinefirma")
@@ -1282,6 +1354,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-ui (Menü-Start & Beenden)" { "0" | domq-ui | Out-Null }
     Invoke-SingleTest "domq-version" { domq-version | Out-Null }
     Invoke-SingleTest "domq-history" { Invoke-domqhistoryCore 5 }
+    Invoke-SingleTest "domq-matrix ($baseName & demo)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de,com" }
     Invoke-SingleTest "domq-help" { Invoke-domqhelpCore }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
@@ -1382,6 +1455,7 @@ function domq-set     { Invoke-DomQRun ${function:Invoke-domqsetCore} $args "set
 function domq-info    { Invoke-DomQRun ${function:Invoke-domqinfoCore} $args "info" }
 function domq-social  { Invoke-DomQRun ${function:Invoke-domqsocialCore} $args "social" }
 function domq-ssl     { Invoke-DomQRun ${function:Invoke-domqsslCore} $args "ssl" }
+function domq-matrix  { Invoke-DomQRun ${function:Invoke-domqmatrixCore} $args "matrix" }
 function domq-history { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqhistoryCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
 function domq-typo    { Invoke-DomQRun ${function:Invoke-domqtypoCore} $args "typo" }
 function domq-whois   { Invoke-DomQRun ${function:Invoke-domqwhoisCore} $args "whois" }
@@ -1428,7 +1502,7 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-ssl,domq-test,domq-th,domq-typo,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-matrix,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-ssl,domq-test,domq-th,domq-typo,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Belegt','-NoLog','-Free','-Raw','-Social','-Typo','-Full','-Limit','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }
@@ -1456,6 +1530,7 @@ function domq-ui {
         Write-Host "║  6) ⚖️  Marken- & Register-Check (domq-dpma -All)"
         Write-Host "║  7) 🔍 Typosquatting-Schutz-Check (domq-typo)"
         Write-Host "║  8) 📱 Social-Media-Handle-Check (domq-social)"
+        Write-Host "║ 11) 📊 Namens- & Wettbewerbs-Matrix (domq-matrix)"
         Write-Host "║  0) 🚪 Beenden"
         Write-Host "╚══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
         $ch = if ($Choice -ne '') { $c = $Choice; $Choice = ''; $c } else { Read-Host "Auswahl [0-8]" }
@@ -1468,6 +1543,7 @@ function domq-ui {
             "6" { $q = Read-Host "Marken-/Projektname"; if ($q) { domq-dpma $q -All } }
             "7" { $q = Read-Host "Domain (z.B. domquery.de)"; if ($q) { domq-typo $q } }
             "8" { $q = Read-Host "Name oder @Handle"; if ($q) { domq-social $q } }
+            "11" { $q = Read-Host "Namen (Leerzeichen-getrennt)"; if ($q) { domq-matrix @($q -split "\s+") } }
             { $_ -in @("0","q","exit") } { Write-Host "👋 domq-ui beendet."; return }
             default { Write-Host "⚠️  Ungültige Auswahl." -ForegroundColor Yellow }
         }

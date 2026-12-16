@@ -894,32 +894,36 @@ _domq_help_core() {
   [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
   printf "${b}🌐 M1K3-DomQuery (${v}) – BEFEHLE (AI GENERATED)${r}\n"
   echo "======================================================================"
-  printf " 0. ${c}domq-check${r} <name> [--social] (Schnell-Check .de + DACH + Varianten + Info + Social)\n    Beispiel:  ${y}domq-check meinefirma${r}\n"
-  printf " 1. ${c}domq-all${r} <domain1.tld> [domain2.tld ...]\n    Beispiel:  ${y}domq-all meinefirma.com meinefirma.eu meinefirma.ai${r}\n"
-  printf " 2. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domq-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"${r}\n"
-  printf " 3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n    Beispiel:  ${y}domq-de meinefirma beispiel.de${r}\n"
-  printf " 4. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domq-dns only4demo.de${r}\n"
-  printf " 5. ${c}domq-dpma${r} <marke1> [marke2 ...] [--de|--eu|--ir|--hr|--all] [--open]\n    Beispiel:  ${y}domq-dpma meinefirma --open${r}\n"
-  printf " 6. ${c}domq-export${r} <csv|json|md|html> <domq-befehl ...>\n    Beispiel:  ${y}domq-export html domq-set meinefirma${r}\n"
-  printf " 7. ${c}domq-fav${r} <add|list|check|watch|del|clear> [domain ...]\n    Beispiel:  ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
-  printf " 8. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n    Beispiel:  ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
-  printf " 9. ${c}domq-gen${r} <länge> [anzahl] [tld] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]\n    Beispiel:  ${y}domq-gen 6 15 --hack de --real --check${r}\n"
-  printf "10. ${c}domq-help${r}\n    Globale Flags: ${g}--belegt${r} (BELEGT nur im Log ausblenden) · ${g}--nolog${r} (Protokoll deaktivieren)\n"
-  printf "11. ${c}domq-info${r} <domain1[.de|.tld]> [domain2 ...]\n    Beispiel:  ${y}domq-info only4demo.de denic.de${r}\n"
-  printf "12. ${c}domq-price${r} [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]\n    Beispiel:  ${y}domq-price de com eu io ai${r}\n"
-  printf "13. ${c}domq-release${r} <version> [nachricht] (nur Entwicklungs-Mac)\n    Beispiel:  ${y}domq-release v3.1.1 \"Release-Notiz\"${r}\n"
-  printf "14. ${c}domq-rollback${r} [version]\n    Beispiel:  ${y}domq-rollback v3.2.4${r}\n"
-  printf "15. ${c}domq-set${r} [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]\n    Beispiel:  ${y}domq-set --dach meinefirma${r}\n"
-  printf "16. ${c}domq-test${r} [basisname]\n    Beispiel:  ${y}domq-test meinprojekt (führt Selbsttest aller Befehle inkl. Testlog aus)${r}\n"
-  printf "17. ${c}domq-th${r} \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domq-th \"{{a..z},{0..9}}\" \"th\" \"de\"${r}\n"
-  printf "18. ${c}domq-uninstall${r} [--purge]\n    Beispiel:  ${y}domq-uninstall --purge${r}\n"
-  printf "19. ${c}domq-update${r} [/pfad | --github]\n    Beispiel:  ${y}domq-update${r}\n"
-  printf "20. ${c}domq-version${r}\n    Beispiel:  ${y}domq-version${r}\n"
-  printf "21. ${c}domq-ui${r} (Interaktives Terminal-Menü)
-    Beispiel:  ${y}domq-ui${r}
-22. ${c}domq-typo${r} <domain1.tld> [--limit <n>]
-    Beispiel:  ${y}domq-typo domquery.de --limit 15${r}
-23. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n24. ${c}domq-social${r} <name1|@handle> [name2 ...]\n    Beispiel:  ${y}domq-social domquery @meinefirma${r}\n25. ${c}domq-ssl${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domq-ssl domquery.de github.com${r}\n26. ${c}domq-history${r} [suchbegriff|--free|--open]\n    Beispiel:  ${y}domq-history --free${r}\n"
+  printf " 1. ${c}domq-all${r} <domain1.tld> [domain2.tld ...]\n    Beispiel:  ${y}domq-all meinefirma.com meinefirma.eu meinefirma.ai${r}\n\n"
+  printf " 2. ${c}domq-check${r} <name> [--social] (Schnell-Check .de + DACH + Varianten + Info + Social)\n    Beispiel:  ${y}domq-check meinefirma${r}\n\n"
+  printf " 3. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domq-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"${r}\n\n"
+  printf " 4. ${c}domq-de${r} <name1[.de]> [name2 ...]\n    Beispiel:  ${y}domq-de meinefirma beispiel.de${r}\n\n"
+  printf " 5. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domq-dns only4demo.de${r}\n\n"
+  printf " 6. ${c}domq-dpma${r} <marke1> [marke2 ...] [--de|--eu|--ir|--hr|--all] [--open]\n    Beispiel:  ${y}domq-dpma meinefirma --open${r}\n\n"
+  printf " 7. ${c}domq-export${r} <csv|json|md|html> <domq-befehl ...>\n    Beispiel:  ${y}domq-export html domq-set meinefirma${r}\n\n"
+  printf " 8. ${c}domq-fav${r} <add|list|check|watch|del|clear> [domain ...]\n    Beispiel:  ${y}domq-fav add wunschname.de && domq-fav check${r}\n\n"
+  printf " 9. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n    Beispiel:  ${y}domq-file ~/Desktop/ideen.txt --all${r}\n\n"
+  printf "10. ${c}domq-gen${r} <länge> [anzahl] [tld] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]\n    Beispiel:  ${y}domq-gen 6 15 --hack de --real --check${r}\n\n"
+  printf "11. ${c}domq-help${r}\n    Globale Flags: ${g}--belegt${r} (BELEGT nur im Log ausblenden) · ${g}--nolog${r} (Protokoll deaktivieren)\n\n"
+  printf "12. ${c}domq-history${r} [suchbegriff|--free|--open]\n    Beispiel:  ${y}domq-history --free${r}\n\n"
+  printf "13. ${c}domq-info${r} <domain1[.de|.tld]> [domain2 ...]\n    Beispiel:  ${y}domq-info only4demo.de denic.de${r}\n\n"
+  printf "14.\n"
+  printf "15. ${c}domq-price${r} [--dach|--tech|--biz|--short|--all] <tld|domain> [tld2 ...]\n    Beispiel:  ${y}domq-price de com eu io ai${r}\n\n"
+  printf "16. ${c}domq-release${r} <version> [nachricht] (nur Entwicklungs-Mac)\n    Beispiel:  ${y}domq-release v3.1.1 \"Release-Notiz\"${r}\n\n"
+  printf "17. ${c}domq-rollback${r} [version]\n    Beispiel:  ${y}domq-rollback v3.2.4${r}\n\n"
+  printf "18. ${c}domq-set${r} [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]\n    Beispiel:  ${y}domq-set --dach meinefirma${r}\n\n"
+  printf "19. ${c}domq-social${r} <name1|@handle> [name2 ...]\n    Beispiel:  ${y}domq-social domquery @meinefirma${r}\n\n"
+  printf "20. ${c}domq-ssl${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domq-ssl domquery.de github.com${r}\n\n"
+  printf "21. ${c}domq-test${r} [basisname]\n    Beispiel:  ${y}domq-test meinprojekt (führt Selbsttest aller Befehle inkl. Testlog aus)${r}\n\n"
+  printf "22. ${c}domq-th${r} \"<präfix>\" \"<suffix>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domq-th \"{{a..z},{0..9}}\" \"th\" \"de\"${r}\n\n"
+  printf "23. ${c}domq-typo${r} <domain1.tld> [--limit <n>]
+    Beispiel:  ${y}domq-typo domquery.de --limit 15${r}\n"
+  printf "24. ${c}domq-ui${r} (Interaktives Terminal-Menü)
+    Beispiel:  ${y}domq-ui${r}\n"
+  printf "25. ${c}domq-uninstall${r} [--purge]\n    Beispiel:  ${y}domq-uninstall --purge${r}\n\n"
+  printf "26. ${c}domq-update${r} [/pfad | --github]\n    Beispiel:  ${y}domq-update${r}\n\n"
+  printf "27. ${c}domq-version${r}\n    Beispiel:  ${y}domq-version${r}\n\n"
+  printf "28. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n"
   echo "======================================================================"
   printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht.${r}\n"
 }
@@ -1546,6 +1550,137 @@ else:
 EOF
 }
 
+# 11g. Namens- & Wettbewerbs-Matrix (domq-matrix)
+_domq_matrix_core() {
+  local tlds_raw="de,com,eu,io,ai" check_social=0
+  local names=()
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --tlds|-tlds) shift; [ $# -gt 0 ] && tlds_raw="$1" ;;
+      --tlds=*|-tlds=*) tlds_raw="${1#*=}" ;;
+      --social|-social) check_social=1 ;;
+      *) names+=("$1") ;;
+    esac
+    shift
+  done
+  if [ ${#names[@]} -eq 0 ]; then
+    echo "Verwendung: domq-matrix <name1> <name2> [name3 ...] [--tlds de,com,eu,io,ai] [--social]"
+    echo "Beispiel:   domq-matrix novapulse cloudwerk nexora --social"
+    return 1
+  fi
+  local tlds=()
+  local _t
+  for _t in $(printf "%s" "$tlds_raw" | tr ',' ' ' | tr '[:upper:]' '[:lower:]'); do
+    _t="${_t#.}"
+    [ -n "$_t" ] && tlds+=("$_t")
+  done
+  [ ${#tlds[@]} -eq 0 ] && tlds=("de" "com" "eu" "io" "ai")
+
+  echo "📊 Namens- & Wettbewerbs-Matrix (${#names[@]} Kandidaten · TLDs: $(IFS=,; echo "${tlds[*]}")$( [ "$check_social" -eq 1 ] && echo " · inkl. Social" ))"
+  echo "⏳ Prüfe Domains & Verfügbarkeit..."
+
+  local results_lines="" any_free=0
+  local raw_n clean_n tld dom out status_sym soc_free soc_tot plat url code
+  for raw_n in "${names[@]}"; do
+    clean_n=$(printf "%s" "${raw_n#@}" | cut -d. -f1 | tr '[:upper:]' '[:lower:]' | xargs)
+    [[ -z "$clean_n" || ! "$clean_n" =~ ^[a-z0-9äöüß-]+$ ]] && {
+      echo "❓ ${raw_n} -> Ungültiger Markenname (nur Buchstaben, Ziffern, Bindestrich)"
+      continue
+    }
+    local row_statuses=()
+    for tld in "${tlds[@]}"; do
+      dom="${clean_n}.${tld}"
+      out=$(_DOMQ_NESTED=1 _domq_all_core "$dom" 2>/dev/null)
+      if printf "%s" "$out" | command grep -q "✅"; then
+        status_sym="FREE"
+        any_free=1
+      elif printf "%s" "$out" | command grep -q "❌"; then
+        status_sym="USED"
+      else
+        status_sym="WARN"
+      fi
+      row_statuses+=("${tld}:${status_sym}")
+    done
+    soc_free=-1
+    if [ "$check_social" -eq 1 ]; then
+      soc_free=0
+      for url in "https://github.com${clean_n}" "https://instagram.com${clean_n}/" "https://x.com${clean_n}" "https://tiktok.com@${clean_n}" "https://youtube.com@${clean_n}" "https://reddit.com${clean_n}" "https://linkedin.com${clean_n}"; do
+        code=$(/usr/bin/curl -s -o /dev/null -w "%{http_code}" -L --max-time 5 -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36" "$url" 2>/dev/null)
+        [ "$code" = "404" ] && soc_free=$((soc_free + 1))
+      done
+    fi
+    results_lines+="${clean_n}|$(IFS=,; echo "${row_statuses[*]}")|${soc_free}
+"
+  done
+
+  [ -z "$results_lines" ] && return 2
+
+  python3 - "$results_lines" "$check_social" << 'PYMATRIX'
+import sys
+
+raw = sys.argv[1].strip()
+has_soc = sys.argv[2] == "1"
+
+price_mid = {
+    "de": (5, 12), "com": (10, 15), "net": (11, 16), "org": (10, 15),
+    "info": (4, 22), "eu": (5, 10), "at": (12, 18), "ch": (10, 16),
+    "li": (10, 16), "bayern": (25, 39), "io": (35, 55), "ai": (65, 95),
+    "dev": (12, 18), "app": (13, 19), "cloud": (10, 24), "tech": (5, 45),
+    "digital": (5, 35), "gmbh": (25, 39), "ag": (65, 89), "company": (10, 24),
+    "group": (10, 24)
+}
+
+rows = []
+tlds = []
+for line in raw.splitlines():
+    if not line.strip():
+        continue
+    name, st_str, soc_str = line.split("|")
+    pairs = [p.split(":") for p in st_str.split(",") if ":" in p]
+    if not tlds:
+        tlds = [p[0] for p in pairs]
+    st_map = dict(pairs)
+    free_tlds = [t for t, s in pairs if s == "FREE"]
+    min_eur = sum(price_mid.get(t, (15, 25))[0] for t in free_tlds)
+    max_eur = sum(price_mid.get(t, (15, 25))[1] for t in free_tlds)
+    soc_val = int(soc_str)
+    score = len(free_tlds) * 10 + (soc_val * 2 if has_soc and soc_val >= 0 else 0)
+    rows.append((name, st_map, len(free_tlds), min_eur, max_eur, soc_val, score))
+
+name_w = max(14, max(len(r[0]) for r in rows) + 2)
+tld_hdr = " ".join(f".{t:<5}" for t in tlds)
+soc_hdr = f" {'Social':<9}" if has_soc else ""
+sep_len = name_w + len(tld_hdr) + (10 if has_soc else 0) + 28
+print("=" * sep_len)
+print(f"{'Name':<{name_w}} {tld_hdr} {'Frei':<6} {'Paket (1.J. ca.)':<18}{soc_hdr}")
+print("-" * sep_len)
+
+best = None
+for r in rows:
+    name, st_map, f_cnt, min_e, max_e, soc_v, sc = r
+    cells = []
+    for t in tlds:
+        s = st_map.get(t, "WARN")
+        sym = "✅    " if s == "FREE" else ("❌    " if s == "USED" else "❓    ")
+        cells.append(sym)
+    cost_s = f"{min_e}–{max_e} €" if f_cnt > 0 else "—"
+    soc_s = f" {soc_v}/7 frei" if has_soc else ""
+    print(f"{name:<{name_w}} {' '.join(cells)} {f_cnt}/{len(tlds):<4} {cost_s:<18}{soc_s}")
+    if best is None or sc > best[6]:
+        best = r
+
+print("=" * sep_len)
+if best and best[2] > 0:
+    extra = f" · Social: {best[5]}/7 frei" if has_soc else ""
+    print(f"🏆 Top-Kandidat: {best[0]} ({best[2]}/{len(tlds)} TLDs frei · ca. {best[3]}–{best[4]} €/1.J.{extra})")
+else:
+    print("ℹ️  Keine freien Domains in der gewählten TLD-Matrix gefunden.")
+print("⚠️  Hinweis: Alle Angaben & Preis-Richtwerte unverbindlich unter Vorbehalt ohne Gewähr. Markenrechte (DPMA/EUIPO/WIPO) separat prüfen!")
+PYMATRIX
+
+  [ "$any_free" -eq 1 ] && return 0 || return 1
+}
+
 # 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
 _domq_test_core() {
     local base_name="${1:-meinefirma}"
@@ -1596,6 +1731,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
   _run_t "domq-history" _domq_history_core 5
+  _run_t "domq-matrix (${base_name} & demo)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de,com
   _run_t "domq-help" _domq_help_core
 
   echo "" | tee -a "$testlog"
@@ -1736,6 +1872,7 @@ domq-update()  { local rc=0; _DOMQ_NESTED=1 _domq_update_core "$@" || rc=$?; _do
 domq-social()  { _domq_run _domq_social_core "$@"; }
 domq-ssl()     { _domq_run _domq_ssl_core "$@"; }
 domq-history() { local rc=0; _DOMQ_NESTED=1 _domq_history_core "$@" || rc=$?; _domq_footer; return $rc; }
+domq-matrix()  { _domq_run _domq_matrix_core "$@"; }
 domq-typo()    { _domq_run _domq_typo_core "$@"; }
 domq-whois()   { _domq_run _domq_whois_core "$@"; }
 
@@ -1788,6 +1925,7 @@ domq-ui() {
     echo "║  6) ⚖️  Marken- & Register-Check (domq-dpma --all)"
     echo "║  7) 🔍 Typosquatting-Schutz-Check (domq-typo)"
     echo "║  8) 📱 Social-Media-Handle-Check (domq-social)"
+    echo "║ 11) 📊 Namens- & Wettbewerbs-Matrix (domq-matrix)"
     echo "║  0) 🚪 Beenden"
     echo "╚══════════════════════════════════════════════════════════════════"
     printf "Auswahl [0-8]: "
@@ -1801,6 +1939,7 @@ domq-ui() {
       6) printf "Marken-/Projektname: "; read -r q; [ -n "$q" ] && domq-dpma "$q" --all ;;
       7) printf "Domain (z.B. domquery.de): "; read -r q; [ -n "$q" ] && domq-typo "$q" ;;
       8) printf "Name oder @Handle: "; read -r q; [ -n "$q" ] && domq-social "$q" ;;
+      11) printf "Namen (Leerzeichen-getrennt): "; read -r q; [ -n "$q" ] && domq-matrix ${=q} ;;
       0|q|exit) echo "👋 domq-ui beendet."; break ;;
       *) echo "⚠️  Ungültige Auswahl." ;;
     esac
@@ -1810,7 +1949,7 @@ domq-ui() {
 if [[ -n "${ZSH_VERSION:-}" ]]; then
   _domq_zsh_complete() {
     local -a cmds flags
-    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
+    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
     flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --free --limit --raw --social --typo --full --word --real --check --github --purge)
     if (( CURRENT == 2 )); then
       compadd -a cmds
@@ -1818,11 +1957,11 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       compadd -a flags
     fi
   }
-  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --free --limit --raw --word --real --check --github --purge" -- "$cur"))
   }
-  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
