@@ -6,23 +6,34 @@ on:
   pull_request:
     branches: [ main ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   unix-syntax-build:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
-      - name: Build & Syntax-Check
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Build, Syntax- & Lade-Check
         run: |
           python3 build.py
-          if command -v zsh >/dev/null 2>&1; then zsh -n domquery.zsh; fi
+          if command -v zsh >/dev/null 2>&1; then
+            zsh -n domquery.zsh
+            zsh -c 'source ./domquery.zsh && domq-version'
+          fi
           bash -n domquery.bash
           bash -n domquery_linux.bash
           bash -n install.sh
           bash -n uninstall.sh
+          bash -c 'source ./domquery.bash && domq-version'
           if command -v shasum >/dev/null 2>&1; then
             shasum -a 256 -c SHA256SUMS
           else
@@ -33,8 +44,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
-      - name: PowerShell Parser Check
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: PowerShell Parser- & Lade-Check
         shell: pwsh
         run: |
           foreach ($f in @('domquery.ps1','install.ps1','uninstall.ps1')) {
@@ -42,3 +55,5 @@ jobs:
             [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$err)
             if ($err.Count -gt 0) { throw "Syntaxfehler in $f" }
           }
+          . ./domquery.ps1
+          domq-version
