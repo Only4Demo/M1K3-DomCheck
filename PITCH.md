@@ -9,7 +9,7 @@
 
 ---
 
-## Folie 2: Die Lösung — M1K3-DomQuery (`v4.18.0`)
+## Folie 2: Die Lösung — M1K3-DomQuery (`v4.19.0`)
 * **Ein Terminal-Toolkit für alles:** 28 spezialisierte Befehle für macOS (Zsh/Bash), Linux und Windows (PowerShell 5.1 & 7+).
 * **Echtzeit & offiziell:** Direkte Abfragen gegen offizielle RDAP-, WHOIS- und DNS-Server – voller Umlaut-/IDN-Support (`ä, ö, ü, ß`).
 * **Zero-Tracking:** 100 % lokale Ausführung, keinerlei Telemetrie oder Datenabfluss.

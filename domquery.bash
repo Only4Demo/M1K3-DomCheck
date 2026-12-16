@@ -703,7 +703,8 @@ elif fmt == "html":
         f"<tr><td class='dom'>{html.escape(r['domain'])}</td><td><span class='badge {'free' if r['status']=='FREI' else ('used' if r['status']=='BELEGT' else 'warn')}'>{'✅ FREI' if r['status']=='FREI' else ('❌ BELEGT' if r['status']=='BELEGT' else '⚠️ HINWEIS')}</span></td><td>{html.escape(r['details'])}</td><td class='ts'>{html.escape(r['timestamp'])}</td></tr>"
         for r in rows
     )
-    page = f"""<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DomQuery.de Pitch-Report – {html.escape(cmd_str)}</title><style>:root{{--bg:#0f172a;--card:#1e293b;--fg:#f8fafc;--muted:#94a3b8;--border:#334155}}@media print{{:root{{--bg:#fff;--card:#fff;--fg:#0f172a;--muted:#475569;--border:#cbd5e1}}body{{padding:0}}}}body{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:2rem;line-height:1.5}}.wrap{{max-width:920px;margin:0 auto}}.head{{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--border);padding-bottom:1rem;margin-bottom:1.5rem}}.head h1{{margin:0;font-size:1.4rem}}.sub{{color:var(--muted);font-size:.9rem;margin-top:.25rem}}.kpis{{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.5rem}}.kpi{{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem}}.kpi b{{display:block;font-size:1.4rem}}.kpi span{{color:var(--muted);font-size:.8rem}}table{{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}}th,td{{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border);font-size:.92rem}}th{{background:rgba(148,163,184,.1);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}}.dom{{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600}}.ts{{color:var(--muted);font-size:.82rem}}.badge{{display:inline-block;padding:.2rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700}}.free{{background:rgba(34,197,94,.18);color:#22c55e}}.used{{background:rgba(239,68,68,.18);color:#ef4444}}.warn{{background:rgba(245,158,11,.18);color:#f59e0b}}.flt{{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}}@media print{{.flt{{display:none}}}}.fbtn{{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:.4rem .8rem;font-size:.82rem;font-weight:600;cursor:pointer}}.fbtn.act{{background:#0284c7;border-color:#38bdf8;color:#fff}}.fsearch{{margin-left:auto;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;font-size:.84rem}}.foot{{margin-top:1.5rem;padding:1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:.82rem;color:var(--muted)}}</style></head><body><div class="wrap"><div class="head"><div><h1>🌐 DomQuery.de – Domain-Verfügbarkeitsreport</h1><div class="sub">Abfrage: <code>{html.escape(cmd_str)}</code></div></div><div class="sub">{html.escape(ts)}</div></div><div class="kpis"><div class="kpi"><b>{len(rows)}</b><span>Geprüft gesamt</span></div><div class="kpi"><b style="color:#22c55e">{free_c}</b><span>Frei (verfügbar)</span></div><div class="kpi"><b style="color:#ef4444">{used_c}</b><span>Belegt</span></div><div class="kpi"><b style="color:#f59e0b">{warn_c}</b><span>Hinweise</span></div></div><div class="flt"><button type="button" class="fbtn act" onclick="dqFlt('all',this)">Alle ({len(rows)})</button><button type="button" class="fbtn" onclick="dqFlt('free',this)">✅ Nur Frei ({free_c})</button><button type="button" class="fbtn" onclick="dqFlt('used',this)">❌ Nur Belegt ({used_c})</button><input id="dqS" class="fsearch" type="search" placeholder="Filtern..." oninput="dqFlt(window._dqM||'all')"></div><table><thead><tr><th>Domain</th><th>Status</th><th>Details</th><th>Zeitstempel</th></tr></thead><tbody>{trs}</tbody></table><div class="foot">⚖️ {html.escape(disclaimer)}<br>Generiert mit <b>M1K3-DomQuery</b> (AI GENERATED · ohne Gewähr)</div></div><script>window._dqM="all";function dqFlt(m,b){{window._dqM=m;if(b){{document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("act"));b.classList.add("act")}}const q=(document.getElementById("dqS").value||"").toLowerCase();document.querySelectorAll("tbody tr").forEach(tr=>{{const c=tr.querySelector(".badge")?.className||"";const ok=(m==="all")||(m==="free"&&c.includes("free"))||(m==="used"&&c.includes("used"));tr.style.display=(ok&&(!q||tr.textContent.toLowerCase().includes(q)))?"":"none"}})}}</script></body></html>"""
+    page = f"""<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DomQuery.de Pitch-Report – {html.escape(cmd_str)}</title><style>:root{{--bg:#0f172a;--card:#1e293b;--fg:#f8fafc;--muted:#94a3b8;--border:#334155}}@media print{{:root{{--bg:#fff;--card:#fff;--fg:#0f172a;--muted:#475569;--border:#cbd5e1}}body{{padding:0}}}}body{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:2rem;line-height:1.5}}.wrap{{max-width:920px;margin:0 auto}}.head{{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--border);padding-bottom:1rem;margin-bottom:1.5rem}}.head h1{{margin:0;font-size:1.4rem}}.sub{{color:var(--muted);font-size:.9rem;margin-top:.25rem}}.kpis{{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.5rem}}.kpi{{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem}}.kpi b{{display:block;font-size:1.4rem}}.kpi span{{color:var(--muted);font-size:.8rem}}table{{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}}th,td{{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border);font-size:.92rem}}th{{background:rgba(148,163,184,.1);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}}.dom{{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600}}.ts{{color:var(--muted);font-size:.82rem}}.badge{{display:inline-block;padding:.2rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700}}.free{{background:rgba(34,197,94,.18);color:#22c55e}}.used{{background:rgba(239,68,68,.18);color:#ef4444}}.warn{{background:rgba(245,158,11,.18);color:#f59e0b}}.flt{{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}}@media print{{.flt{{display:none}}}}.fbtn{{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:.4rem .8rem;font-size:.82rem;font-weight:600;cursor:pointer}}.fbtn.act{{background:#0284c7;border-color:#38bdf8;color:#fff}}.fsearch{{margin-left:auto;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;font-size:.84rem}}.foot{{margin-top:1.5rem;padding:1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:.82rem;color:var(--muted)}}</style></head><body>
+<script>document.addEventListener("DOMContentLoaded",()=>{{const p=document.body.innerText;const m=[...p.matchAll(/(DNS-Security-Audit-Score|SSL\/TLS-Audit-Score):\s*([A-F]\+?)\s*\((\d+\/100)/g)];if(m.length){{const bar=document.createElement("div");bar.className="audit-badge-bar";bar.style.cssText="display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;";m.forEach(x=>{{const c=document.createElement("div");const g=x[2];const col=g.startsWith("A")?"#10b981":g==="B"?"#3b82f6":g==="C"?"#f59e0b":"#ef4444";c.style.cssText="padding:10px 16px;border-radius:10px;background:"+col+"22;border:1px solid "+col+";font-weight:700;";c.textContent="🛡️ "+x[1]+": "+g+" ("+x[3]+" Punkte)";bar.appendChild(c);}});const h=document.querySelector("h1,header");if(h)h.after(bar);}}}});</script><div class="wrap"><div class="head"><div><h1>🌐 DomQuery.de – Domain-Verfügbarkeitsreport</h1><div class="sub">Abfrage: <code>{html.escape(cmd_str)}</code></div></div><div class="sub">{html.escape(ts)}</div></div><div class="kpis"><div class="kpi"><b>{len(rows)}</b><span>Geprüft gesamt</span></div><div class="kpi"><b style="color:#22c55e">{free_c}</b><span>Frei (verfügbar)</span></div><div class="kpi"><b style="color:#ef4444">{used_c}</b><span>Belegt</span></div><div class="kpi"><b style="color:#f59e0b">{warn_c}</b><span>Hinweise</span></div></div><div class="flt"><button type="button" class="fbtn act" onclick="dqFlt('all',this)">Alle ({len(rows)})</button><button type="button" class="fbtn" onclick="dqFlt('free',this)">✅ Nur Frei ({free_c})</button><button type="button" class="fbtn" onclick="dqFlt('used',this)">❌ Nur Belegt ({used_c})</button><input id="dqS" class="fsearch" type="search" placeholder="Filtern..." oninput="dqFlt(window._dqM||'all')"></div><table><thead><tr><th>Domain</th><th>Status</th><th>Details</th><th>Zeitstempel</th></tr></thead><tbody>{trs}</tbody></table><div class="foot">⚖️ {html.escape(disclaimer)}<br>Generiert mit <b>M1K3-DomQuery</b> (AI GENERATED · ohne Gewähr)</div></div><script>window._dqM="all";function dqFlt(m,b){{window._dqM=m;if(b){{document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("act"));b.classList.add("act")}}const q=(document.getElementById("dqS").value||"").toLowerCase();document.querySelectorAll("tbody tr").forEach(tr=>{{const c=tr.querySelector(".badge")?.className||"";const ok=(m==="all")||(m==="free"&&c.includes("free"))||(m==="used"&&c.includes("used"));tr.style.display=(ok&&(!q||tr.textContent.toLowerCase().includes(q)))?"":"none"}})}}</script></body></html>"""
     with open(outfile, "w", encoding="utf-8") as f:
         f.write(page)
 else:
@@ -901,7 +902,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ M1K3-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -1847,6 +1848,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-stats" _domq_stats_core
   _run_t "domq-dns (--audit)" _domq_dns_core --audit ${base_name}.de
   _run_t "domq-ssl (--audit)" _domq_ssl_core --audit ${base_name}.de
+  _run_t "domq-diff (${base_name}.de)" _domq_diff_core ${base_name}.de --reset
   _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
   _run_t "domq-matrix (--sort score)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de --sort score
   _run_t "domq-help" _domq_help_core
@@ -2060,6 +2062,93 @@ for n in notes:
 PYEOF
 }
 
+
+_domq_diff_core() {
+  local dom="" reset_snap=0
+  for arg in "$@"; do
+    case "$arg" in
+      --reset) reset_snap=1 ;;
+      -h|--help)
+        echo "Verwendung: domq-diff <domain.tld> [--reset]"
+        echo "  Speichert & vergleicht DNS-, SSL- & WHOIS-Snapshots unter ~/_/DomQuery/snapshots/"
+        return 0 ;;
+      -*) ;;
+      *) dom="$arg" ;;
+    esac
+  done
+  [[ -z "$dom" ]] && { echo "❌ Bitte Domain angeben (z. B. domq-diff domquery.de)"; return 2; }
+  python3 - "$dom" "$reset_snap" << 'PYEOF'
+import sys, os, json, ssl, socket, subprocess, urllib.request
+from datetime import datetime, timezone
+
+dom = sys.argv[1].lower().strip()
+reset = sys.argv[2] == "1"
+snap_dir = os.path.expanduser("~/_/DomQuery/snapshots")
+os.makedirs(snap_dir, exist_ok=True)
+snap_file = os.path.join(snap_dir, f"{dom}.json")
+
+def get_dns(rtype):
+    try:
+        out = subprocess.check_output(["dig", "+short", rtype, dom], stderr=subprocess.DEVNULL, text=True, timeout=5)
+        return sorted([l.strip() for l in out.splitlines() if l.strip()])
+    except Exception:
+        return []
+
+ssl_info = {}
+try:
+    ctx = ssl.create_default_context()
+    with socket.create_connection((dom, 443), timeout=5) as s:
+        with ctx.wrap_socket(s, server_hostname=dom) as ss:
+            cert = ss.getpeercert()
+            issuer = dict(x[0] for x in cert.get("issuer", []))
+            ssl_info = {
+                "proto": ss.version(),
+                "issuer": issuer.get("organizationName", issuer.get("commonName", "")),
+                "notAfter": cert.get("notAfter", "")
+            }
+except Exception as e:
+    ssl_info = {"error": str(e)}
+
+curr = {
+    "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+    "A": get_dns("A"),
+    "AAAA": get_dns("AAAA"),
+    "MX": get_dns("MX"),
+    "NS": get_dns("NS"),
+    "TXT": get_dns("TXT"),
+    "SSL": ssl_info,
+}
+
+if reset or not os.path.exists(snap_file):
+    with open(snap_file, "w", encoding="utf-8") as f:
+        json.dump(curr, f, indent=2, ensure_ascii=False)
+    print(f"📸 Neuer Baseline-Snapshot für {dom} gespeichert ({curr['timestamp']}):")
+    for k in ("A", "AAAA", "MX", "NS"):
+        print(f"   {k:5s}: {', '.join(curr[k]) or '-'}")
+    print(f"   SSL  : {curr['SSL'].get('proto','-')} · {curr['SSL'].get('issuer','-')} (bis {curr['SSL'].get('notAfter','-')})")
+    sys.exit(0)
+
+with open(snap_file, "r", encoding="utf-8") as f:
+    prev = json.load(f)
+
+print(f"🔍 Snapshot-Vergleich für {dom} (Baseline: {prev.get('timestamp','?')}):")
+diffs = 0
+for k in ("A", "AAAA", "MX", "NS", "TXT", "SSL"):
+    if prev.get(k) != curr.get(k):
+        diffs += 1
+        print(f"   ⚠ Änderung in {k}:")
+        print(f"     Alt: {prev.get(k)}")
+        print(f"     Neu: {curr.get(k)}")
+if diffs == 0:
+    print("   ✅ Keine Änderungen festgestellt (DNS & SSL identisch zur Baseline).")
+else:
+    with open(snap_file, "w", encoding="utf-8") as f:
+        json.dump(curr, f, indent=2, ensure_ascii=False)
+    print(f"   🔄 {diffs} Änderung(en) erkannt — Snapshot auf aktuellen Stand aktualisiert.")
+PYEOF
+}
+domq-diff()    { _domq_run _domq_diff_core "$@"; }
+
 domq-ssl()     { _domq_run _domq_ssl_core "$@"; if [[ " $* " == *" --audit "* ]]; then for _d in "$@"; do [[ "$_d" == -* ]] || _domq_ssl_audit_block "$_d"; done; fi; }
 domq-history() { local rc=0; _DOMQ_NESTED=1 _domq_history_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-matrix()  { _domq_run _domq_matrix_core "$@"; }
@@ -2140,7 +2229,7 @@ domq-ui() {
 if [[ -n "${ZSH_VERSION:-}" ]]; then
   _domq_zsh_complete() {
     local -a cmds flags
-    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
+    cmds=(domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
     flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --free --limit --raw --social --typo --full --word --real --check --github --purge)
     if (( CURRENT == 2 )); then
       compadd -a cmds
@@ -2148,11 +2237,11 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       compadd -a flags
     fi
   }
-  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --free --limit --raw --word --real --check --github --purge" -- "$cur"))
   }
-  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
