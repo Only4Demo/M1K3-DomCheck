@@ -509,9 +509,9 @@ function domq-export {
         [Parameter(Position=1)][scriptblock]$Command
     )
     $fmt = if ($Format) { $Format.ToLower().Trim() } else { "" }
-    if (($fmt -ne "csv" -and $fmt -ne "json") -or -not $Command) {
-        Write-Host "Verwendung: domq-export <csv|json> { <domq-befehl> }"
-        Write-Host "Beispiel:   domq-export csv { domq-set meinefirma }"
+    if (($fmt -notin @("csv","json","md","html")) -or -not $Command) {
+        Write-Host "Verwendung: domq-export <csv|json|md|html> { <domq-befehl> }"
+        Write-Host "Beispiel:   domq-export html { domq-set -Dach meinefirma }"
         return
     }
     $outDir = Get-DomCheckOutDir
@@ -538,15 +538,55 @@ function domq-export {
     }
     if ($fmt -eq "json") {
         $rows | ConvertTo-Json -Depth 3 | Set-Content -Path $outFile -Encoding UTF8
+    } elseif ($fmt -eq "md") {
+        $md = @("# 🌐 DomQuery.de Domain-Report ($tsRow)", "", "| Status | Domain | Details |", "| :--- | :--- | :--- |")
+        foreach ($r in $rows) { $md += "| $($r.status) | **$($r.domain)** | $($r.details) |" }
+        $md += @("", "---", "*🤖 AI GENERATED · Abfrageergebnisse unter Vorbehalt (siehe README.md).*")
+        $md -join "`r`n" | Set-Content -Path $outFile -Encoding UTF8
+    } elseif ($fmt -eq "html") {
+        $freeCnt = ($rows | Where-Object { $_.status -eq "FREI" }).Count
+        $busyCnt = ($rows | Where-Object { $_.status -eq "BELEGT" }).Count
+        $warnCnt = $rows.Count - $freeCnt - $busyCnt
+        $trHtml = ""
+        foreach ($r in $rows) {
+            $cls = if ($r.status -eq "FREI") { "free" } elseif ($r.status -eq "BELEGT") { "busy" } else { "warn" }
+            $sEsc = [System.Net.WebUtility]::HtmlEncode($r.status)
+            $dEsc = [System.Net.WebUtility]::HtmlEncode($r.domain)
+            $detEsc = [System.Net.WebUtility]::HtmlEncode($r.details)
+            $trHtml += "<tr class='$cls'><td>$sEsc</td><td><strong>$dEsc</strong></td><td>$detEsc</td></tr>`n"
+        }
+        $html = @"
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>DomQuery.de Pitch-Report ($tsRow)</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;background:#0b1120;color:#e2e8f0;max-width:960px;margin:2rem auto;padding:0 1.2rem}
+h1{color:#38bdf8;margin-bottom:.2rem} .sub{color:#94a3b8;font-size:.9rem;margin-bottom:1.5rem}
+.cards{display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:.9rem 1.3rem;min-width:130px}
+.card span{display:block;font-size:1.6rem;font-weight:700}
+table{width:100%;border-collapse:collapse;background:#0f172a;border-radius:10px;overflow:hidden}
+th,td{padding:.75rem 1rem;border-bottom:1px solid #1e293b;text-align:left} th{background:#1e293b;color:#38bdf8}
+tr.free td:first-child{color:#4ade80;font-weight:600} tr.busy td:first-child{color:#f87171} tr.warn td:first-child{color:#fbbf24}
+footer{margin-top:1.5rem;font-size:.82rem;color:#94a3b8}
+</style></head><body>
+<h1>🌐 DomQuery.de – Domain Pitch-Report</h1>
+<div class="sub">Erstellt am $tsRow · M1K3-DomQuery</div>
+<div class="cards">
+  <div class="card"><span style="color:#4ade80">$freeCnt</span>Frei</div>
+  <div class="card"><span style="color:#f87171">$busyCnt</span>Belegt</div>
+  <div class="card"><span style="color:#fbbf24">$warnCnt</span>Hinweis</div>
+</div>
+<table><thead><tr><th>Status</th><th>Domain</th><th>Details</th></tr></thead><tbody>
+$trHtml</tbody></table>
+<footer>🤖 AI GENERATED · Technische Verfügbarkeitsprüfung ohne Gewähr. Bitte Marken- und Namensrechte (DPMA/EUIPO/WIPO) eigenständig prüfen.</footer>
+</body></html>
+"@
+        $html | Set-Content -Path $outFile -Encoding UTF8
+        Start-Process $outFile -ErrorAction SilentlyContinue
     } else {
         if ($PSVersionTable.PSVersion.Major -ge 7) {
             $rows | Export-Csv -Path $outFile -Delimiter ";" -Encoding UTF8
         } else {
-            if ($PSVersionTable.PSVersion.Major -ge 7) {
-            $rows | Export-Csv -Path $outFile -Delimiter ";" -Encoding UTF8
-        } else {
             $rows | Export-Csv -Path $outFile -NoTypeInformation -Delimiter ";" -Encoding UTF8
-        }
         }
     }
     Write-Host "💾 Export gespeichert ($($rows.Count) Einträge): $outFile"
