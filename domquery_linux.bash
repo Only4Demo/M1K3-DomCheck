@@ -853,8 +853,8 @@ _domq_help_core() {
   printf " 3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n    Beispiel:  ${y}domq-de meinefirma beispiel.de${r}\n"
   printf " 4. ${c}domq-dns${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domq-dns only4demo.de${r}\n"
   printf " 5. ${c}domq-dpma${r} <marke1> [marke2 ...] [--de|--eu|--ir|--hr|--all] [--open]\n    Beispiel:  ${y}domq-dpma meinefirma --open${r}\n"
-  printf " 6. ${c}domq-export${r} <csv|json> <domq-befehl ...>\n    Beispiel:  ${y}domq-export html domq-set meinefirma${r}\n"
-  printf " 7. ${c}domq-fav${r} <add|list|check|del|clear> [domain ...]\n    Beispiel:  ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
+  printf " 6. ${c}domq-export${r} <csv|json|md|html> <domq-befehl ...>\n    Beispiel:  ${y}domq-export html domq-set meinefirma${r}\n"
+  printf " 7. ${c}domq-fav${r} <add|list|check|watch|del|clear> [domain ...]\n    Beispiel:  ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
   printf " 8. ${c}domq-file${r} <datei.txt> [--all] [--delay <sek>]\n    Beispiel:  ${y}domq-file ~/Desktop/ideen.txt --all${r}\n"
   printf " 9. ${c}domq-gen${r} <länge> [anzahl] [tld] [--check] [--hack <tld>] [--word <stamm>] [--real] [--icao] [--din] [--all]\n    Beispiel:  ${y}domq-gen 6 15 --hack de --real --check${r}\n"
   printf "10. ${c}domq-help${r}\n    Globale Flags: ${g}--belegt${r} (BELEGT nur im Log ausblenden) · ${g}--nolog${r} (Protokoll deaktivieren)\n"
@@ -868,7 +868,9 @@ _domq_help_core() {
   printf "18. ${c}domq-uninstall${r} [--purge]\n    Beispiel:  ${y}domq-uninstall --purge${r}\n"
   printf "19. ${c}domq-update${r} [/pfad | --github]\n    Beispiel:  ${y}domq-update${r}\n"
   printf "20. ${c}domq-version${r}\n    Beispiel:  ${y}domq-version${r}\n"
-  printf "21. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n"
+  printf "21. ${c}domq-ui${r} (Interaktives Terminal-Menü)
+    Beispiel:  ${y}domq-ui${r}
+ 22. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n"
   echo "======================================================================"
   printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht.${r}\n"
 }
