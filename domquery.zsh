@@ -127,7 +127,7 @@ except Exception:
     awk '!seen[$0]++' "$HOME/.domquery/favorites.txt" > "$HOME/.domquery/favorites.txt.tmp" && mv "$HOME/.domquery/favorites.txt.tmp" "$HOME/.domquery/favorites.txt"
   fi
   rm -rf "$HOME/.domcheck"
-  rm -f "$HOME/.domquery"/domain_check_toolkit.*
+  find "$HOME/.domquery" -maxdepth 1 -name "domain_check_toolkit.*" -delete 2>/dev/null || true
   if [ -d "$HOME/_/DomCheck" ]; then
     mkdir -p "$HOME/_/DomQuery"
     mv -n "$HOME/_/DomCheck/"* "$HOME/_/DomQuery/" 2>/dev/null || true
@@ -1086,6 +1086,7 @@ _domq_release_core() {
   fi
 
   echo "$ver" > "$proj/VERSION"
+  python3 "$proj/build.py" || return 1
   (cd "$proj" && shasum -a 256 domquery.zsh domquery.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || sha256sum domquery.zsh domquery.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS)
   domq-update "$proj"
 
