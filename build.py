@@ -27,7 +27,7 @@ def build_unix():
 
 def verify_syntax():
     checks = [
-        (["zsh", "-n", str(ROOT / "domquery.zsh")], "domquery.zsh"),
+        *( [ (["zsh", "-n", str(ROOT / "domquery.zsh")], "domquery.zsh") ] if shutil.which("zsh") else [] ),
         (["bash", "-n", str(ROOT / "domquery.bash")], "domquery.bash"),
         (["bash", "-n", str(ROOT / "domquery_linux.bash")], "domquery_linux.bash"),
     ]
