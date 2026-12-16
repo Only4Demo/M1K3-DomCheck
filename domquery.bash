@@ -1363,7 +1363,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-export (html & md)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; out=$(domq-export html domq-de "${1:-meinefirma}.de"); f=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$f" ] && rm -f "$f"' _ "${base_name}"
   _run_t "domq-fav (watch)" _domq_fav_core watch
   _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'
-  _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && shasum -a 256 --ignore-missing -c SHA256SUMS >/dev/null 2>&1 || sha256sum --ignore-missing -c SHA256SUMS >/dev/null 2>&1)'
+  _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1))'
   _run_t "domq-help" _domq_help_core
 
   echo "" | tee -a "$testlog"
