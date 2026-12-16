@@ -771,7 +771,8 @@ function Invoke-domqhelpCore {
         @("19. ", "domq-uninstall", " [-Purge]", "domq-uninstall -Purge"),
         @("20. ", "domq-update", " [C:\Pfad | -Github]", "domq-update"),
         @("20. ", "domq-version", "", "domq-version"),
-        @("21. ", "domq-whois", " <domain1.tld> [domain2 ...] [-Raw]", "domq-whois domquery.de github.com")
+        @("21. ", "domq-typo", " <domain1.tld> [-Limit <n>]", "domq-typo domquery.de -Limit 15"),
+        @("22. ", "domq-whois", " <domain1.tld> [domain2 ...] [-Raw]", "domq-whois domquery.de github.com")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
@@ -985,6 +986,35 @@ function Invoke-domqinfoCore {
 }
 
 
+function Invoke-domqtypoCore {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $limit = 20; $domains = @()
+    for ($i = 0; $i -lt $ArgsList.Count; $i++) {
+        $a = $ArgsList[$i]
+        if ($a -match "^(?i)--?limit$" -and ($i + 1) -lt $ArgsList.Count) { $limit = [int]$ArgsList[++$i] }
+        elseif ($a -match "^(?i)--?limit=(\d+)$") { $limit = [int]$Matches[1] }
+        elseif ($a) { $domains += $a }
+    }
+    if ($domains.Count -eq 0) { Write-Host "Verwendung: domq-typo <domain1.tld> [domain2 ...] [-Limit <n>]"; return }
+    $nb = @{ a="qwsz"; e="wsdr"; i="ujko"; o="ikl"; u="yhji"; n="bhjm"; m="njk"; r="edft"; t="rfgy"; s="awedxz"; l="kop"; c="xdfv"; d="serfcx" }
+    foreach ($d in $domains) {
+        $dom = ($d.ToLower().Trim() -replace "^https?://", "" -replace "/.*$", "" -replace "^www\.", "")
+        if ($dom -notmatch "\.") { $dom = "$dom.de" }
+        $parts = $dom.Split(".", 2); $s = $parts[0]; $tld = $parts[1]
+        $seen = @{ $dom = $true }; $out = @()
+        $addVar = { param($v) if ($v.Length -ge 2) { $c = "$v.$tld"; if (-not $seen.ContainsKey($c)) { $seen[$c] = $true; $script:out += $c } } }
+        for ($i = 0; $i -lt $s.Length; $i++) { & $addVar ($s.Substring(0, $i) + $s.Substring($i + 1)) }
+        for ($i = 0; $i -lt ($s.Length - 1); $i++) { if ($s[$i] -ne $s[$i + 1]) { & $addVar ($s.Substring(0, $i) + $s[$i + 1] + $s[$i] + $s.Substring($i + 2)) } }
+        for ($i = 0; $i -lt $s.Length; $i++) { & $addVar ($s.Substring(0, $i) + $s[$i] + $s.Substring($i)) }
+        if ($s -notmatch "-" -and $s.Length -ge 4) { for ($i = 2; $i -lt ($s.Length - 1); $i++) { & $addVar ($s.Substring(0, $i) + "-" + $s.Substring($i)) } }
+        elseif ($s -match "-") { & $addVar ($s -replace "-", "") }
+        for ($i = 0; $i -lt $s.Length; $i++) { $ch = [string]$s[$i]; if ($nb.ContainsKey($ch)) { foreach ($nch in $nb[$ch].ToCharArray()) { & $addVar ($s.Substring(0, $i) + $nch + $s.Substring($i + 1)) } } }
+        $vars = $out | Select-Object -First $limit
+        Write-Host "🔍 Typosquatting-Check für $dom ($($vars.Count) Varianten):"
+        Write-Host ""
+        Invoke-domqallCore $vars
+    }
+}
 function Invoke-domqwhoisCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
     $rawMode = $false; $domains = @()
@@ -1232,6 +1262,7 @@ function domq-de      { Invoke-DomQRun ${function:Invoke-domqdeCore} $args "de" 
 function domq-all     { Invoke-DomQRun ${function:Invoke-domqallCore} $args "all" }
 function domq-set     { Invoke-DomQRun ${function:Invoke-domqsetCore} $args "set" }
 function domq-info    { Invoke-DomQRun ${function:Invoke-domqinfoCore} $args "info" }
+function domq-typo    { Invoke-DomQRun ${function:Invoke-domqtypoCore} $args "typo" }
 function domq-whois   { Invoke-DomQRun ${function:Invoke-domqwhoisCore} $args "whois" }
 function domq-price   { Invoke-DomQRun ${function:Invoke-domqpriceCore} $args "price" }
 function domq-dns     { Invoke-DomQRun ${function:Invoke-domqdnsCore} $args "dns" }
@@ -1319,7 +1350,7 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-info,domq-price,domq-release,domq-rollback,domq-set,domq-test,domq-th,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-info,domq-price,domq-release,domq-rollback,domq-set,domq-test,domq-th,domq-typo,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Belegt','-NoLog','-Raw','-Social','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }

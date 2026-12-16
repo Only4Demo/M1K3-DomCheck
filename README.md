@@ -96,6 +96,11 @@ domq-update
 
 **⏱ Hinweis zu Watchlist, Scheduler & Register-Links:** Automatisierte Prüfungen (`domq-fav watch` / `schedule`) respektieren Registry-Rate-Limits und bieten **keine Reservierungs- oder Dropcatching-Garantie**. Recherchen über `domq-dpma` öffnen öffentliche Register-Links und ersetzen keine anwaltliche Ähnlichkeitsrecherche (Phonetik, Waren-/Dienstleistungsklassen). Auch HTML-Pitch-Reports (`domq-export html`) unterliegen der Transparenzpflicht gemäß **EU AI Act (Art. 50)**.
 
+### 🔍 Typosquatting- & Phishing-Schutz-Check in domq-typo (ab v4.9.0)
+
+- **Intelligente Varianten-Erzeugung:** Prüft Auslassungen, Buchstabendreher, Verdopplungen, Bindestrich-Varianten und Tastatur-Nachbarn (`--limit <n>`, Standard: 20).
+- **Risiko-Bewertung:** Zeigt sofort registrierte Verwechslungsdomains (⚠️ Risiko) und freie Schutz-Domains (✅ Schutz möglich).
+
 ### 🛡 Erweiterter DNS-Audit in domq-dns (ab v4.8.0)
 
 - **E-Mail- & Domain-Sicherheit:** Prüft neben SPF, DMARC & DKIM jetzt auch **CAA-Policy**, **MTA-STS** und **BIMI-Logo** (VMC/SVG).

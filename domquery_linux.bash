@@ -883,7 +883,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ M1K3-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -917,7 +917,9 @@ _domq_help_core() {
   printf "20. ${c}domq-version${r}\n    Beispiel:  ${y}domq-version${r}\n"
   printf "21. ${c}domq-ui${r} (Interaktives Terminal-Menü)
     Beispiel:  ${y}domq-ui${r}
-22. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n"
+22. ${c}domq-typo${r} <domain1.tld> [--limit <n>]
+    Beispiel:  ${y}domq-typo domquery.de --limit 15${r}
+23. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n"
   echo "======================================================================"
   printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht.${r}\n"
 }
@@ -1244,6 +1246,49 @@ if ns: print("   Nameserver:  ", ", ".join(ns))
 }
 
 
+# 11c. Typosquatting- & Phishing-Schutz-Check (domq-typo)
+_domq_typo_core() {
+  if [ $# -eq 0 ]; then
+    echo "Verwendung: domq-typo <domain1.tld> [domain2 ...] [--limit <n>]"
+    return 1
+  fi
+  local limit=20 domains=()
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --limit|-limit) limit="${2:-20}"; shift 2 ;;
+      --limit=*) limit="${1#*=}"; shift 1 ;;
+      *) domains+=("$1"); shift 1 ;;
+    esac
+  done
+  if [ ${#domains[@]} -eq 0 ]; then
+    echo "Verwendung: domq-typo <domain1.tld> [domain2 ...] [--limit <n>]"
+    return 1
+  fi
+  local _rc=0
+  for d in "${domains[@]}"; do
+    local dom=$(echo "$d" | tr "[:upper:]" "[:lower:]" | sed -E "s|^https?://||; s|/.*$||; s|^www\.||" | xargs)
+    [[ "$dom" != *.* ]] && dom="${dom}.de"
+    local variants=()
+    while IFS= read -r line; do
+      [ -n "$line" ] && variants+=("$line")
+    done < <(python3 -c "import sys; dom, lim = sys.argv[1], int(sys.argv[2]); s, tld = dom.split(chr(46), 1); nb = dict(a=chr(113)+chr(119)+chr(115)+chr(122), e=chr(119)+chr(115)+chr(100)+chr(114), i=chr(117)+chr(106)+chr(107)+chr(111), o=chr(105)+chr(107)+chr(108), u=chr(121)+chr(104)+chr(106)+chr(105), n=chr(98)+chr(104)+chr(106)+chr(109), m=chr(110)+chr(106)+chr(107), r=chr(101)+chr(100)+chr(102)+chr(116), t=chr(114)+chr(102)+chr(103)+chr(121), s=chr(97)+chr(119)+chr(101)+chr(100)+chr(120)+chr(122), l=chr(107)+chr(111)+chr(112), c=chr(120)+chr(100)+chr(102)+chr(118), d=chr(115)+chr(101)+chr(114)+chr(102)+chr(99)+chr(120)); out=[]; seen={dom}; add=lambda v: (seen.add(v+chr(46)+tld), out.append(v+chr(46)+tld)) if len(v)>=2 and (v+chr(46)+tld) not in seen else None; [add(s[:i]+s[i+1:]) for i in range(len(s))]; [add(s[:i]+s[i+1]+s[i]+s[i+2:]) for i in range(len(s)-1)]; [add(s[:i]+s[i]+s[i:]) for i in range(len(s))]; [add(s[:i]+chr(45)+s[i:]) for i in range(2, len(s)-1)] if chr(45) not in s else add(s.replace(chr(45), str())); [add(s[:i]+ch+s[i+1:]) for i in range(len(s)) for ch in nb.get(s[i], str())]; print(chr(10).join(out[:lim]))" "$dom" "$limit")
+    echo "🔍 Typosquatting-Check für ${dom} (${#variants[@]} Varianten):"
+    echo ""
+    local _out r=0
+    _out=$(_DOMQ_NESTED=1 _domq_all_core "${variants[@]}") || r=$?
+    printf "%s
+" "$_out"
+    local reg_cnt=$(printf "%s
+" "$_out" | grep -c "❌" | tr -d " 
+"); reg_cnt=${reg_cnt:-0}
+    local free_cnt=$(printf "%s
+" "$_out" | grep -c "✅" | tr -d " 
+"); free_cnt=${free_cnt:-0}
+    echo "📊 Typo-Zusammenfassung für ${dom}: ${reg_cnt} registriert (⚠️ Risiko) · ${free_cnt} frei (✅ Schutz möglich)"
+    [ $r -eq 0 ] || _rc=$r
+  done
+  return $_rc
+}
 # 11b. Klassischer WHOIS & RDAP-Lookup (domq-whois)
 _domq_whois_core() {
   if [ $# -eq 0 ]; then
@@ -1548,6 +1593,7 @@ domq-test()    { local rc=0; _DOMQ_LAST_LOG=""; _DOMQ_NESTED=1 _domq_test_core "
 domq-th()      { _domq_run _domq_th_core "$@"; }
 domq-uninstall() { _domq_uninstall_core "$@"; }
 domq-update()  { local rc=0; _DOMQ_NESTED=1 _domq_update_core "$@" || rc=$?; _domq_footer; return $rc; }
+domq-typo()    { _domq_run _domq_typo_core "$@"; }
 domq-whois()   { _domq_run _domq_whois_core "$@"; }
 
 
@@ -1655,19 +1701,19 @@ domq-ui() {
 if [[ -n "${ZSH_VERSION:-}" ]]; then
   _domq_zsh_complete() {
     local -a cmds flags
-    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-ui domq-update domq-version domq-whois)
-    flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --raw --word --real --check --github --purge)
+    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
+    flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --limit --raw --word --real --check --github --purge)
     if (( CURRENT == 2 )); then
       compadd -a cmds
     else
       compadd -a flags
     fi
   }
-  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
-    COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --raw --word --real --check --github --purge" -- "$cur"))
+    COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --limit --raw --word --real --check --github --purge" -- "$cur"))
   }
-  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
