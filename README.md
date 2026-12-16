@@ -68,7 +68,7 @@ domq-update
 | **4** | **`domq-dns`** `<domain1.tld> [domain2 ...]`<br>Prüft DNS-Records (`A`, `AAAA`, `MX`, `NS`) & SSL/TLS-Zertifikat | `domq-dns domquery.de` |
 | **5** | **`domq-dpma`** `<marke1> [marke2 ...] [--open]`<br>Marken- & Registerrecherche für DPMA (DE), EUIPO (EU), WIPO (Int.) & Handelsregister | `domq-dpma meinefirma --all --open` |
 | **6** | **`domq-export`** `<csv\|json\|md\|html> <domq-befehl ...>`<br>Speichert Prüfergebnisse als CSV, JSON, Markdown oder HTML-Pitch-Report nach `~/_/DomQuery` | `domq-export html domq-set meinefirma` |
-| **7** | **`domq-fav`** `<add\|list\|check\|watch\|del\|clear> [domain ...]`<br>Verwaltet & prüft deine dauerhafte Domain-Merkliste (`favorites.txt`) | `domq-fav add wunschname.de && domq-fav check` |
+| **7** | **`domq-fav`** `<add\|list\|check\|watch\|schedule\|unschedule\|del\|clear> [domain ...]`<br>Verwaltet & prüft deine dauerhafte Domain-Merkliste (`favorites.txt`) | `domq-fav add wunschname.de && domq-fav check` |
 | **8** | **`domq-file`** `<datei.txt> [--all] [--delay <sek>]`<br>Prüft Domain-Listen aus Textdateien inkl. Export | `domq-file ~/Desktop/ideen.txt --all` |
 | **9** | **`domq-gen`** `<länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]`<br>Generiert deutsche Kunstwörter oder Wortergänzungen & prüft sie | `domq-gen --word dom 10 de --check` |
 | **10** | **`domq-help`**<br>Zeigt die farbige Befehlsübersicht im Terminal | `domq-help` |

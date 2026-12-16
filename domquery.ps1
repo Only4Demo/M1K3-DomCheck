@@ -847,6 +847,20 @@ function Invoke-domqfavCore {
             $curr | ConvertTo-Json -Depth 3 | Set-Content -Path $stateFile -Encoding UTF8
             Write-Host "💾 Watch-Status gespeichert ($($curr.Count) Domains, $changes Änderungen · $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))"
         }
+        "schedule" {
+            $hour = if ($Domains -and $Domains[0] -match '^\d+$') { [int]$Domains[0] } else { 9 }
+            $logDir = Join-Path $env:USERPROFILE "_\DomQuery"; if (-not (Test-Path $logDir)) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
+            $logFile = Join-Path $logDir "watch_cron.log"
+            $psCmd = ". `$PROFILE; `$o = domq-fav watch -NoLog | Out-String; Add-Content -Path '$logFile' -Value `$o; if (`$o -match 'STATUSWECHSEL') { Add-Type -AssemblyName System.Windows.Forms; `$n = New-Object System.Windows.Forms.NotifyIcon; `$n.Icon = [System.Drawing.SystemIcons]::Information; `$n.Visible = `$true; `$n.ShowBalloonTip(8000, 'DomQuery.de Watch', 'Statuswechsel bei deinen Favoriten erkannt!', [System.Windows.Forms.ToolTipIcon]::Info) }"
+            $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -Command `"$psCmd`""
+            $trigger = New-ScheduledTaskTrigger -Daily -At ("{0:D2}:00" -f $hour)
+            Register-ScheduledTask -TaskName "M1K3-DomQuery-Watch" -Action $action -Trigger $trigger -Description "Taeglicher DomQuery.de Favoriten Watch-Check" -Force | Out-Null
+            Write-Host ("⏰ Windows Aufgabenplanung eingerichtet (täglich {0:D2}:00 Uhr): M1K3-DomQuery-Watch" -f $hour)
+        }
+        "unschedule" {
+            Unregister-ScheduledTask -TaskName "M1K3-DomQuery-Watch" -Confirm:$false -ErrorAction SilentlyContinue
+            Write-Host "🛑 Windows Aufgabe (M1K3-DomQuery-Watch) entfernt."
+        }
         default { $favs = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
             if ($favs.Count -eq 0) { Write-Host "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)."; return }
             Write-Host "⭐ Gespeicherte Favoriten ($($favs.Count)):"; for ($i = 0; $i -lt $favs.Count; $i++) { Write-Host ("{0,2}. {1}" -f ($i + 1), $favs[$i]) } }

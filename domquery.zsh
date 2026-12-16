@@ -1060,6 +1060,45 @@ sf.write_text(json.dumps(curr, ensure_ascii=False, indent=2), encoding="utf-8")
 print(f"💾 Watch-Status gespeichert ({len(curr)} Domains, {changes} Änderungen · {ts})")
 PYEOF
       ;;
+    schedule)
+      local hour="${2:-9}"
+      mkdir -p "$HOME/_/DomQuery"
+      if [[ "$(uname -s)" == "Darwin" ]]; then
+        local plist="$HOME/Library/LaunchAgents/de.domquery.watch.plist"
+        mkdir -p "$HOME/Library/LaunchAgents"
+        cat <<PLIST > "$plist"
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
+<plist version="1.0"><dict>
+  <key>Label</key><string>de.domquery.watch</string>
+  <key>ProgramArguments</key><array>
+    <string>/bin/zsh</string><string>-lc</string>
+    <string>source "$HOME/.domquery/domquery.zsh" &amp;&amp; out=$(domq-fav watch --nolog) &amp;&amp; echo "$out" &gt;&gt; "$HOME/_/DomQuery/watch_cron.log" &amp;&amp; echo "$out" | grep -q "STATUSWECHSEL" &amp;&amp; osascript -e 'display notification "Statuswechsel bei deinen Favoriten erkannt!" with title "DomQuery.de Watch"'</string>
+  </array>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>${hour}</integer><key>Minute</key><integer>0</integer></dict>
+  <key>RunAtLoad</key><false/>
+</dict></plist>
+PLIST
+        launchctl unload "$plist" 2>/dev/null || true
+        launchctl load "$plist"
+        echo "⏰ macOS LaunchAgent eingerichtet (täglich ${hour}:00 Uhr): $plist"
+      else
+        local job="0 ${hour} * * * /bin/bash -lc 'source "\$HOME/.domquery/domquery_linux.bash" && out=\$(domq-fav watch --nolog) && echo "\$out" >> "\$HOME/_/DomQuery/watch_cron.log" && echo "\$out" | grep -q "STATUSWECHSEL" && command -v notify-send >/dev/null && notify-send "DomQuery.de Watch" "Statuswechsel bei deinen Favoriten erkannt!"' # domq-fav-watch"
+        (crontab -l 2>/dev/null | grep -v "domq-fav-watch"; echo "$job") | crontab -
+        echo "⏰ Linux Cronjob eingerichtet (täglich ${hour}:00 Uhr · Log: ~/ _/DomQuery/watch_cron.log)"
+      fi
+      ;;
+    unschedule)
+      if [[ "$(uname -s)" == "Darwin" ]]; then
+        local plist="$HOME/Library/LaunchAgents/de.domquery.watch.plist"
+        launchctl unload "$plist" 2>/dev/null || true
+        rm -f "$plist"
+        echo "🛑 macOS LaunchAgent (de.domquery.watch) entfernt."
+      else
+        (crontab -l 2>/dev/null | grep -v "domq-fav-watch") | crontab -
+        echo "🛑 Linux Cronjob (domq-fav-watch) entfernt."
+      fi
+      ;;
     *) local cnt=$(wc -l < "$favfile" | tr -d ' ')
       [ "$cnt" -eq 0 ] && echo "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)." && return 0
       echo "⭐ Gespeicherte Favoriten ($cnt):"; nl -w2 -s'. ' "$favfile" ;;
