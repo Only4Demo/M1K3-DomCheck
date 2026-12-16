@@ -37,3 +37,8 @@
   ```bash
   git clone https://github.com /tmp/M1K3-DomQuery && bash /tmp/M1K3-DomQuery/install.sh && rm -rf /tmp/M1K3-DomQuery
   ```
+
+* **Installation (Windows PowerShell):**
+  ```powershell
+  git clone https://github.com/Only4Demo/M1K3-DomQuery.git "$env:TEMP\M1K3-DomQuery"; & "$env:TEMP\M1K3-DomQuery\install.ps1"; Remove-Item "$env:TEMP\M1K3-DomQuery" -Recurse -Force
+  ```
