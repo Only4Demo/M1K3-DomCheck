@@ -1996,7 +1996,7 @@ domq-ui() {
     echo "║ 11) 📊 Namens- & Wettbewerbs-Matrix (domq-matrix)"
     echo "║  0) 🚪 Beenden"
     echo "╚══════════════════════════════════════════════════════════════════"
-    printf "Auswahl [0-8]: "
+    printf "Auswahl [0-11]: "
     read -r choice
     case "$choice" in
       1) printf "Wunschname (ohne TLD): "; read -r q; [ -n "$q" ] && domq-check "$q" --full ;;
