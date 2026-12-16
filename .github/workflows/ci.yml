@@ -14,15 +14,19 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Syntax-Check & Build
+      - name: Build & Syntax-Check
         run: |
-          zsh -n domquery.zsh || true
+          python3 build.py
+          if command -v zsh >/dev/null 2>&1; then zsh -n domquery.zsh; fi
           bash -n domquery.bash
           bash -n domquery_linux.bash
           bash -n install.sh
           bash -n uninstall.sh
-          python3 build.py
-          shasum -a 256 -c SHA256SUMS || sha256sum -c SHA256SUMS
+          if command -v shasum >/dev/null 2>&1; then
+            shasum -a 256 -c SHA256SUMS
+          else
+            sha256sum -c SHA256SUMS
+          fi
 
   windows-syntax:
     runs-on: windows-latest
