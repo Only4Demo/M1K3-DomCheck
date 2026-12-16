@@ -773,7 +773,9 @@ function Invoke-domqhelpCore {
         @("20. ", "domq-version", "", "domq-version"),
         @("21. ", "domq-typo", " <domain1.tld> [-Limit <n>]", "domq-typo domquery.de -Limit 15"),
         @("22. ", "domq-whois", " <domain1.tld> [domain2 ...] [-Raw]", "domq-whois domquery.de github.com/"),
-        @("23. ", "domq-social", " <name1|@handle> [name2 ...]", "domq-social domquery @meinefirma")
+        @("23. ", "domq-social", " <name1|@handle> [name2 ...]", "domq-social domquery @meinefirma"),
+        @("24. ", "domq-ssl", " <domain1.tld> [domain2 ...]", "domq-ssl domquery.de github.com"),
+        @("25. ", "domq-history", " [suchbegriff|-Free|-Open]", "domq-history -Free")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
@@ -1175,6 +1177,51 @@ function Invoke-domqcomboCore {
     if ($found -gt 0) { Write-Host "💾 Gespeichert unter: $outFile" }
 }
 
+# 11f. Verlauf & Treffer-Auswertung (domq-history)
+function Invoke-domqhistoryCore {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    $logDir = Join-Path $HOME "_\DomQuery"
+    if (-not (Test-Path $logDir)) { Write-Host "ℹ️  Kein Protokoll-Ordner ($logDir)." -ForegroundColor Yellow; return }
+    $mode = "list"; $query = ""; $limit = 15
+    foreach ($a in $ArgsList) {
+        if ($a -match "^(?i)--?free$") { $mode = "free" }
+        elseif ($a -match "^(?i)--?open$") { $mode = "open" }
+        elseif ($a -match "^\d+$") { $limit = [int]$a }
+        elseif ($a) { $query = $a.Trim().ToLower() }
+    }
+    if ($mode -eq "open") { Start-Process explorer.exe $logDir; Write-Host "📂 Protokoll-Ordner geöffnet: $logDir"; return }
+    $logs = @(Get-ChildItem -Path $logDir -Filter "verlauf_*.log" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
+    if ($mode -eq "free") {
+        $seen = [ordered]@{}
+        $rev = @($logs); [Array]::Reverse($rev)
+        foreach ($lf in $rev) {
+            $dt = if ($lf.Name -match "(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})") { $Matches[1].Replace("_"," ") } else { "" }
+            foreach ($l in (Get-Content -Path $lf.FullName -Encoding UTF8 -ErrorAction SilentlyContinue)) {
+                if ($l -match "✅" -and $l -match "FREI" -and $l.ToLower() -match "([a-z0-9äöüß-]+\.[a-z0-9.-]{2,})") {
+                    $d = $Matches[1]; if (-not $query -or $d.Contains($query)) { $seen[$d] = $dt }
+                }
+            }
+        }
+        if ($seen.Count -eq 0) { Write-Host "ℹ️  Keine freien Domains gefunden."; return }
+        Write-Host "💎 Gefundene FREIE Domains ($($seen.Count)):" -ForegroundColor Cyan
+        foreach ($k in ($seen.Keys | Select-Object -Last 50)) { Write-Host ("   ✅ {0,-28} ({1})" -f $k, $seen[$k]) -ForegroundColor Green }
+        return
+    }
+    if ($query) {
+        $hits = @(foreach ($lf in $logs) { foreach ($l in (Get-Content -Path $lf.FullName -Encoding UTF8 -ErrorAction SilentlyContinue)) { if ($l.ToLower().Contains($query) -and ($l -match "✅|❌|⚠|❓")) { "   [$($lf.Name)] $($l.Trim())" } } })
+        if ($hits.Count -eq 0) { Write-Host "ℹ️  Keine Treffer für '$query'."; return }
+        Write-Host "🔎 Treffer für '$query' ($($hits.Count)):" -ForegroundColor Cyan
+        $hits | Select-Object -First 30 | ForEach-Object { Write-Host $_ }; return
+    }
+    Write-Host "📜 DomQuery-Verlauf ($($logs.Count) Logs in $logDir):" -ForegroundColor Cyan
+    foreach ($lf in ($logs | Select-Object -First $limit)) {
+        $t = @(Get-Content -Path $lf.FullName -Encoding UTF8 -ErrorAction SilentlyContinue)
+        $cf = @($t | Where-Object { $_ -match "✅" -and $_ -match "FREI" }).Count
+        $cu = @($t | Where-Object { $_ -match "❌" -and $_ -match "BELEGT" }).Count
+        Write-Host ("   • {0,-44} ✅ {1} frei · ❌ {2} belegt" -f $lf.Name, $cf, $cu)
+    }
+}
+
 # 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
 function Invoke-domqtestCore {
         param([string]$TestDomain = "meinefirma")
@@ -1234,6 +1281,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-fav (watch)" { Invoke-domqfavCore "watch" }
     Invoke-SingleTest "domq-ui (Menü-Start & Beenden)" { "0" | domq-ui | Out-Null }
     Invoke-SingleTest "domq-version" { domq-version | Out-Null }
+    Invoke-SingleTest "domq-history" { Invoke-domqhistoryCore 5 }
     Invoke-SingleTest "domq-help" { Invoke-domqhelpCore }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
@@ -1334,6 +1382,7 @@ function domq-set     { Invoke-DomQRun ${function:Invoke-domqsetCore} $args "set
 function domq-info    { Invoke-DomQRun ${function:Invoke-domqinfoCore} $args "info" }
 function domq-social  { Invoke-DomQRun ${function:Invoke-domqsocialCore} $args "social" }
 function domq-ssl     { Invoke-DomQRun ${function:Invoke-domqsslCore} $args "ssl" }
+function domq-history { $prev = $script:DomQNested; $script:DomQNested = $true; try { & Invoke-domqhistoryCore @args } finally { $script:DomQNested = $prev }; Show-DomQFooter }
 function domq-typo    { Invoke-DomQRun ${function:Invoke-domqtypoCore} $args "typo" }
 function domq-whois   { Invoke-DomQRun ${function:Invoke-domqwhoisCore} $args "whois" }
 function domq-price   { Invoke-DomQRun ${function:Invoke-domqpriceCore} $args "price" }
@@ -1379,9 +1428,9 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-info,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-ssl,domq-test,domq-th,domq-typo,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-ssl,domq-test,domq-th,domq-typo,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
-  @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Belegt','-NoLog','-Raw','-Social','-Typo','-Full','-Limit','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
+  @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Belegt','-NoLog','-Free','-Raw','-Social','-Typo','-Full','-Limit','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }
 
 
