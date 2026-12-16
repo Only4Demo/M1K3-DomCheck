@@ -1180,6 +1180,10 @@ _domq_release_core() {
   fi
 
   echo "$ver" > "$proj/VERSION"
+  if [ -f "$proj/landingpage_domquery/index.html" ]; then
+    python3 -c 'import re,sys; p=sys.argv[1]; v=sys.argv[2]; t=open(p,encoding="utf-8").read(); t=re.sub(r"v\d+\.\d+\.\d+",v,t); open(p,"w",encoding="utf-8").write(t)' "$proj/landingpage_domquery/index.html" "$ver"
+    (cd "$proj" && /usr/bin/zip -rq "$HOME/Developer/landingpage_domquery.zip" landingpage_domquery -x "*.DS_Store")
+  fi
   python3 "$proj/build.py" || return 1
   (cd "$proj" && shasum -a 256 domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || sha256sum domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS)
   domq-update "$proj"
