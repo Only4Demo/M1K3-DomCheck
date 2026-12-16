@@ -72,21 +72,22 @@ domq-update
 | **9** | **`domq-file`** `<datei.txt> [--all] [--delay <sek>]`<br>Prüft Domain-Listen aus Textdateien inkl. Export | `domq-file ~/Desktop/ideen.txt --all` |
 | **10** | **`domq-gen`** `<länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]`<br>Generiert deutsche Kunstwörter oder Wortergänzungen & prüft sie | `domq-gen --word dom 10 de --check` |
 | **11** | **`domq-help`**<br>Zeigt die farbige Befehlsübersicht im Terminal | `domq-help` |
-| **12** | **`domq-info`** `<domain1[.de\|.tld]> [domain2 ...]`<br>Zeigt RDAP-Status, Zeitstempel und Nameserver an | `domq-info domquery.de denic.de` |
-| **13** | **`domq-price`** `[--dach\|--tech\|--biz\|--short\|--all] <tld\|domain>`<br>Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD) | `domq-price de com eu io ai` |
-| **14** | **`domq-release`** `<version> [nachricht]`<br>*(Entwicklungs-Mac)* Aktualisiert Version/Doku, pusht & archiviert | `domq-release v3.9.1 "Release-Notiz"` |
-| **15** | **`domq-rollback`** `[version]`<br>Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v3.9.1` |
-| **16** | **`domq-set`** `[--dach\|--tech\|--biz\|--short\|--all] <name1> [name2 ...]`<br>Prüft TLD-Sets (Standard, DACH, Tech, Business, Short, All = 35 TLDs) | `domq-set --dach meinefirma` |
-| **17** | **`domq-test`** `[basisname]`<br>Führt Selbsttest aller Befehle inkl. Fehler-Detailausgabe aus | `domq-test meinprojekt` |
-| **18** | **`domq-th`** `"<präfix>" "<suffix>" "<tld>" [--all] [--delay <sek>]`<br>Serienabfrage mit Fortschritt und Export nach `~/_/DomQuery` | `domq-th "{{a..z},{0..9}}" "th" "de"` |
-| **19** | **`domq-ui`**<br>Interaktives Terminal-Menü für Checks, Pitch-Reports & Watchlist | `domq-ui` |
-| **20** | **`domq-uninstall`** `[-Purge \| --purge]`<br>Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
-| **21** | **`domq-update`** `[/pfad \| --github \| -Github]`<br>Aktualisiert `~/.domquery/` vom NAS/lokal (mit automatischem GitHub-Fallback) | `domq-update` |
-| **22** | **`domq-version`**<br>Zeigt die installierte Toolkit-Version an | `domq-version` |
-| **23** | **`domq-whois`** `<domain1.tld> [domain2 ...] [--raw]`<br>Klassischer Port-43-WHOIS-Lookup (inkl. Registrar, DNSSEC & RDAP-Fallback) | `domq-whois domquery.de github.com` |
-| **24** | **`domq-typo`** `<domain1.tld> [domain2 ...] [--limit <n>]`<br>Prüft Typosquatting- & Phishing-Varianten (Dreher, Auslassungen, Tastatur-Nachbarn) | `domq-typo domquery.de --limit 25` |
-| **25** | **`domq-social`** `<name1\|@handle> [name2 ...]`<br>Prüft Social-Media-Handles auf GitHub, Instagram, X, TikTok, YouTube, Reddit & LinkedIn | `domq-social domquery @meinefirma` |
-| **26** | **`domq-ssl`** `<domain1.tld> [domain2 ...]`<br>Prüft HTTP->HTTPS Redirect-Kette, TLS-Protokoll/Cipher, CA-Aussteller, SANs & Zertifikats-Restlaufzeit | `domq-ssl domquery.de github.com` |
+| **12** | **`domq-history`** `[suchbegriff\|--free\|--open]`<br>Durchsucht lokale Protokolle (`~/_/DomQuery/`), listet freie Treffer (`--free`) & öffnet Log-Ordner | `domq-history --free` |
+| **13** | **`domq-info`** `<domain1[.de\|.tld]> [domain2 ...]`<br>Zeigt RDAP-Status, Zeitstempel und Nameserver an | `domq-info domquery.de denic.de` |
+| **14** | **`domq-price`** `[--dach\|--tech\|--biz\|--short\|--all] <tld\|domain>`<br>Vergleicht DE/EU-Marktpreise (EUR) und US-Richtwerte (USD) | `domq-price de com eu io ai` |
+| **15** | **`domq-release`** `<version> [nachricht]`<br>*(Entwicklungs-Mac)* Aktualisiert Version/Doku, pusht & archiviert | `domq-release v3.9.1 "Release-Notiz"` |
+| **16** | **`domq-rollback`** `[version]`<br>Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v3.9.1` |
+| **17** | **`domq-set`** `[--dach\|--tech\|--biz\|--short\|--all] <name1> [name2 ...]`<br>Prüft TLD-Sets (Standard, DACH, Tech, Business, Short, All = 35 TLDs) | `domq-set --dach meinefirma` |
+| **18** | **`domq-social`** `<name1\|@handle> [name2 ...]`<br>Prüft Social-Media-Handles auf GitHub, Instagram, X, TikTok, YouTube, Reddit & LinkedIn | `domq-social domquery @meinefirma` |
+| **19** | **`domq-ssl`** `<domain1.tld> [domain2 ...]`<br>Prüft HTTP->HTTPS Redirect-Kette, TLS-Protokoll/Cipher, CA-Aussteller, SANs & Zertifikats-Restlaufzeit | `domq-ssl domquery.de github.com` |
+| **20** | **`domq-test`** `[basisname]`<br>Führt Selbsttest aller Befehle inkl. Fehler-Detailausgabe aus | `domq-test meinprojekt` |
+| **21** | **`domq-th`** `"<präfix>" "<suffix>" "<tld>" [--all] [--delay <sek>]`<br>Serienabfrage mit Fortschritt und Export nach `~/_/DomQuery` | `domq-th "{{a..z},{0..9}}" "th" "de"` |
+| **22** | **`domq-typo`** `<domain1.tld> [domain2 ...] [--limit <n>]`<br>Prüft Typosquatting- & Phishing-Varianten (Dreher, Auslassungen, Tastatur-Nachbarn) | `domq-typo domquery.de --limit 25` |
+| **23** | **`domq-ui`**<br>Interaktives Terminal-Menü für Checks, Pitch-Reports & Watchlist | `domq-ui` |
+| **24** | **`domq-uninstall`** `[-Purge \| --purge]`<br>Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
+| **25** | **`domq-update`** `[/pfad \| --github \| -Github]`<br>Aktualisiert `~/.domquery/` vom NAS/lokal (mit automatischem GitHub-Fallback) | `domq-update` |
+| **26** | **`domq-version`**<br>Zeigt die installierte Toolkit-Version an | `domq-version` |
+| **27** | **`domq-whois`** `<domain1.tld> [domain2 ...] [--raw]`<br>Klassischer Port-43-WHOIS-Lookup (inkl. Registrar, DNSSEC & RDAP-Fallback) | `domq-whois domquery.de github.com` |
 
 **Globale Parameter & Auto-Protokollierung:** Alle Domain-Meldungen (`✅ FREI`, `❌ BELEGT`, `⚠️`, `❓`) werden automatisch in `~/_/DomQuery/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log` protokolliert. Mit **`--belegt`** (`-Belegt`) werden `BELEGT`-Meldungen nur in der Protokolldatei ausgeblendet (im Terminal bleiben alle Meldungen sichtbar), mit **`--nolog`** (`-NoLog`) wird die Datei-Protokollierung deaktiviert. Jeder Befehlsaufruf beginnt zudem mit einem optischen Prompt-Header (`▶ domq-...`) samt Trennlinie (ideal bei verketteten Befehlen) und endet – ebenso wie jede Logdatei – mit einem kompakten Vorbehalts- und Rechtshinweis auf diese Bestimmungen.
 
@@ -98,6 +99,11 @@ domq-update
 
 
 **⏱ Hinweis zu Watchlist, Scheduler & Register-Links:** Automatisierte Prüfungen (`domq-fav watch` / `schedule`) respektieren Registry-Rate-Limits und bieten **keine Reservierungs- oder Dropcatching-Garantie**. Recherchen über `domq-dpma` öffnen öffentliche Register-Links und ersetzen keine anwaltliche Ähnlichkeitsrecherche (Phonetik, Waren-/Dienstleistungsklassen). Auch HTML-Pitch-Reports (`domq-export html`) unterliegen der Transparenzpflicht gemäß **EU AI Act (Art. 50)**.
+
+### 📜 Protokoll- & Treffer-Auswertung in `domq-history` (ab v4.13.0)
+
+- **Alle freien Funde auf einen Blick (`--free`):** Extrahiert und dedupliziert sämtliche als `✅ FREI` gemeldeten Domains aus allen bisherigen Logdateien inkl. Fundzeitpunkt.
+- **Verlauf, Volltextsuche & Finder/Explorer (`--open`):** Zeigt die letzten Prüfungen mit Treffer-Statistik, durchsucht Logs nach Stichwörtern oder öffnet `~/_/DomQuery/` direkt im Dateimanager.
 
 ### 📱 Social-Media-Handle-Check in domq-social (ab v4.10.0)
 
