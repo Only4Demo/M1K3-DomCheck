@@ -1358,6 +1358,12 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-fav (add/list/del)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-fav add test-selfcheck-xyz.li --nolog && domq-fav list --nolog && domq-fav del test-selfcheck-xyz.li --nolog'
   _run_t "domq-dpma (meinefirma)" _domq_dpma_core meinefirma
   _run_t "domq-gen (--word dom 3)" _domq_gen_core --word dom 3
+  _run_t "domq-check (${base_name})" domq-check "${base_name}"
+  _run_t "domq-file (Temp-Liste)" bash -c 'tf=$(mktemp); printf "m1k3-selfcheck-xyz99.li\n" > "$tf"; source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-file "$tf" --nolog; rc=$?; rm -f "$tf" "$HOME/_/DomQuery"/verlauf_file_*_tmp.* "$HOME/_/DomQuery"/export_*_tmp.* 2>/dev/null; exit $rc'
+  _run_t "domq-export (html & md)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; out=$(domq-export html domq-de "${1:-meinefirma}.de"); f=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$f" ] && rm -f "$f"' _ "${base_name}"
+  _run_t "domq-fav (watch)" _domq_fav_core watch
+  _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'
+  _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && shasum -a 256 --ignore-missing -c SHA256SUMS >/dev/null 2>&1 || sha256sum --ignore-missing -c SHA256SUMS >/dev/null 2>&1)'
   _run_t "domq-help" _domq_help_core
 
   echo "" | tee -a "$testlog"

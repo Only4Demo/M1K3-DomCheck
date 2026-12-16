@@ -1077,6 +1077,22 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-fav (add/list/del)" { Invoke-domqfavCore "add" "test-selfcheck-xyz.li"; Invoke-domqfavCore "list"; Invoke-domqfavCore "del" "test-selfcheck-xyz.li" }
     Invoke-SingleTest "domq-dpma (meinefirma)" { Invoke-domqdpmaCore "meinefirma" }
     Invoke-SingleTest "domq-gen (-Word dom 3)" { Invoke-domqgenCore -Word "dom" -Count 3 }
+    Invoke-SingleTest "domq-check ($baseName)" { domq-check $baseName }
+    Invoke-SingleTest "domq-file (Temp-Liste)" {
+        $tf = [System.IO.Path]::GetTempFileName()
+        Set-Content -Path $tf -Value @("domquery.de", "beispiel.li") -Encoding UTF8
+        try { domq-file $tf -NoLog } finally { Remove-Item $tf -Force -ErrorAction SilentlyContinue }
+    }
+    Invoke-SingleTest "domq-export (html & md)" {
+        $out = domq-export html { Invoke-domqdeCore "$baseName.de" } 6>&1 | Out-String
+        if ($out -match 'Export gespeichert:\s*(.+)$') {
+            $ef = $Matches[1].Trim()
+            if (Test-Path $ef) { Remove-Item $ef -Force -ErrorAction SilentlyContinue }
+        }
+    }
+    Invoke-SingleTest "domq-fav (watch)" { Invoke-domqfavCore "watch" }
+    Invoke-SingleTest "domq-ui (Menü-Start & Beenden)" { "0" | domq-ui | Out-Null }
+    Invoke-SingleTest "domq-version" { domq-version | Out-Null }
     Invoke-SingleTest "domq-help" { Invoke-domqhelpCore }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
