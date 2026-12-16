@@ -1369,7 +1369,7 @@ local outdir="$HOME/_/DomQuery"
   echo "" | tee -a "$testlog"
   echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
   local tv="v2.9.2"; [[ -f "$HOME/.domquery/VERSION" ]] && tv="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
-  echo "🌐 M1K3-DomQuery ${tv} · Abfrageergebnisse unter Vorbehalt!" >> "$testlog"
+  echo "🌐 M1K3-DomQuery ${tv} · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" >> "$testlog"
   echo "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" >> "$testlog"
   _DOMQ_LAST_LOG="$testlog"
 }
@@ -1406,10 +1406,10 @@ _domq_footer() {
         printf "\033[0;90m📋 Protokoll-Vorschau (max. 20 Zeilen):\033[0m\n"
         head -n 20 "$_DOMQ_LAST_LOG"
         [ $(wc -l < "$_DOMQ_LAST_LOG") -gt 20 ] && printf "\033[0;90m... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)\033[0m\n"
-        printf "\033[0;90m📄 Protokoll: %s\n🌐 M1K3-DomQuery %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$_DOMQ_LAST_LOG" "$v"
+        printf "\033[0;90m📄 Protokoll: %s\n🌐 M1K3-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)\033[0m\n" "$_DOMQ_LAST_LOG" "$v"
         printf "\033[0;90m⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\033[0m\n"
     else
-        printf "\033[0;90m🌐 M1K3-DomQuery %s · Abfrageergebnisse unter Vorbehalt!\033[0m\n" "$v"
+        printf "\033[0;90m🌐 M1K3-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)\033[0m\n" "$v"
         printf "\033[0;90m⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\033[0m\n"
     fi
 }
@@ -1452,7 +1452,7 @@ _domq_run() {
     if [ "$no_log" = false ] && [ -s "$logfile" ]; then
         local v="v2.9.2"
         [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
-        printf "🌐 M1K3-DomQuery %s · Abfrageergebnisse unter Vorbehalt!\n" "$v" >> "$logfile"
+        printf "🌐 M1K3-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)\n" "$v" >> "$logfile"
         printf "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\n" >> "$logfile"
         _DOMQ_LAST_LOG="$logfile"
     fi
@@ -1461,24 +1461,24 @@ _domq_run() {
     return $rc
 }
 
-domq-de()      { _domq_run _domq_de_core "$@"; }
 domq-all()     { _domq_run _domq_all_core "$@"; }
-domq-set()     { _domq_run _domq_set_core "$@"; }
-domq-info()    { _domq_run _domq_info_core "$@"; }
-domq-whois()   { _domq_run _domq_whois_core "$@"; }
-domq-price()   { _domq_run _domq_price_core "$@"; }
-domq-dns()     { _domq_run _domq_dns_core "$@"; }
 domq-combo()   { _domq_run _domq_combo_core "$@"; }
-domq-th()      { _domq_run _domq_th_core "$@"; }
+domq-de()      { _domq_run _domq_de_core "$@"; }
+domq-dns()     { _domq_run _domq_dns_core "$@"; }
+domq-fav()     { _domq_run _domq_fav_core "$@"; }
 domq-file()    { _domq_run _domq_file_core "$@"; }
 domq-gen()     { _domq_run _domq_gen_core "$@"; }
-domq-fav()     { _domq_run _domq_fav_core "$@"; }
-domq-test()    { local rc=0; _DOMQ_LAST_LOG=""; _DOMQ_NESTED=1 _domq_test_core "$@" || rc=$?; _domq_footer; _DOMQ_LAST_LOG=""; return $rc; }
+domq-help()    { local rc=0; _DOMQ_NESTED=1 _domq_help_core "$@" || rc=$?; _domq_footer; return $rc; }
+domq-info()    { _domq_run _domq_info_core "$@"; }
+domq-price()   { _domq_run _domq_price_core "$@"; }
+domq-release() { local rc=0; _DOMQ_NESTED=1 _domq_release_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-rollback() { _domq_run _domq_rollback_core "$@"; }
+domq-set()     { _domq_run _domq_set_core "$@"; }
+domq-test()    { local rc=0; _DOMQ_LAST_LOG=""; _DOMQ_NESTED=1 _domq_test_core "$@" || rc=$?; _domq_footer; _DOMQ_LAST_LOG=""; return $rc; }
+domq-th()      { _domq_run _domq_th_core "$@"; }
 domq-uninstall() { _domq_uninstall_core "$@"; }
 domq-update()  { local rc=0; _DOMQ_NESTED=1 _domq_update_core "$@" || rc=$?; _domq_footer; return $rc; }
-domq-release() { local rc=0; _DOMQ_NESTED=1 _domq_release_core "$@" || rc=$?; _domq_footer; return $rc; }
-domq-help()    { local rc=0; _DOMQ_NESTED=1 _domq_help_core "$@" || rc=$?; _domq_footer; return $rc; }
+domq-whois()   { _domq_run _domq_whois_core "$@"; }
 
 
 domq-check() {

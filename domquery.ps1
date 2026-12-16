@@ -1096,7 +1096,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-help" { Invoke-domqhelpCore }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
-    Add-Content -Path $testLog -Value "🌐 M1K3-DomQuery $(Get-DomQVersion) · Abfrageergebnisse unter Vorbehalt!" -Encoding UTF8
+    Add-Content -Path $testLog -Value "🌐 M1K3-DomQuery $(Get-DomQVersion) · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -Encoding UTF8
     Add-Content -Path $testLog -Value "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -Encoding UTF8
     $script:DomQLastLog = $testLog
 }
@@ -1141,7 +1141,7 @@ function Show-DomQFooter {
         $allLines = Get-Content -Path $script:DomQLastLog -Encoding UTF8; $allLines | Select-Object -First 20 | ForEach-Object { Write-Host $_ }; if ($allLines.Count -gt 20) { Write-Host "... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)" -ForegroundColor DarkGray }
         Write-Host "📄 Protokoll: $($script:DomQLastLog)" -ForegroundColor DarkGray
     }
-    Write-Host "🌐 M1K3-DomQuery $v · Abfrageergebnisse unter Vorbehalt!" -ForegroundColor DarkGray
+    Write-Host "🌐 M1K3-DomQuery $v · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -ForegroundColor DarkGray
     Write-Host "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -ForegroundColor DarkGray
 }
 
@@ -1179,7 +1179,7 @@ function Invoke-DomQRun {
     } finally { $script:DomQNested = $prev }
     if ($wroteLog) {
         $v = Get-DomQVersion
-        Add-Content -Path $logFile -Value "🌐 M1K3-DomQuery $v · Abfrageergebnisse unter Vorbehalt!" -Encoding UTF8
+        Add-Content -Path $logFile -Value "🌐 M1K3-DomQuery $v · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -Encoding UTF8
         Add-Content -Path $logFile -Value "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -Encoding UTF8
         $script:DomQLastLog = $logFile
     }
