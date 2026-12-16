@@ -772,7 +772,8 @@ function Invoke-domqhelpCore {
         @("20. ", "domq-update", " [C:\Pfad | -Github]", "domq-update"),
         @("20. ", "domq-version", "", "domq-version"),
         @("21. ", "domq-typo", " <domain1.tld> [-Limit <n>]", "domq-typo domquery.de -Limit 15"),
-        @("22. ", "domq-whois", " <domain1.tld> [domain2 ...] [-Raw]", "domq-whois domquery.de github.com")
+        @("22. ", "domq-whois", " <domain1.tld> [domain2 ...] [-Raw]", "domq-whois domquery.de github.com/"),
+        @("23. ", "domq-social", " <name1|@handle> [name2 ...]", "domq-social domquery @meinefirma")
     )
     foreach ($it in $items) {
         Write-Host $it[0] -NoNewline
@@ -986,6 +987,29 @@ function Invoke-domqinfoCore {
 }
 
 
+function Invoke-domqsocialCore {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Names)
+    if (-not $Names -or $Names.Count -eq 0) { Write-Host "Verwendung: domq-social <name1|@handle|domain> [name2 ...]"; return }
+    $sIdx = 0
+    foreach ($rawN in $Names) {
+        if ($sIdx -gt 0) { Write-Host ("─" * 70) }; $sIdx++
+        $name = ($rawN.TrimStart("@").Split(".")[0]).ToLower().Trim()
+        if ([string]::IsNullOrWhiteSpace($name) -or ($name -notmatch "^[a-z0-9._-]+$")) { Write-Host "❓ $rawN -> Ungültiges Handle-Format"; continue }
+        Write-Host "📱 Social-Media-Handle-Check für @${name}:"
+        $freeC = 0; $usedC = 0; $warnC = 0
+        $targets = @(@("GitHub",("https://github.com/"+$name)),@("Instagram",("https://instagram.com/"+$name+"/")),@("X (Twitter)",("https://x.com/"+$name)),@("TikTok",("https://tiktok.com/@"+$name)),@("YouTube",("https://youtube.com/@"+$name)),@("Reddit",("https://reddit.com/user/"+$name)),@("LinkedIn",("https://linkedin.com/in/"+$name)))
+        foreach ($t in $targets) {
+            $pName = $t[0]; $u = $t[1]; $code = 0
+            try { $code = [int](Invoke-WebRequest -Uri $u -Method Get -MaximumRedirection 3 -TimeoutSec 6 -Headers @{"User-Agent"="Mozilla/5.0"} -UseBasicParsing -ErrorAction Stop).StatusCode } catch { if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode } }
+            $lbl = ("{0,-14}" -f ($pName + ":"))
+            if ($code -eq 404) { Write-Host "   ✅ $lbl @$name ist FREI (HTTP 404)" -ForegroundColor Green; $freeC++ }
+            elseif ($code -eq 200) { Write-Host "   ❌ $lbl @$name ist BELEGT ($u)" -ForegroundColor Red; $usedC++ }
+            else { Write-Host "   ⚠️  $lbl @$name -> Manuell prüfen (HTTP $code: $u)" -ForegroundColor Yellow; $warnC++ }
+        }
+        Write-Host "📊 Social-Fazit (@${name}): $freeC frei · $usedC belegt · $warnC manuell prüfen"
+    }
+}
+
 function Invoke-domqtypoCore {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
     $limit = 20; $domains = @()
@@ -1140,6 +1164,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-set (Standard-Set: $baseName)" { Invoke-domqsetCore $baseName }
     Invoke-SingleTest "domq-info ($baseName.de)" { Invoke-domqinfoCore "$baseName.de" }
     Invoke-SingleTest "domq-whois ($baseName.de)" { Invoke-domqwhoisCore "$baseName.de" }
+    Invoke-SingleTest "domq-social ($baseName)" { Invoke-domqsocialCore $baseName }
     Invoke-SingleTest "domq-price (de com ag)" { Invoke-domqpriceCore "de" "com" "ag" }
     Invoke-SingleTest "domq-dns ($baseName.de)" { Invoke-domqdnsCore "$baseName.de" }
     Invoke-SingleTest "domq-combo (m1k3,demo + test.li)" { Invoke-domqcomboCore "m1k3,demo" "test" "li" }
@@ -1262,6 +1287,7 @@ function domq-de      { Invoke-DomQRun ${function:Invoke-domqdeCore} $args "de" 
 function domq-all     { Invoke-DomQRun ${function:Invoke-domqallCore} $args "all" }
 function domq-set     { Invoke-DomQRun ${function:Invoke-domqsetCore} $args "set" }
 function domq-info    { Invoke-DomQRun ${function:Invoke-domqinfoCore} $args "info" }
+function domq-social  { Invoke-DomQRun ${function:Invoke-domqsocialCore} $args "social" }
 function domq-typo    { Invoke-DomQRun ${function:Invoke-domqtypoCore} $args "typo" }
 function domq-whois   { Invoke-DomQRun ${function:Invoke-domqwhoisCore} $args "whois" }
 function domq-price   { Invoke-DomQRun ${function:Invoke-domqpriceCore} $args "price" }
@@ -1326,10 +1352,10 @@ function domq-check {
       Write-Host ""
       Write-Host "Social-Handle-Check (@$base):" -ForegroundColor Cyan
       $targets = @(
-        @("GitHub", ("https://github.com/" + $base)),
-        @("Instagram", ("https://instagram.com/" + $base + "/")),
-        @("X", ("https://x.com/" + $base)),
-        @("LinkedIn", ("https://linkedin.com/in/" + $base))
+        @("GitHub", ("https://github.com//" + $base)),
+        @("Instagram", ("https://instagram.com//" + $base + "/")),
+        @("X", ("https://x.com//" + $base)),
+        @("LinkedIn", ("https://linkedin.com/in//in/" + $base))
       )
       foreach ($t in $targets) {
         $pName = $t[0]; $u = $t[1]; $code = 0
@@ -1350,7 +1376,7 @@ function domq-check {
     }
   } finally { $global:DomQSuppressLog = $false }
 }
-Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-info,domq-price,domq-release,domq-rollback,domq-set,domq-test,domq-th,domq-typo,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
+Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-info,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-test,domq-th,domq-typo,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
   @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Belegt','-NoLog','-Raw','-Social','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }
