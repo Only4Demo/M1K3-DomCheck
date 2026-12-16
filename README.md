@@ -62,7 +62,7 @@ domq-update
 | Nr. | Befehl & Funktion | Beispiel-Aufruf |
 | :--- | :--- | :--- |
 | **1** | **`domq-all`** `<domain1.tld> [domain2 ...]`<br>Prüft beliebige Endungen via RDAP & WHOIS | `domq-all meinefirma.com meinefirma.eu meinefirma.ai` |
-| **2** | **`domq-check`** `<name>`<br>All-in-One Schnell-Check für `.de`, DACH-Set, Preise, DNS & Marken | `domq-check meinefirma` |
+| **2** | **`domq-check`** `<name> [--social] [--typo] [--full]`<br>All-in-One Schnell-Check für DACH-Set, Preise, DNS, Marken, Social & Typosquatting | `domq-check meinefirma --full` |
 | **3** | **`domq-combo`** `"<w1,w2>" "<w3,w4>" "<tld>" [--all] [--delay <sek>]`<br>Kombiniert Wortlisten und prüft alle Varianten | `domq-combo "smart,cloud,pro" "app,hub,lab" "de"` |
 | **4** | **`domq-de`** `<name1[.de]> [name2 ...]`<br>Prüft `.de`-Domains via DENIC RDAP (inkl. `redemptionPeriod`-Auto-Fav) | `domq-de meinefirma beispiel.de` |
 | **5** | **`domq-dns`** `<domain1.tld> [domain2 ...]`<br>Prüft DNS-Records (`A`, `AAAA`, `MX`, `NS`) & SSL/TLS-Zertifikat | `domq-dns domquery.de` |
