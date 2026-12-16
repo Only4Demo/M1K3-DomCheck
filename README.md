@@ -67,7 +67,7 @@ domq-update
 | **4** | **`domq-de`** `<name1[.de]> [name2 ...]`<br>Prüft `.de`-Domains via DENIC RDAP (inkl. `redemptionPeriod`-Auto-Fav) | `domq-de meinefirma beispiel.de` |
 | **5** | **`domq-dns`** `<domain1.tld> [domain2 ...]`<br>Prüft DNS-Records (`A`, `AAAA`, `MX`, `NS`) & SSL/TLS-Zertifikat | `domq-dns domquery.de` |
 | **6** | **`domq-dpma`** `<marke1> [marke2 ...] [--open]`<br>Marken- & Registerrecherche für DPMA (DE), EUIPO (EU), WIPO (Int.) & Handelsregister | `domq-dpma meinefirma --all --open` |
-| **7** | **`domq-export`** `<csv\|json\|md\|html> <domq-befehl ...>`<br>Speichert Prüfergebnisse als CSV, JSON, Markdown oder HTML-Pitch-Report nach `~/_/DomQuery` | `domq-export html domq-set meinefirma` |
+| **7** | **`domq-export`** `<csv\|json\|md\|html> <domq-befehl ...>`<br>Speichert Prüfergebnisse als CSV, JSON, Markdown oder interaktiven HTML-Pitch-Report (inkl. Frei/Belegt-Filter) nach `~/_/DomQuery` | `domq-export html domq-set meinefirma` |
 | **8** | **`domq-fav`** `<add\|list\|check\|watch\|schedule\|unschedule\|del\|clear> [domain ...]`<br>Verwaltet & prüft deine dauerhafte Domain-Merkliste (`favorites.txt`) | `domq-fav add wunschname.de && domq-fav check` |
 | **9** | **`domq-file`** `<datei.txt> [--all] [--delay <sek>]`<br>Prüft Domain-Listen aus Textdateien inkl. Export | `domq-file ~/Desktop/ideen.txt --all` |
 | **10** | **`domq-gen`** `<länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]`<br>Generiert deutsche Kunstwörter oder Wortergänzungen & prüft sie | `domq-gen --word dom 10 de --check` |
