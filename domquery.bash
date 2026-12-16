@@ -883,7 +883,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ M1K3-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-social domq-ssl domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-social domq-ssl domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -919,7 +919,7 @@ _domq_help_core() {
     Beispiel:  ${y}domq-ui${r}
 22. ${c}domq-typo${r} <domain1.tld> [--limit <n>]
     Beispiel:  ${y}domq-typo domquery.de --limit 15${r}
-23. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n24. ${c}domq-social${r} <name1|@handle> [name2 ...]\n    Beispiel:  ${y}domq-social domquery @meinefirma${r}\n25. ${c}domq-ssl${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domq-ssl domquery.de github.com${r}\n"
+23. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n24. ${c}domq-social${r} <name1|@handle> [name2 ...]\n    Beispiel:  ${y}domq-social domquery @meinefirma${r}\n25. ${c}domq-ssl${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domq-ssl domquery.de github.com${r}\n26. ${c}domq-history${r} [suchbegriff|--free|--open]\n    Beispiel:  ${y}domq-history --free${r}\n"
   echo "======================================================================"
   printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht.${r}\n"
 }
@@ -1501,6 +1501,51 @@ for w in seen: print(w)
   [ "$found" -gt 0 ] && echo "💾 Gespeichert unter: ${outfile}"
 }
 
+# 11f. Verlauf & Treffer-Auswertung (domq-history)
+_domq_history_core() {
+  local log_dir="$HOME/_/DomQuery" mode="list" query="" limit=15
+  [[ ! -d "$log_dir" ]] && { echo "ℹ️  Kein Protokoll-Ordner ($log_dir)."; return 0; }
+  for arg in "$@"; do
+    case "$arg" in
+      --free|-free) mode="free" ;;
+      --open|-open) mode="open" ;;
+      [0-9]*) limit="$arg" ;;
+      *) query="$arg" ;;
+    esac
+  done
+  if [[ "$mode" == "open" ]]; then
+    command -v open >/dev/null 2>&1 && open "$log_dir" || xdg-open "$log_dir" >/dev/null 2>&1 &
+    echo "📂 Protokoll-Ordner geöffnet: $log_dir"; return 0
+  fi
+  python3 - "$log_dir" "$mode" "$query" "$limit" << 'EOF'
+import sys, re
+from pathlib import Path
+ld, mode, q, lim = Path(sys.argv[1]), sys.argv[2], sys.argv[3].lower(), int(sys.argv[4])
+logs = sorted(ld.glob("verlauf_*.log"), key=lambda x: x.stat().st_mtime, reverse=True)
+if mode == "free":
+    seen = {}
+    for lf in reversed(logs):
+        dt = (re.search(r"(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})", lf.name) or [0,""])[1].replace("_"," ")
+        for l in lf.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if "✅" in l and "FREI" in l:
+                m = re.search(r"([a-z0-9äöüß-]+\.[a-z0-9.-]{2,})", l.lower())
+                if m and (not q or q in m.group(1)): seen[m.group(1)] = dt
+    print(f"💎 Gefundene FREIE Domains ({len(seen)}):" if seen else "ℹ️  Keine freien Domains gefunden.")
+    for d, t in list(seen.items())[-50:]: print(f"   ✅ {d:<28} ({t})")
+elif q:
+    hits = [f"   [{lf.name}] {l.strip()}" for lf in logs for l in lf.read_text(encoding="utf-8", errors="ignore").splitlines() if q in l.lower() and any(x in l for x in ("✅","❌","⚠","❓"))]
+    print(f"🔎 Treffer für '{q}' ({len(hits)}):" if hits else f"ℹ️  Keine Treffer für '{q}'.")
+    for h in hits[:30]: print(h)
+else:
+    print(f"📜 DomQuery-Verlauf ({len(logs)} Logs in {ld}):")
+    for lf in logs[:lim]:
+        t = lf.read_text(encoding="utf-8", errors="ignore").splitlines()
+        cf = sum(1 for l in t if "✅" in l and "FREI" in l)
+        cu = sum(1 for l in t if "❌" in l and "BELEGT" in l)
+        print(f"   • {lf.name:<44} ✅ {cf} frei · ❌ {cu} belegt")
+EOF
+}
+
 # 10. Automatisierter Selbsttest über alle Befehle (domq-test [basisname])
 _domq_test_core() {
     local base_name="${1:-meinefirma}"
@@ -1550,6 +1595,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-fav (watch)" _domq_fav_core watch
   _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
+  _run_t "domq-history" _domq_history_core 5
   _run_t "domq-help" _domq_help_core
 
   echo "" | tee -a "$testlog"
@@ -1689,6 +1735,7 @@ domq-uninstall() { _domq_uninstall_core "$@"; }
 domq-update()  { local rc=0; _DOMQ_NESTED=1 _domq_update_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-social()  { _domq_run _domq_social_core "$@"; }
 domq-ssl()     { _domq_run _domq_ssl_core "$@"; }
+domq-history() { local rc=0; _DOMQ_NESTED=1 _domq_history_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-typo()    { _domq_run _domq_typo_core "$@"; }
 domq-whois()   { _domq_run _domq_whois_core "$@"; }
 
@@ -1763,19 +1810,19 @@ domq-ui() {
 if [[ -n "${ZSH_VERSION:-}" ]]; then
   _domq_zsh_complete() {
     local -a cmds flags
-    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
-    flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --limit --raw --social --typo --full --word --real --check --github --purge)
+    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
+    flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --free --limit --raw --social --typo --full --word --real --check --github --purge)
     if (( CURRENT == 2 )); then
       compadd -a cmds
     else
       compadd -a flags
     fi
   }
-  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
-    COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --limit --raw --word --real --check --github --purge" -- "$cur"))
+    COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --free --limit --raw --word --real --check --github --purge" -- "$cur"))
   }
-  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
