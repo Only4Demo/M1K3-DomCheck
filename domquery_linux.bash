@@ -326,7 +326,7 @@ _domq_file_core() {
   [[ "$2" == "--all" ]] && show_all=true
   [ ! -f "$infile" ] && [ -f "$HOME/_/DomQuery/$infile" ] && infile="$HOME/_/DomQuery/$infile"
   [ ! -f "$infile" ] && echo "❌ Datei nicht gefunden: ${infile}" && return 1
-  local domains=()
+  local domains=() ssl_audit=0
   local raw_lines=0 dups=0
   while IFS= read -r line || [ -n "$line" ]; do
     ((raw_lines++))
@@ -502,6 +502,7 @@ PYEOF
 }
 
 _domq_dns_core() {
+  local audit_mode=0
     if [[ $# -eq 0 ]]; then echo "Verwendung: domq-dns <domain1.tld> [domain2 ...]"; return 1; fi
     for d in "$@"; do
         local dom=$(echo "$d" | tr '[:upper:]' '[:lower:]' | sed -E 's|^https?://||; s|/.*$||' | xargs)
@@ -1336,7 +1337,7 @@ if ns: print("   Nameserver:  ", ", ".join(ns))
 # 11d. Social-Media-Handle-Check (domq-social)
 # 11e. SSL-Zertifikats- & Redirect-Inspektor (domq-ssl)
 _domq_ssl_core() {
-  [ $# -eq 0 ] && { echo "Verwendung: domq-ssl <domain1.tld> [domain2 ...]"; return 1; }
+  [ $# -eq 0 ] && { echo "Verwendung: domq-ssl [--audit] <domain1.tld> [domain2 ...]"; return 1; }
   local raw_d d http_info http_code final_url hops rest s_out tls_ver cipher cert_info issuer subject enddate san_list days_left
   for raw_d in "$@"; do
     [[ "$raw_d" == --* ]] && continue
@@ -1657,6 +1658,7 @@ EOF
 
 # 11g. Namens- & Wettbewerbs-Matrix (domq-matrix)
 _domq_matrix_core() {
+  local sort_mode=""
   local tlds_raw="de,com,eu,io,ai" check_social=0
   local names=()
   while [ $# -gt 0 ]; do
@@ -1844,6 +1846,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-matrix (${base_name} & demo)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de,com
   _run_t "domq-stats" _domq_stats_core
   _run_t "domq-dns (--audit)" _domq_dns_core --audit ${base_name}.de
+  _run_t "domq-ssl (--audit)" _domq_ssl_core --audit ${base_name}.de
   _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
   _run_t "domq-matrix (--sort score)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de --sort score
   _run_t "domq-help" _domq_help_core
@@ -1984,7 +1987,80 @@ domq-th()      { _domq_run _domq_th_core "$@"; }
 domq-uninstall() { _domq_uninstall_core "$@"; }
 domq-update()  { local rc=0; _DOMQ_NESTED=1 _domq_update_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-social()  { _domq_run _domq_social_core "$@"; }
-domq-ssl()     { _domq_run _domq_ssl_core "$@"; }
+_domq_ssl_audit_block() {
+  local host="$1"
+  python3 - "$host" << 'PYEOF'
+import ssl, socket, urllib.request, sys
+from datetime import datetime, timezone
+
+host = sys.argv[1]
+pts, notes = 0, []
+
+try:
+    req = urllib.request.Request(f"http://{host}", headers={"User-Agent": "DomQuery/4.18"})
+    class NoRedir(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl): return None
+    try:
+        urllib.request.build_opener(NoRedir).open(req, timeout=5)
+        notes.append("⚠ HTTP leitet nicht auf HTTPS um (+0/15)")
+    except urllib.error.HTTPError as e:
+        if e.code in (301, 302, 307, 308) and e.headers.get("Location", "").startswith("https://"):
+            pts += 15; notes.append("✅ HTTP->HTTPS Redirect aktiv (+15)")
+        else:
+            notes.append("⚠ Kein HTTPS-Redirect (+0/15)")
+except Exception:
+    pts += 5; notes.append("ℹ️ HTTP Port 80 nicht erreichbar (+5)")
+
+try:
+    ctx = ssl.create_default_context()
+    with socket.create_connection((host, 443), timeout=6) as sock:
+        with ctx.wrap_socket(sock, server_hostname=host) as ssock:
+            proto = ssock.version() or ""
+            cert = ssock.getpeercert()
+            if proto == "TLSv1.3":
+                pts += 25; notes.append("✅ TLS 1.3 aktiv (+25)")
+            elif proto == "TLSv1.2":
+                pts += 18; notes.append("✅ TLS 1.2 aktiv (+18/25)")
+            else:
+                notes.append(f"❌ Veraltetes Protokoll {proto} (+0/25)")
+            exp = datetime.strptime(cert["notAfter"], "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
+            days = (exp - datetime.now(timezone.utc)).days
+            if days >= 30:
+                pts += 15; notes.append(f"✅ Zertifikat gültig ({days} Tage) (+15)")
+            elif days >= 7:
+                pts += 8; notes.append(f"⚠ Zertifikat läuft bald ab ({days} Tage) (+8/15)")
+            else:
+                notes.append(f"❌ Zertifikat kritisch ({days} Tage) (+0/15)")
+except Exception as e:
+    print(f"  ❌ TLS-Audit fehlgeschlagen: {e}"); sys.exit(0)
+
+try:
+    req = urllib.request.Request(f"https://{host}", headers={"User-Agent": "DomQuery/4.18"})
+    with urllib.request.urlopen(req, timeout=6) as resp:
+        h = {k.lower(): v for k, v in resp.headers.items()}
+        for key, w, label in [
+            ("strict-transport-security", 15, "HSTS"),
+            ("content-security-policy", 10, "CSP"),
+            ("x-frame-options", 5, "X-Frame-Options"),
+            ("x-content-type-options", 5, "X-Content-Type-Options"),
+            ("referrer-policy", 5, "Referrer-Policy"),
+            ("permissions-policy", 5, "Permissions-Policy"),
+        ]:
+            if key in h:
+                pts += w; notes.append(f"✅ {label} gesetzt (+{w})")
+            else:
+                notes.append(f"⚠ {label} fehlt (+0/{w})")
+except Exception:
+    notes.append("⚠ HTTPS-Header nicht abrufbar")
+
+grade = "A+" if pts >= 95 else "A" if pts >= 85 else "B" if pts >= 70 else "C" if pts >= 55 else "D" if pts >= 40 else "F"
+print(f"  🛡️  SSL/TLS-Audit-Score: {grade} ({pts}/100 Punkte)")
+for n in notes:
+    print(f"     {n}")
+PYEOF
+}
+
+domq-ssl()     { _domq_run _domq_ssl_core "$@"; if [[ " $* " == *" --audit "* ]]; then for _d in "$@"; do [[ "$_d" == -* ]] || _domq_ssl_audit_block "$_d"; done; fi; }
 domq-history() { local rc=0; _DOMQ_NESTED=1 _domq_history_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-matrix()  { _domq_run _domq_matrix_core "$@"; }
 domq-stats()   { local rc=0; _DOMQ_NESTED=1 _domq_stats_core "$@" || rc=$?; _domq_footer; return $rc; }

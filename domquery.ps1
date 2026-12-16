@@ -1263,7 +1263,7 @@ function Invoke-domqmatrixCore {
         $socFree = -1
         if ($checkSocial) {
             $socFree = 0
-            foreach ($u in @("https://github.com$clean","https://instagram.com$clean/","https://x.com$clean","https://tiktok.com@$clean","https://youtube.com@$clean","https://reddit.com$clean","https://linkedin.com$clean")) {
+            foreach ($u in @("https://github.com","https://instagram.com","https://x.com","https://tiktok.com","https://youtube.com","https://reddit.com$clean","https://linkedin.com$clean")) {
                 try { $null = Invoke-WebRequest -Uri $u -Method Head -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop } catch { if ($_.Exception.Response.StatusCode.value__ -eq 404) { $socFree++ } }
             }
         }
