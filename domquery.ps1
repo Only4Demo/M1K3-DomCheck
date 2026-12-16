@@ -1049,8 +1049,8 @@ function Show-DomQFooter {
 }
 
 function Invoke-DomQRun {
-    $script:DomQLastCmd = $args[2]
     param([scriptblock]$Target, [object[]]$CallArgs, [string]$CmdTag = "cmd")
+    $script:DomQLastCmd = $CmdTag
     if ($script:DomQNested) { & $Target @CallArgs; return }
     $script:DomQLastLog = ""; $noLog = $false; $hideBelegtFile = $false; $cleanArgs = @()
     foreach ($a in $CallArgs) {
