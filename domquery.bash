@@ -883,7 +883,7 @@ _domq_uninstall_core() {
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
     echo "✅ M1K3-DomQuery wurde vollständig entfernt."
   fi
-  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-social domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
+  for _fn in domq-all domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-social domq-ssl domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
   done
 }
@@ -919,7 +919,7 @@ _domq_help_core() {
     Beispiel:  ${y}domq-ui${r}
 22. ${c}domq-typo${r} <domain1.tld> [--limit <n>]
     Beispiel:  ${y}domq-typo domquery.de --limit 15${r}
-23. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n24. ${c}domq-social${r} <name1|@handle> [name2 ...]\n    Beispiel:  ${y}domq-social domquery @meinefirma${r}\n"
+23. ${c}domq-whois${r} <domain1.tld> [domain2 ...] [--raw]\n    Beispiel:  ${y}domq-whois domquery.de github.com${r}\n24. ${c}domq-social${r} <name1|@handle> [name2 ...]\n    Beispiel:  ${y}domq-social domquery @meinefirma${r}\n25. ${c}domq-ssl${r} <domain1.tld> [domain2 ...]\n    Beispiel:  ${y}domq-ssl domquery.de github.com${r}\n"
   echo "======================================================================"
   printf "${y}⚠️  AI GENERATED – Verwende Code mit Vorsicht.${r}\n"
 }
@@ -1247,6 +1247,74 @@ if ns: print("   Nameserver:  ", ", ".join(ns))
 
 
 # 11d. Social-Media-Handle-Check (domq-social)
+# 11e. SSL-Zertifikats- & Redirect-Inspektor (domq-ssl)
+_domq_ssl_core() {
+  [ $# -eq 0 ] && { echo "Verwendung: domq-ssl <domain1.tld> [domain2 ...]"; return 1; }
+  local raw_d d http_info http_code final_url hops rest s_out tls_ver cipher cert_info issuer subject enddate san_list days_left
+  for raw_d in "$@"; do
+    [[ "$raw_d" == --* ]] && continue
+    d=$(printf "%s" "$raw_d" | sed -E "s|^https?://||; s|/.*$||; s|:[0-9]+$||" | tr "[:upper:]" "[:lower:]")
+    [ -z "$d" ] && continue
+    echo -e "🔒 ${C_BOLD}SSL- & Redirect-Inspektor für ${d}:${C_RESET}"
+
+    http_info=$(curl -sS -o /dev/null -L --max-redirs 5 --max-time 6 -A "Mozilla/5.0" -w "%{http_code}|%{url_effective}|%{num_redirects}" "http://${d}" 2>/dev/null)
+    http_code="${http_info%%|*}"
+    rest="${http_info#*|}"
+    final_url="${rest%%|*}"
+    hops="${rest##*|}"
+    if [[ -n "$http_code" && "$http_code" != "000" ]]; then
+      if [[ "$final_url" == https://* ]]; then
+        echo -e "   ✅ HTTP-Redirect:  http://${d} -> ${final_url} (HTTP ${http_code}, ${hops} Hop(s))"
+      else
+        echo -e "   ⚠️  HTTP-Redirect:  Bleibt unverschlüsselt auf ${final_url} (HTTP ${http_code})"
+      fi
+    else
+      echo -e "   ℹ️  HTTP-Port 80:   Nicht erreichbar / blockiert (HTTPS wird direkt geprüft)"
+    fi
+
+    if ! command -v openssl >/dev/null 2>&1; then
+      echo -e "   ⚠️  openssl nicht installiert – Zertifikatsdetails übersprungen."
+      continue
+    fi
+    s_out=$(printf "" | openssl s_client -servername "$d" -connect "${d}:443" 2>/dev/null)
+    if [[ -z "$s_out" ]] || ! printf "%s\n" "$s_out" | command grep -q "BEGIN CERTIFICATE"; then
+      echo -e "   ❌ TLS-Verbindung: Kein gültiges SSL/TLS-Zertifikat auf ${d}:443 erreichbar"
+      continue
+    fi
+
+    tls_ver=$(printf "%s\n" "$s_out" | sed -n "s/^[[:space:]]*Protocol[[:space:]]*:[[:space:]]*//p" | head -n1)
+    cipher=$(printf "%s\n" "$s_out" | sed -n "s/^[[:space:]]*Cipher[[:space:]]*:[[:space:]]*//p" | head -n1)
+    [[ -z "$tls_ver" ]] && tls_ver=$(printf "%s\n" "$s_out" | sed -nE "s/.*(TLSv1\.[0-3]).*/\1/p" | head -n1)
+    [[ -z "$cipher" ]] && cipher=$(printf "%s\n" "$s_out" | sed -nE "s/^New, TLSv[^,]+, Cipher is ([^[:space:]]+).*/\1/p" | head -n1)
+
+    cert_info=$(printf "%s\n" "$s_out" | openssl x509 -noout -issuer -subject -enddate -ext subjectAltName 2>/dev/null)
+    issuer=$(printf "%s\n" "$cert_info" | sed -n "s/^issuer=//p" | sed -E "s/^.*O[[:space:]]*=[[:space:]]*([^,/]+).*$/\1/")
+    subject=$(printf "%s\n" "$cert_info" | sed -n "s/^subject=//p" | sed -E "s/^.*CN[[:space:]]*=[[:space:]]*([^,/]+).*$/\1/")
+    enddate=$(printf "%s\n" "$cert_info" | sed -n "s/^notAfter=//p")
+    san_list=$(printf "%s\n" "$cert_info" | command grep "DNS:" | sed "s/^[[:space:]]*//; s/DNS://g" | head -n1)
+
+    if [[ -n "$enddate" ]] && command -v python3 >/dev/null 2>&1; then
+      days_left=$(python3 -c "import datetime; dt=datetime.datetime.strptime('$enddate', '%b %d %H:%M:%S %Y %Z'); print((dt - datetime.datetime.utcnow()).days)" 2>/dev/null)
+    fi
+
+    echo -e "   🔐 TLS-Protokoll:  ${tls_ver:-unbekannt} (Cipher: ${cipher:-unbekannt})"
+    echo -e "   🏢 Aussteller/CA:  ${issuer:-unbekannt} (CN: ${subject:-$d})"
+    if [[ -n "$days_left" ]]; then
+      if [[ "$days_left" -lt 0 ]]; then
+        echo -e "   ❌ Gültigkeit:     ABGELAUFEN seit $((-days_left)) Tagen (${enddate})"
+      elif [[ "$days_left" -lt 30 ]]; then
+        echo -e "   ⚠️  Gültigkeit:     Noch ${days_left} Tage gültig (läuft bald ab: ${enddate})"
+      else
+        echo -e "   ✅ Gültigkeit:     Noch ${days_left} Tage gültig (bis ${enddate})"
+      fi
+    elif [[ -n "$enddate" ]]; then
+      echo -e "   ✅ Gültig bis:     ${enddate}"
+    fi
+    [[ -n "$san_list" ]] && echo -e "   📋 SAN-Domains:    ${san_list}"
+  done
+  return 0
+}
+
 _domq_social_core() {
   [ $# -eq 0 ] && { echo "Verwendung: domq-social <name1|@handle|domain> [name2 ...]"; return 1; }
   local _s_idx=0
@@ -1467,6 +1535,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-info (${base_name}.de)" _domq_info_core ${base_name}.de
   _run_t "domq-whois (${base_name}.de)" _domq_whois_core ${base_name}.de
   _run_t "domq-social (${base_name})" _domq_social_core ${base_name}
+  _run_t "domq-ssl (${base_name}.de)" _domq_ssl_core ${base_name}.de
   _run_t "domq-price (de com ag)" _domq_price_core de com ag
   _run_t "domq-dns (${base_name}.de)" _domq_dns_core ${base_name}.de
   _run_t "domq-combo (m1k3,demo + test.li)" _domq_combo_core "m1k3,demo" "test" "li"
@@ -1619,6 +1688,7 @@ domq-th()      { _domq_run _domq_th_core "$@"; }
 domq-uninstall() { _domq_uninstall_core "$@"; }
 domq-update()  { local rc=0; _DOMQ_NESTED=1 _domq_update_core "$@" || rc=$?; _domq_footer; return $rc; }
 domq-social()  { _domq_run _domq_social_core "$@"; }
+domq-ssl()     { _domq_run _domq_ssl_core "$@"; }
 domq-typo()    { _domq_run _domq_typo_core "$@"; }
 domq-whois()   { _domq_run _domq_whois_core "$@"; }
 
@@ -1693,7 +1763,7 @@ domq-ui() {
 if [[ -n "${ZSH_VERSION:-}" ]]; then
   _domq_zsh_complete() {
     local -a cmds flags
-    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-social domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
+    cmds=(domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
     flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --limit --raw --social --typo --full --word --real --check --github --purge)
     if (( CURRENT == 2 )); then
       compadd -a cmds
@@ -1701,11 +1771,11 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       compadd -a flags
     fi
   }
-  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-social domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --limit --raw --word --real --check --github --purge" -- "$cur"))
   }
-  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-social domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-info domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
