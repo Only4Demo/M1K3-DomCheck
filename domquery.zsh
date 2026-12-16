@@ -1453,17 +1453,17 @@ domq-check() {
 domq-ui() {
   while true; do
     echo ""
-    echo "╔══════════════════════════════════════════════════════════════════╗"
-    echo "║  🌐 M1K3-DomQuery – Interaktives Menü (domq-ui)                  ║"
-    echo "╠══════════════════════════════════════════════════════════════════╣"
-    echo "║  1) 🔎 All-in-One Schnell-Check (domq-check)                     ║"
-    echo "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set --dach)          ║"
-    echo "║  3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)               ║"
-    echo "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)            ║"
-    echo "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)                    ║"
-    echo "║  6) ⚖️  Marken- & Register-Check (domq-dpma --all)               ║"
-    echo "║  0) 🚪 Beenden                                                   ║"
-    echo "╚══════════════════════════════════════════════════════════════════╝"
+    echo "╔══════════════════════════════════════════════════════════════════"
+    echo "║  🌐 M1K3-DomQuery – Interaktives Menü (domq-ui)"
+    echo "╠══════════════════════════════════════════════════════════════════"
+    echo "║  1) 🔎 All-in-One Schnell-Check (domq-check)"
+    echo "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set --dach)"
+    echo "║  3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)"
+    echo "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)"
+    echo "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)"
+    echo "║  6) ⚖️  Marken- & Register-Check (domq-dpma --all)"
+    echo "║  0) 🚪 Beenden"
+    echo "╚══════════════════════════════════════════════════════════════════"
     printf "Auswahl [0-6]: "
     read -r choice
     case "$choice" in

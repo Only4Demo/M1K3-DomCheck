@@ -283,7 +283,7 @@ _domq_th_core() {
     elif [[ "$result" == *"⚠️"* || "$result" == *"❓"* || "$show_all" = true ]]; then
       printf "\r\033[K%s\n" "$result"
     fi
-    [ "$count" -gt 5 ] && sleep 0.6
+    [ "$count" -gt 5 ] && sleep "${delay_sec:-0.6}"
   done
   printf "\r\033[K"
   echo "🏁 Fertig (${count} geprüft). ${found} freie Domain(s) gefunden."
@@ -336,7 +336,7 @@ _domq_file_core() {
     elif [[ "$result" == *"⚠️"* || "$result" == *"❓"* || "$show_all" = true ]]; then
       printf "\r\033[K%s\n" "$result"
     fi
-    [ "$count" -gt 5 ] && sleep 0.6
+    [ "$count" -gt 5 ] && sleep "${delay_sec:-0.6}"
   done
   printf "\r\033[K"
   echo "🏁 Fertig (${count} geprüft). ${found} freie Domain(s) gefunden."
@@ -847,6 +847,7 @@ _domq_help_core() {
   [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
   printf "${b}🌐 M1K3-DomQuery (${v}) – BEFEHLE (AI GENERATED)${r}\n"
   echo "======================================================================"
+  printf " 0. ${c}domq-check${r} <name> (Schnell-Check .de + DACH + Info)\n    Beispiel:  ${y}domq-check meinefirma${r}\n"
   printf " 1. ${c}domq-all${r} <domain1.tld> [domain2.tld ...]\n    Beispiel:  ${y}domq-all meinefirma.com meinefirma.eu meinefirma.ai${r}\n"
   printf " 2. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domq-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"${r}\n"
   printf " 3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n    Beispiel:  ${y}domq-de meinefirma beispiel.de${r}\n"
@@ -989,7 +990,7 @@ for x in sorted(sel): print(x)
     elif [[ "$result" == *"⚠️"* || "$result" == *"❓"* || "$show_all" = true ]]; then printf "
 [K%s
 " "$result"; fi
-    [ "$actual" -gt 5 ] && sleep 0.6
+    [ "$actual" -gt 5 ] && sleep "${delay_sec:-0.6}"
   done
   printf "
 [K"
@@ -1085,12 +1086,12 @@ _domq_release_core() {
   fi
 
   echo "$ver" > "$proj/VERSION"
+  (cd "$proj" && shasum -a 256 domquery.bash domquery.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || sha256sum domquery.bash domquery.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS)
   domq-update "$proj"
 
   echo "🐙 Pushe Release $ver zu GitHub..."
   (
     cd "$proj" || exit 1
-    (cd "$proj_dir" && shasum -a 256 domquery.zsh domquery.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || true)
     git add -A
     git commit -m "$ver: $msg" || true
     git tag -f "$ver"
@@ -1267,7 +1268,7 @@ for w in seen: print(w)
     elif [[ "$res" == *"⚠️"* || "$res" == *"❓"* || "$show_all" = true ]]; then
       printf "\r\033[K%s\n" "$res"
     fi
-    [ "$count" -gt 5 ] && sleep 0.6
+    [ "$count" -gt 5 ] && sleep "${delay_sec:-0.6}"
   done
   printf "\r\033[K"
   echo "🏁 Fertig (${count} geprüft). ${found} freie Domain(s) gefunden."
@@ -1452,17 +1453,17 @@ domq-check() {
 domq-ui() {
   while true; do
     echo ""
-    echo "╔══════════════════════════════════════════════════════════════════╗"
-    echo "║  🌐 M1K3-DomQuery – Interaktives Menü (domq-ui)                  ║"
-    echo "╠══════════════════════════════════════════════════════════════════╣"
-    echo "║  1) 🔎 All-in-One Schnell-Check (domq-check)                     ║"
-    echo "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set --dach)          ║"
-    echo "║  3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)               ║"
-    echo "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)            ║"
-    echo "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)                    ║"
-    echo "║  6) ⚖️  Marken- & Register-Check (domq-dpma --all)               ║"
-    echo "║  0) 🚪 Beenden                                                   ║"
-    echo "╚══════════════════════════════════════════════════════════════════╝"
+    echo "╔══════════════════════════════════════════════════════════════════"
+    echo "║  🌐 M1K3-DomQuery – Interaktives Menü (domq-ui)"
+    echo "╠══════════════════════════════════════════════════════════════════"
+    echo "║  1) 🔎 All-in-One Schnell-Check (domq-check)"
+    echo "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set --dach)"
+    echo "║  3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)"
+    echo "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)"
+    echo "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)"
+    echo "║  6) ⚖️  Marken- & Register-Check (domq-dpma --all)"
+    echo "║  0) 🚪 Beenden"
+    echo "╚══════════════════════════════════════════════════════════════════"
     printf "Auswahl [0-6]: "
     read -r choice
     case "$choice" in

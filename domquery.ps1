@@ -1163,17 +1163,17 @@ function domq-release {
 function domq-ui {
     while ($true) {
         Write-Host ""
-        Write-Host "╔══════════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-        Write-Host "║  🌐 M1K3-DomQuery – Interaktives Menü (domq-ui)                  ║" -ForegroundColor Cyan
-        Write-Host "╠══════════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
-        Write-Host "║  1) 🔎 All-in-One Schnell-Check (domq-check)                     ║"
-        Write-Host "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set -Dach)           ║"
-        Write-Host "║  3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)               ║"
-        Write-Host "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)            ║"
-        Write-Host "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)                    ║"
-        Write-Host "║  6) ⚖️  Marken- & Register-Check (domq-dpma -All)                ║"
-        Write-Host "║  0) 🚪 Beenden                                                   ║"
-        Write-Host "╚══════════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+        Write-Host "╔══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
+        Write-Host "║  🌐 M1K3-DomQuery – Interaktives Menü (domq-ui)" -ForegroundColor Cyan
+        Write-Host "╠══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
+        Write-Host "║  1) 🔎 All-in-One Schnell-Check (domq-check)"
+        Write-Host "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set -Dach)"
+        Write-Host "║  3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)"
+        Write-Host "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)"
+        Write-Host "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)"
+        Write-Host "║  6) ⚖️  Marken- & Register-Check (domq-dpma -All)"
+        Write-Host "║  0) 🚪 Beenden"
+        Write-Host "╚══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
         $ch = Read-Host "Auswahl [0-6]"
         switch ($ch) {
             "1" { $q = Read-Host "Wunschname (ohne TLD)"; if ($q) { domq-check $q } }

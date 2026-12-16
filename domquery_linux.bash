@@ -2,7 +2,7 @@
 _domq_curl_rdap_raw() {
     local url="$1" raw="" code="" attempt=1 wait_sec=1.5
     while (( attempt <= 3 )); do
-        raw=$(curl -s -H "Accept: application/rdap+json" -A "M1K3-DomQuery/3.9" -w "\n%{http_code}" --max-time 8 "$url")
+        raw=$(/usr/bin/curl -s -H "Accept: application/rdap+json" -A "M1K3-DomQuery/3.9" -w "\n%{http_code}" --max-time 8 "$url")
         code="${raw##*$'
 '}"
         if [[ "$code" != "429" ]]; then
@@ -66,15 +66,10 @@ done
 unset _old_fn
 # AI GENERATED (Created with AI assistance)
 # ==============================================================================
-# M1K3-DomQuery – DOMAIN-CHECK TOOLKIT FÜR LINUX (Ubuntu, Debian, Mint, Kali, Mageia)
+# M1K3-DomQuery – DOMAIN-CHECK TOOLKIT FÜR MACOS (ZSH & BASH)
 # ==============================================================================
 
-_get_domcheck_outdir() {
-  local d="$HOME/_/DomQuery"
-  mkdir -p "$d"
-  echo "$d"
-}
-
+# 1. DENIC RDAP Domain-Check (nur .de)
 _domq_de_core() {
   if [ $# -eq 0 ]; then
     echo "Verwendung: domq-de <domain1[.de]> [domain2[.de] ...]"
@@ -175,11 +170,10 @@ except Exception:
     fi
 
     if [[ "$ace_domain" == *.eu ]]; then
-      if ! command -v whois >/dev/null 2>&1; then echo "❓ ${domain} -> Paket 'whois' fehlt"; continue; fi
-      local eu_out=$(whois -h whois.eu "$ace_domain" 2>/dev/null)
-      if echo "$eu_out" | grep -qiE "Status:[[:space:]]*AVAILABLE"; then
+      local eu_out=$(/usr/bin/whois -h whois.eu "$ace_domain" 2>/dev/null)
+      if echo "$eu_out" | /usr/bin/grep -qiE "Status:[[:space:]]*AVAILABLE"; then
         echo "✅ ${domain} ist FREI"
-      elif echo "$eu_out" | grep -qiE "Status:[[:space:]]*(NOT AVAILABLE|REGISTERED)|Name servers:|Registrar:"; then
+      elif echo "$eu_out" | /usr/bin/grep -qiE "Status:[[:space:]]*(NOT AVAILABLE|REGISTERED)|Name servers:|Registrar:"; then
         echo "❌ ${domain} ist BELEGT"
       else
         echo "❓ ${domain} -> Fehler/Limit bei EURid-Abfrage"
@@ -226,7 +220,7 @@ except Exception:
       *.ag) target="${target}rdap.nic.ag/domain/${ace_domain}" ;;
       *) target="${target}rdap.org/domain/${ace_domain}" ;;
     esac
-    local code=$(curl -s -L -o /dev/null -w "%{http_code}" "$target")
+    local code=$(/usr/bin/curl -s -L -H "Accept: application/rdap+json" -o /dev/null -w "%{http_code}" "$target")
     case "$code" in
       404) echo "✅ ${domain} ist FREI"; _domq_legal_hint "$domain" ;;
       200) echo "❌ ${domain} ist BELEGT" ;;
@@ -273,8 +267,8 @@ _domq_th_core() {
   local prefixes=()
   eval "prefixes=(${prefix})"
   local count=${#prefixes[@]} current=0 found=0
-  local timestamp=$(date +"%Y-%m-%d_%H-%M-%S")
-  local outdir=$(_get_domcheck_outdir)
+  local timestamp=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
+  local outdir="$HOME/_/DomQuery"; mkdir -p "$outdir"
   local outfile="${outdir}/freie_domains_${suffix:-nosuffix}_${tld}_${timestamp}.txt"
   echo "🔍 Starte Prüfung von ${count} Kombination(en) für *${suffix}.${tld} ..."
   for p in "${prefixes[@]}"; do
@@ -326,8 +320,8 @@ _domq_file_core() {
   local count=${#domains[@]}
   [ "$count" -eq 0 ] && echo "⚠️  Keine gültigen Domains in der Datei gefunden." && return 1
   local current=0 found=0
-  local timestamp=$(date +"%Y-%m-%d_%H-%M-%S")
-  local outdir=$(_get_domcheck_outdir)
+  local timestamp=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
+  local outdir="$HOME/_/DomQuery"; mkdir -p "$outdir"
   local outfile="${outdir}/freie_aus_liste_${timestamp}.txt"
   echo "🔍 Starte Prüfung von ${count} Domain(s) (aus ${raw_lines} Zeilen, ${dups} Duplikate entfernt, in '$(basename "$infile")') ..."
   for domain in "${domains[@]}"; do
@@ -357,8 +351,8 @@ _domq_update_core() {
     local tmp_zip="/tmp/m1k3_domcheck_gh.zip"
     local tmp_dir="/tmp/m1k3_domcheck_gh_extract"
     rm -rf "$tmp_zip" "$tmp_dir"
-    curl -sL "https://github.com/Only4Demo/M1K3-DomQuery/archive/refs/heads/main.zip" -o "$tmp_zip"
-    unzip -q "$tmp_zip" -d "$tmp_dir"
+    /usr/bin/curl -sL "https://github.com/Only4Demo/M1K3-DomQuery/archive/refs/heads/main.zip" -o "$tmp_zip"
+    /usr/bin/unzip -q "$tmp_zip" -d "$tmp_dir"
     local extracted=$(find "$tmp_dir" -maxdepth 1 -type d -name "M1K3-DomQuery-*" | head -n 1)
     if [ -n "$extracted" ] && [ -f "$extracted/install.sh" ]; then
       bash "$extracted/install.sh"
@@ -853,6 +847,7 @@ _domq_help_core() {
   [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
   printf "${b}🌐 M1K3-DomQuery (${v}) – BEFEHLE (AI GENERATED)${r}\n"
   echo "======================================================================"
+  printf " 0. ${c}domq-check${r} <name> (Schnell-Check .de + DACH + Info)\n    Beispiel:  ${y}domq-check meinefirma${r}\n"
   printf " 1. ${c}domq-all${r} <domain1.tld> [domain2.tld ...]\n    Beispiel:  ${y}domq-all meinefirma.com meinefirma.eu meinefirma.ai${r}\n"
   printf " 2. ${c}domq-combo${r} \"<w1,w2>\" \"<w3,w4>\" \"<tld>\" [--all]\n    Beispiel:  ${y}domq-combo \"smart,cloud,pro\" \"app,hub,lab\" \"de\"${r}\n"
   printf " 3. ${c}domq-de${r} <name1[.de]> [name2 ...]\n    Beispiel:  ${y}domq-de meinefirma beispiel.de${r}\n"
@@ -1091,12 +1086,12 @@ _domq_release_core() {
   fi
 
   echo "$ver" > "$proj/VERSION"
+  (cd "$proj" && shasum -a 256 domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || sha256sum domquery_linux.bash domquery_linux.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS)
   domq-update "$proj"
 
   echo "🐙 Pushe Release $ver zu GitHub..."
   (
     cd "$proj" || exit 1
-    (cd "$proj_dir" && shasum -a 256 domquery.zsh domquery.bash domquery_linux.bash domquery.ps1 install.sh install.ps1 install.bat uninstall.sh uninstall.ps1 de_words.txt README.md VERSION LICENSE > SHA256SUMS 2>/dev/null || true)
     git add -A
     git commit -m "$ver: $msg" || true
     git tag -f "$ver"
@@ -1318,7 +1313,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-combo (m1k3,demo + test.li)" _domq_combo_core "m1k3,demo" "test" "li"
   _run_t "domq-th (m1k3t + z.li)" _domq_th_core "m1k3t" "z" "li"
   _run_t "domq-gen (--icao 4 2)" _domq_gen_core --icao 4 2 < /dev/null
-  _run_t "domq-fav (add/list/del)" bash -c 'source "$HOME/.domquery/domquery.bash" 2>/dev/null || true; domq-fav add test-selfcheck-xyz.li --nolog && domq-fav list --nolog && domq-fav del test-selfcheck-xyz.li --nolog'
+  _run_t "domq-fav (add/list/del)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-fav add test-selfcheck-xyz.li --nolog && domq-fav list --nolog && domq-fav del test-selfcheck-xyz.li --nolog'
   _run_t "domq-dpma (meinefirma)" _domq_dpma_core meinefirma
   _run_t "domq-gen (--word dom 3)" _domq_gen_core --word dom 3
   _run_t "domq-help" _domq_help_core
@@ -1342,7 +1337,7 @@ _domq_check_update_hint() {
   [ -z "$last" ] && last=0
   if [ $((now - last)) -ge 86400 ]; then
     echo "$now" > "$stamp" 2>/dev/null || true
-    local rem; rem=$(curl -fsSL --max-time 2 "https://raw.githubusercontent.com/Only4Demo/M1K3-DomQuery/main/VERSION" 2>/dev/null | tr -d '[:space:]')
+    local rem; rem=$(/usr/bin/curl -fsSL --max-time 2 "https://raw.githubusercontent.com/Only4Demo/M1K3-DomQuery/main/VERSION" 2>/dev/null | tr -d '[:space:]')
     [ -n "$rem" ] && echo "$rem" > "$cache" 2>/dev/null || true
   fi
   if [ -f "$cache" ]; then
@@ -1458,17 +1453,17 @@ domq-check() {
 domq-ui() {
   while true; do
     echo ""
-    echo "╔══════════════════════════════════════════════════════════════════╗"
-    echo "║  🌐 M1K3-DomQuery – Interaktives Menü (domq-ui)                  ║"
-    echo "╠══════════════════════════════════════════════════════════════════╣"
-    echo "║  1) 🔎 All-in-One Schnell-Check (domq-check)                     ║"
-    echo "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set --dach)          ║"
-    echo "║  3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)               ║"
-    echo "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)            ║"
-    echo "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)                    ║"
-    echo "║  6) ⚖️  Marken- & Register-Check (domq-dpma --all)               ║"
-    echo "║  0) 🚪 Beenden                                                   ║"
-    echo "╚══════════════════════════════════════════════════════════════════╝"
+    echo "╔══════════════════════════════════════════════════════════════════"
+    echo "║  🌐 M1K3-DomQuery – Interaktives Menü (domq-ui)"
+    echo "╠══════════════════════════════════════════════════════════════════"
+    echo "║  1) 🔎 All-in-One Schnell-Check (domq-check)"
+    echo "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set --dach)"
+    echo "║  3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)"
+    echo "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)"
+    echo "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)"
+    echo "║  6) ⚖️  Marken- & Register-Check (domq-dpma --all)"
+    echo "║  0) 🚪 Beenden"
+    echo "╚══════════════════════════════════════════════════════════════════"
     printf "Auswahl [0-6]: "
     read -r choice
     case "$choice" in
