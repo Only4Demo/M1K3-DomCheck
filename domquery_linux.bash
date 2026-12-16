@@ -624,6 +624,23 @@ PYEOF
         echo "$hdrs" | grep -qi '^x-frame-options:' && xfo="✅"
         echo "$hdrs" | grep -qi '^x-content-type-options:' && xcto="✅"
         echo "   Web-Header:   HSTS $hsts | CSP $csp | X-Frame $xfo | X-Content-Type $xcto"
+        if [ "$audit_mode" -eq 1 ]; then
+            local pts=0 recs="" ds_rec=$(_domq_dns_lookup DS "$ace" | head -n 1)
+            [ -n "$ds_rec" ] && pts=$((pts + 15)) || recs="${recs:+$recs · }DNSSEC"
+            [ -n "$spf" ] && pts=$((pts + 15)) || recs="${recs:+$recs · }SPF"
+            [ -n "$dmarc" ] && pts=$((pts + 15)) || recs="${recs:+$recs · }DMARC"
+            [ -n "$dkim" ] && pts=$((pts + 10)) || recs="${recs:+$recs · }DKIM"
+            [ -n "$caa" ] && pts=$((pts + 10)) || recs="${recs:+$recs · }CAA"
+            [ -n "$mtasts" ] && pts=$((pts + 10)) || recs="${recs:+$recs · }MTA-STS"
+            [ -n "$bimi" ] && pts=$((pts + 5)) || recs="${recs:+$recs · }BIMI"
+            [ "$hsts" = "✅" ] && pts=$((pts + 10)) || recs="${recs:+$recs · }HSTS"
+            [ "$csp" = "✅" ] && pts=$((pts + 5)) || recs="${recs:+$recs · }CSP"
+            [ "$xcto" = "✅" ] && pts=$((pts + 5)) || recs="${recs:+$recs · }X-Content-Type"
+            local grade="F"
+            [ "$pts" -ge 90 ] && grade="A+" || { [ "$pts" -ge 80 ] && grade="A" || { [ "$pts" -ge 65 ] && grade="B" || { [ "$pts" -ge 50 ] && grade="C" || { [ "$pts" -ge 35 ] && grade="D"; }; }; }; }
+            echo "   🛡 Audit-Score:  ${grade} (${pts}/100 Punkte)"
+            [ -n "$recs" ] && echo "   💡 Empfehlung:   ${recs} ergänzen"
+        fi
     done
 }
 
@@ -1458,10 +1475,12 @@ _domq_whois_core() {
 22. domq-whois <domain1.tld> [domain2 ...] [--raw]"
     return 1
   fi
-  local raw_mode=false domains=()
+  local raw_mode=false expiry_mode=false watch_add=false domains=()
   for a in "$@"; do
     case "$a" in
       --raw|-raw) raw_mode=true ;;
+      --expiry|-expiry) expiry_mode=true ;;
+      --watch|-watch) expiry_mode=true; watch_add=true ;;
       *) domains+=("$a") ;;
     esac
   done
@@ -1487,7 +1506,7 @@ _domq_whois_core() {
       if [ "$raw_mode" = true ]; then
         printf "%s\n" "$w_out"
       else
-        python3 - "$dom" "$w_out" << 'WPY'
+        python3 - "$dom" "$w_out" "$expiry_mode" << 'WPY'
 import sys, re
 dom, raw = sys.argv[1], sys.argv[2]
 raw_clean = raw
@@ -1502,14 +1521,34 @@ if any(re.search(r"(?i)^(no match|not found|no entries found|nothing found|domai
     sys.exit(0)
 keys = re.compile(r"^(Domain Name|Domain|Registrar|Registrar IANA ID|Registrar Abuse Contact Email|Creation Date|Created|Registered|Updated Date|Last Updated|Changed|Registry Expiry Date|Registrar Registration Expiration Date|Expiry Date|Expiration Date|Paid-till|Domain Status|Status|Name Server|Nserver|DNSSEC|Holder|Registrant Organization|Registrant Country)\s*:", re.I)
 matched = [l for l in lines if keys.match(l)]
+exp_val = ""
 if matched:
     for m in matched[:22]:
         k, _, v = m.partition(":")
         print(f"   {k.strip()+':':<16} {v.strip()}")
+        if re.search(r"(expiry|expiration|paid-till)", k, re.I) and not exp_val:
+            exp_val = v.strip()
 else:
     for l in lines[:18]:
         print(f"   {l}")
+if exp_val:
+    dm = re.search(r"(\d{4}-\d{2}-\d{2})", exp_val)
+    if dm:
+        import datetime
+        days = (datetime.date.fromisoformat(dm.group(1)) - datetime.date.today()).days
+        if days < 0:
+            print(f"   ⏰ Ablauf-Monitor: ⚠️  Bereits abgelaufen vor {-days} Tagen ({dm.group(1)})!")
+        elif days <= 60:
+            print(f"   ⏰ Ablauf-Monitor: ⚠️  Noch {days} Tage bis {dm.group(1)} (Bald frei/Verlängerung prüfen!)")
+        else:
+            print(f"   📅 Ablauf-Monitor: ✅ Noch {days} Tage gültig (bis {dm.group(1)})")
+elif len(sys.argv) > 3 and sys.argv[3] == "true":
+    print("   ℹ️  Ablauf-Monitor: Registry gibt kein öffentliches Expiry-Datum aus (z. B. DENIC .de).")
 WPY
+        if [ "$watch_add" = true ]; then
+          _domq_fav_core add "$dom" >/dev/null 2>&1
+          echo "   👁 Watchlist:      ${dom} in Merkliste (favorites.txt) übernommen."
+        fi
       fi
     else
       local url="https://rdap.org"
@@ -1670,7 +1709,7 @@ _domq_matrix_core() {
     soc_free=-1
     if [ "$check_social" -eq 1 ]; then
       soc_free=0
-      for url in "https://github.com${clean_n}" "https://instagram.com${clean_n}/" "https://x.com${clean_n}" "https://tiktok.com@${clean_n}" "https://youtube.com@${clean_n}" "https://reddit.com${clean_n}" "https://linkedin.com${clean_n}"; do
+      for url in "https://github.com{clean_n}" "https://instagram.com{clean_n}/" "https://x.com{clean_n}" "https://tiktok.com{clean_n}" "https://youtube.com{clean_n}" "https://reddit.com{clean_n}" "https://linkedin.com{clean_n}"; do
         code=$(/usr/bin/curl -s -o /dev/null -w "%{http_code}" -L --max-time 5 -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36" "$url" 2>/dev/null)
         [ "$code" = "404" ] && soc_free=$((soc_free + 1))
       done
@@ -1681,11 +1720,12 @@ _domq_matrix_core() {
 
   [ -z "$results_lines" ] && return 2
 
-  python3 - "$results_lines" "$check_social" << 'PYMATRIX'
+  python3 - "$results_lines" "$check_social" "$sort_mode" << 'PYMATRIX'
 import sys
 
 raw = sys.argv[1].strip()
 has_soc = sys.argv[2] == "1"
+sort_mode = sys.argv[3] if len(sys.argv) > 3 else "input"
 
 price_mid = {
     "de": (5, 12), "com": (10, 15), "net": (11, 16), "org": (10, 15),
@@ -1713,6 +1753,10 @@ for line in raw.splitlines():
     score = len(free_tlds) * 10 + (soc_val * 2 if has_soc and soc_val >= 0 else 0)
     rows.append((name, st_map, len(free_tlds), min_eur, max_eur, soc_val, score))
 
+if sort_mode == "score":
+    rows.sort(key=lambda r: (-r[6], r[3]))
+elif sort_mode == "price":
+    rows.sort(key=lambda r: (r[3] if r[2] > 0 else 999999, -r[6]))
 name_w = max(14, max(len(r[0]) for r in rows) + 2)
 tld_hdr = " ".join(f".{t:<5}" for t in tlds)
 soc_hdr = f" {'Social':<9}" if has_soc else ""
@@ -1799,6 +1843,9 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-history" _domq_history_core 5
   _run_t "domq-matrix (${base_name} & demo)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de,com
   _run_t "domq-stats" _domq_stats_core
+  _run_t "domq-dns (--audit)" _domq_dns_core --audit ${base_name}.de
+  _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
+  _run_t "domq-matrix (--sort score)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de --sort score
   _run_t "domq-help" _domq_help_core
 
   echo "" | tee -a "$testlog"
