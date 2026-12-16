@@ -1235,6 +1235,7 @@ function domq-release {
 
 function domq-ui {
     param([string]$Choice = '')
+    if ($script:DomQNested -and -not $Choice) { $Choice = '0' }
     while ($true) {
         Write-Host ""
         Write-Host "╔══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
