@@ -96,6 +96,11 @@ domq-update
 
 **⏱ Hinweis zu Watchlist, Scheduler & Register-Links:** Automatisierte Prüfungen (`domq-fav watch` / `schedule`) respektieren Registry-Rate-Limits und bieten **keine Reservierungs- oder Dropcatching-Garantie**. Recherchen über `domq-dpma` öffnen öffentliche Register-Links und ersetzen keine anwaltliche Ähnlichkeitsrecherche (Phonetik, Waren-/Dienstleistungsklassen). Auch HTML-Pitch-Reports (`domq-export html`) unterliegen der Transparenzpflicht gemäß **EU AI Act (Art. 50)**.
 
+### 🚦 Einheitliche Skript-Exit-Codes & HTTP-429-Backoff (ab v4.7.0)
+
+- **Exit-Codes (`domq-de`, `domq-all`, `domq-set`, `domq-check`, `domq-combo`, `domq-th`, `domq-file`):** `0` = mindestens eine Domain frei (oder Erfolg), `1` = alle geprüften Domains belegt, `2` = technischer Fehler, ungültige Eingabe oder anhaltendes Rate-Limit.
+- **Adaptiver HTTP-429-Retry:** Erkennt `Retry-After`-Header der Registries automatisch, kombiniert exponentielles Backoff (bis 4 Versuche, max. 15 s) mit Zufalls-Jitter und schont so Registry-Schnittstellen.
+
 ## 📄 Lizenz
 
 Dieses Projekt steht unter der **MIT-Lizenz** (siehe Datei [`LICENSE`](LICENSE)).

@@ -85,19 +85,33 @@ function _domq_validate_domain {
 
 function _domq_http_rdap {
     param([string]$Url)
-    $waitSec = 1.5
-    for ($attempt = 1; $attempt -le 3; $attempt++) {
+    $baseWait = 1.5
+    $rng = New-Object System.Random
+    for ($attempt = 1; $attempt -le 4; $attempt++) {
         try {
-            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ Accept = "application/rdap+json" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
+            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ Accept = "application/rdap+json"; "User-Agent" = "M1K3-DomQuery/4.7" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
             return [int]$resp.StatusCode
         } catch {
             $status = 0
+            $retryAfter = 0
             if ($_.Exception.Response) {
                 $status = [int]$_.Exception.Response.StatusCode
+                try {
+                    $raHeader = $_.Exception.Response.Headers["Retry-After"]
+                    if ($raHeader -and ($raHeader -match '^\d+$')) {
+                        $retryAfter = [int]$raHeader
+                    }
+                } catch {}
             }
-            if ($status -eq 429 -and $attempt -lt 3) {
-                Start-Sleep -Milliseconds ([int]($waitSec * 1000))
-                $waitSec = 3.0
+            if ($status -eq 429 -and $attempt -lt 4) {
+                $jitterMs = $rng.Next(150, 550)
+                if ($retryAfter -gt 0) {
+                    $capped = [Math]::Min(15, $retryAfter)
+                    Start-Sleep -Milliseconds ($capped * 1000 + $jitterMs)
+                } else {
+                    Start-Sleep -Milliseconds ([int]($baseWait * 1000) + $jitterMs)
+                }
+                $baseWait = [Math]::Min(12.0, $baseWait * 2.0)
                 continue
             }
             return $status

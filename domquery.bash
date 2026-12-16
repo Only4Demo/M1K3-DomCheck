@@ -1,18 +1,44 @@
 
 _domq_curl_rdap_raw() {
-    local url="$1" raw="" code="" attempt=1 wait_sec=1.5
-    while (( attempt <= 3 )); do
-        raw=$(/usr/bin/curl -s -H "Accept: application/rdap+json" -A "M1K3-DomQuery/3.9" -w "\n%{http_code}" --max-time 8 "$url")
+    local url="$1" raw="" code="" attempt=1 base_wait=1.5
+    local hdr_file
+    hdr_file=$(mktemp /tmp/domq_hdr.XXXXXX 2>/dev/null || echo "/tmp/domq_hdr_$$")
+    while (( attempt <= 4 )); do
+        : > "$hdr_file"
+        raw=$(/usr/bin/curl -s -D "$hdr_file" -H "Accept: application/rdap+json" -A "M1K3-DomQuery/4.7" -w "\n%{http_code}" --max-time 8 "$url")
         code="${raw##*$'
 '}"
         if [[ "$code" != "429" ]]; then
+            rm -f "$hdr_file" 2>/dev/null
             printf "%s" "$raw"
             return 0
         fi
-        sleep "$wait_sec"
-        wait_sec="3.0"
+        if (( attempt < 4 )); then
+            local wait_sec
+            wait_sec=$(python3 - "$hdr_file" "$base_wait" <<'PY'
+import sys, re, random
+hdr_path, base = sys.argv[1], float(sys.argv[2])
+wait = base + random.uniform(0.15, 0.55)
+try:
+    txt = open(hdr_path, "r", encoding="utf-8", errors="ignore").read()
+    m = re.search(r'(?im)^retry-after:\s*(\d+)', txt)
+    if m:
+        ra = float(m.group(1))
+        if 0 < ra <= 15:
+            wait = ra + random.uniform(0.1, 0.4)
+        elif ra > 15:
+            wait = 15.0
+except Exception:
+    pass
+print(f"{wait:.2f}")
+PY
+)
+            sleep "$wait_sec"
+            base_wait=$(python3 -c "print(min(12.0, float('$base_wait') * 2.0))" 2>/dev/null || echo "3.0")
+        fi
         (( attempt++ ))
     done
+    rm -f "$hdr_file" 2>/dev/null
     printf "%s" "$raw"
 }
 
@@ -1438,8 +1464,13 @@ _domq_run() {
     [ ${#args[@]} -gt 0 ] && _disp_cmd="${_disp_cmd} ${args[*]}"
     printf "\n\033[1;36m▶ %s\033[0m\n\033[0;90m──────────────────────────────────────────────────────────────────────\033[0m\n" "$_disp_cmd"
     local rc=0
+    local _cnt_file
+    _cnt_file=$(mktemp /tmp/domq_cnt.XXXXXX 2>/dev/null || echo "/tmp/domq_cnt_$$")
     _DOMQ_NESTED=1 "$fn" "${args[@]}" | while IFS= read -r line; do
         printf "%s\n" "$line"
+        [[ "$line" == *"✅"* ]] && printf "F\n" >> "$_cnt_file"
+        [[ "$line" == *"❌"* ]] && printf "B\n" >> "$_cnt_file"
+        [[ "$line" == *"⚠️"* || "$line" == *"❓"* ]] && printf "E\n" >> "$_cnt_file"
         if [[ "$line" == *"✅"* || "$line" == *"❌"* || "$line" == *"⚠️"* || "$line" == *"❓"* ]]; then
             if [ "$no_log" = false ]; then
                 if [ "$hide_belegt_file" = true ] && [[ "$line" == *"BELEGT"* ]]; then
@@ -1449,6 +1480,24 @@ _domq_run() {
             fi
         fi
     done || rc=$?
+    case "$cmd_tag" in
+        de|all|set|check|combo|th|file)
+            local _f=0 _b=0 _e=0
+            if [ -s "$_cnt_file" ]; then
+                _f=$(grep -c '^F$' "$_cnt_file" 2>/dev/null || echo 0)
+                _b=$(grep -c '^B$' "$_cnt_file" 2>/dev/null || echo 0)
+                _e=$(grep -c '^E$' "$_cnt_file" 2>/dev/null || echo 0)
+            fi
+            if (( _f > 0 )); then
+                rc=0
+            elif (( _b > 0 )); then
+                rc=1
+            elif (( _e > 0 || rc != 0 )); then
+                rc=2
+            fi
+            ;;
+    esac
+    rm -f "$_cnt_file" 2>/dev/null
     if [ "$no_log" = false ] && [ -s "$logfile" ]; then
         local v="v2.9.2"
         [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
