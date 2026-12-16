@@ -1,0 +1,38 @@
+name: M1K3-DomQuery CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  unix-syntax-build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax-Check & Build
+        run: |
+          zsh -n domquery.zsh || true
+          bash -n domquery.bash
+          bash -n domquery_linux.bash
+          bash -n install.sh
+          bash -n uninstall.sh
+          python3 build.py
+          shasum -a 256 -c SHA256SUMS || sha256sum -c SHA256SUMS
+
+  windows-syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PowerShell Parser Check
+        shell: pwsh
+        run: |
+          foreach ($f in @('domquery.ps1','install.ps1','uninstall.ps1')) {
+            $err = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$err)
+            if ($err.Count -gt 0) { throw "Syntaxfehler in $f" }
+          }
