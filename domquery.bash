@@ -582,22 +582,23 @@ PYEOF
 
 domq-export() {
     local fmt=$(echo "$1" | tr '[:upper:]' '[:lower:]')
-    if [[ "$fmt" != "csv" && "$fmt" != "json" ]] || [[ $# -lt 2 ]]; then
-        echo "Verwendung: domq-export <csv|json> <domq-befehl ...>"
-        echo "Beispiel:   domq-export csv domq-set meinefirma"
+    if [[ "$fmt" != "csv" && "$fmt" != "json" && "$fmt" != "md" && "$fmt" != "html" ]] || [[ $# -lt 2 ]]; then
+        echo "Verwendung: domq-export <csv|json|md|html> <domq-befehl ...>"
+        echo "Beispiel:   domq-export html domq-set --dach meinefirma"
         return 1
     fi
     shift
+    local cmd_str="$*"
     local outdir="$HOME/_/DomQuery"
     mkdir -p "$outdir"
     local outfile="$outdir/export_$(date +%Y-%m-%d_%H-%M-%S).$fmt"
     local raw
     raw=$("$@" | tee /dev/tty)
-    python3 - "$fmt" "$outfile" "$raw" << 'PYEOF'
-import sys, json, csv, re
+    python3 - "$fmt" "$outfile" "$raw" "$cmd_str" << 'PYEOF'
+import sys, json, csv, re, html
 from datetime import datetime
 
-fmt, outfile, raw = sys.argv[1], sys.argv[2], sys.argv[3]
+fmt, outfile, raw, cmd_str = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 rows = []
 
@@ -607,9 +608,9 @@ for line in raw.splitlines():
     m_used = re.match(r'^❌\s+([^\s]+)\s+ist\s+BELEGT', clean)
     m_warn = re.match(r'^(?:⚠️|❓)\s+([^\s]+)\s+->\s+(.+)$', clean)
     if m_free:
-        rows.append({"domain": m_free.group(1), "status": "FREI", "details": "", "timestamp": ts})
+        rows.append({"domain": m_free.group(1), "status": "FREI", "details": "Verfügbar (RDAP/WHOIS)", "timestamp": ts})
     elif m_used:
-        rows.append({"domain": m_used.group(1), "status": "BELEGT", "details": "", "timestamp": ts})
+        rows.append({"domain": m_used.group(1), "status": "BELEGT", "details": "Bereits registriert", "timestamp": ts})
     elif m_warn:
         rows.append({"domain": m_warn.group(1), "status": "HINWEIS", "details": m_warn.group(2), "timestamp": ts})
 
@@ -617,9 +618,29 @@ if not rows:
     print("⚠️  Keine prüfbaren Domain-Zeilen für den Export gefunden.")
     sys.exit(0)
 
+disclaimer = "HINWEIS: Rein technische Verfügbarkeitsabfrage (RDAP/WHOIS/DNS) ohne Gewähr. Keine Prüfung auf Marken-, Firmen- oder Namensrechte (DPMA/EUIPO/WIPO/Handelsregister)."
+
 if fmt == "json":
     with open(outfile, "w", encoding="utf-8") as f:
-        json.dump({"_disclaimer": "HINWEIS: Rein technische Verfuegbarkeitsabfrage (RDAP/WHOIS/DNS) ohne Gewaehr. Keine Pruefung auf Marken-, Firmen- oder Namensrechte (DPMA/EUIPO/WIPO/Handelsregister).", "results": rows}, f, ensure_ascii=False, indent=2)
+        json.dump({"_disclaimer": disclaimer, "query": cmd_str, "results": rows}, f, ensure_ascii=False, indent=2)
+elif fmt == "md":
+    with open(outfile, "w", encoding="utf-8") as f:
+        f.write(f"# 🌐 DomQuery Report – `{cmd_str}`\n\n- **Erstellt:** {ts} | **Einträge:** {len(rows)}\n\n| Domain | Status | Details | Zeitstempel |\n| :--- | :--- | :--- | :--- |\n")
+        for r in rows:
+            icon = "✅" if r["status"] == "FREI" else ("❌" if r["status"] == "BELEGT" else "⚠️")
+            f.write(f"| `{r['domain']}` | {icon} **{r['status']}** | {r['details']} | {r['timestamp']} |\n")
+        f.write(f"\n> ⚖️ *{disclaimer}*\n")
+elif fmt == "html":
+    free_c = sum(1 for r in rows if r["status"] == "FREI")
+    used_c = sum(1 for r in rows if r["status"] == "BELEGT")
+    warn_c = len(rows) - free_c - used_c
+    trs = "".join(
+        f"<tr><td class='dom'>{html.escape(r['domain'])}</td><td><span class='badge {'free' if r['status']=='FREI' else ('used' if r['status']=='BELEGT' else 'warn')}'>{'✅ FREI' if r['status']=='FREI' else ('❌ BELEGT' if r['status']=='BELEGT' else '⚠️ HINWEIS')}</span></td><td>{html.escape(r['details'])}</td><td class='ts'>{html.escape(r['timestamp'])}</td></tr>"
+        for r in rows
+    )
+    page = f"""<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DomQuery.de Pitch-Report – {html.escape(cmd_str)}</title><style>:root{{--bg:#0f172a;--card:#1e293b;--fg:#f8fafc;--muted:#94a3b8;--border:#334155}}@media print{{:root{{--bg:#fff;--card:#fff;--fg:#0f172a;--muted:#475569;--border:#cbd5e1}}body{{padding:0}}}}body{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:2rem;line-height:1.5}}.wrap{{max-width:920px;margin:0 auto}}.head{{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--border);padding-bottom:1rem;margin-bottom:1.5rem}}.head h1{{margin:0;font-size:1.4rem}}.sub{{color:var(--muted);font-size:.9rem;margin-top:.25rem}}.kpis{{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.5rem}}.kpi{{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem}}.kpi b{{display:block;font-size:1.4rem}}.kpi span{{color:var(--muted);font-size:.8rem}}table{{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}}th,td{{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border);font-size:.92rem}}th{{background:rgba(148,163,184,.1);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}}.dom{{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600}}.ts{{color:var(--muted);font-size:.82rem}}.badge{{display:inline-block;padding:.2rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700}}.free{{background:rgba(34,197,94,.18);color:#22c55e}}.used{{background:rgba(239,68,68,.18);color:#ef4444}}.warn{{background:rgba(245,158,11,.18);color:#f59e0b}}.foot{{margin-top:1.5rem;padding:1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:.82rem;color:var(--muted)}}</style></head><body><div class="wrap"><div class="head"><div><h1>🌐 DomQuery.de – Domain-Verfügbarkeitsreport</h1><div class="sub">Abfrage: <code>{html.escape(cmd_str)}</code></div></div><div class="sub">{html.escape(ts)}</div></div><div class="kpis"><div class="kpi"><b>{len(rows)}</b><span>Geprüft gesamt</span></div><div class="kpi"><b style="color:#22c55e">{free_c}</b><span>Frei (verfügbar)</span></div><div class="kpi"><b style="color:#ef4444">{used_c}</b><span>Belegt</span></div><div class="kpi"><b style="color:#f59e0b">{warn_c}</b><span>Hinweise</span></div></div><table><thead><tr><th>Domain</th><th>Status</th><th>Details</th><th>Zeitstempel</th></tr></thead><tbody>{trs}</tbody></table><div class="foot">⚖️ {html.escape(disclaimer)}<br>Generiert mit <b>M1K3-DomQuery</b> (AI GENERATED · ohne Gewähr)</div></div></body></html>"""
+    with open(outfile, "w", encoding="utf-8") as f:
+        f.write(page)
 else:
     with open(outfile, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=["domain", "status", "details", "timestamp"], delimiter=";")
