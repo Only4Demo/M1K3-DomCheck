@@ -1916,11 +1916,12 @@ _domq_run() {
     _DOMQ_LAST_LOG=""
     local cmd_tag="${fn#_domq_}"
     cmd_tag="${cmd_tag%_core}"
-    local no_log=false hide_belegt_file=false args=()
+    local no_log=false hide_belegt_file=false json_mode=false args=()
     for a in "$@"; do
         case "$a" in
             --nolog|--no-log) no_log=true ;;
             --belegt|--no-belegt) hide_belegt_file=true ;;
+            --json|-json) json_mode=true; no_log=true ;;
             *) args+=("$a") ;;
         esac
     done
@@ -1929,12 +1930,13 @@ _domq_run() {
     [ "$no_log" = false ] && mkdir -p "$outdir"
     local _disp_cmd="domq-${cmd_tag}"
     [ ${#args[@]} -gt 0 ] && _disp_cmd="${_disp_cmd} ${args[*]}"
-    printf "\n\033[1;36m▶ %s\033[0m\n\033[0;90m──────────────────────────────────────────────────────────────────────\033[0m\n" "$_disp_cmd"
+    [ "$json_mode" = false ] && printf "\n\033[1;36m▶ %s\033[0m\n\033[0;90m──────────────────────────────────────────────────────────────────────\033[0m\n" "$_disp_cmd"
     local rc=0
     local _cnt_file
     _cnt_file=$(mktemp /tmp/domq_cnt.XXXXXX 2>/dev/null || echo "/tmp/domq_cnt_$$")
+    local _raw_file=$(mktemp /tmp/domq_raw.XXXXXX 2>/dev/null || echo "/tmp/domq_raw_$$")
     _DOMQ_NESTED=1 "$fn" "${args[@]}" | while IFS= read -r line; do
-        printf "%s\n" "$line"
+        if [ "$json_mode" = true ]; then printf "%s\n" "$line" >> "$_raw_file"; else printf "%s\n" "$line"; fi
         [[ "$line" == *"✅"* ]] && printf "F\n" >> "$_cnt_file"
         [[ "$line" == *"❌"* ]] && printf "B\n" >> "$_cnt_file"
         [[ "$line" == *"⚠️"* || "$line" == *"❓"* ]] && printf "E\n" >> "$_cnt_file"
@@ -1965,6 +1967,27 @@ _domq_run() {
             ;;
     esac
     rm -f "$_cnt_file" 2>/dev/null
+    if [ "$json_mode" = true ]; then
+        local _ver="4.22.0"
+        [[ -f "$HOME/.domquery/VERSION" ]] && _ver="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
+        python3 - "$_raw_file" "$_disp_cmd" "$rc" "$_ver" << 'PYJ'
+import sys, json, re
+from datetime import datetime, timezone
+raw = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+rows, lines = [], []
+for l in raw.splitlines():
+    c = re.sub(r'\x1b\[[0-9;]*m', '', l).strip()
+    if not c: continue
+    lines.append(c)
+    if (m := re.match(r'^✅\s+([^\s]+)\s+ist\s+FREI(?:\s*\(([^)]+)\))?', c)): rows.append({"domain": m.group(1), "status": "FREI", "details": m.group(2) or "Verfügbar"})
+    elif (m := re.match(r'^❌\s+([^\s]+)\s+ist\s+BELEGT(?:\s*\(([^)]+)\))?', c)): rows.append({"domain": m.group(1), "status": "BELEGT", "details": m.group(2) or "Registriert"})
+    elif (m := re.match(r'^(?:⚠️|❓)\s+([^\s]+)\s+->\s+(.+)$', c)): rows.append({"domain": m.group(1), "status": "HINWEIS", "details": m.group(2)})
+print(json.dumps({"_disclaimer": "AI GENERATED (EU AI Act Art. 50) · Rein technische Prüfung ohne Gewähr.", "version": sys.argv[4], "command": sys.argv[2], "exit_code": int(sys.argv[3]), "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "results": rows, "raw_lines": lines}, ensure_ascii=False, indent=2))
+PYJ
+        rm -f "$_raw_file" 2>/dev/null
+        return $rc
+    fi
+    rm -f "$_raw_file" 2>/dev/null
     if [ "$no_log" = false ] && [ -s "$logfile" ]; then
         local v="v2.9.2"
         [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
@@ -2283,7 +2306,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
   _domq_zsh_complete() {
     local -a cmds flags
     cmds=(domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
-    flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --free --limit --raw --social --typo --full --word --real --check --github --purge)
+    flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --word --real --check --github --purge)
     if (( CURRENT == 2 )); then
       compadd -a cmds
     else
@@ -2294,7 +2317,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
-    COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --belegt --nolog --free --limit --raw --word --real --check --github --purge" -- "$cur"))
+    COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --word --real --check --github --purge" -- "$cur"))
   }
   complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi

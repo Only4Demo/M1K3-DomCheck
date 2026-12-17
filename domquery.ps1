@@ -1413,11 +1413,12 @@ function Invoke-DomQRun {
     param([scriptblock]$Target, [object[]]$CallArgs, [string]$CmdTag = "cmd")
     $script:DomQLastCmd = $CmdTag
     if ($script:DomQNested) { & $Target @CallArgs; return }
-    $script:DomQLastLog = ""; $noLog = $false; $hideBelegtFile = $false; $cleanArgs = @()
+    $script:DomQLastLog = ""; $noLog = $false; $hideBelegtFile = $false; $jsonMode = $false; $cleanArgs = @()
     foreach ($a in $CallArgs) {
         $s = "$a"
         if ($s -match '^(?i)--?no-?log$') { $noLog = $true }
         elseif ($s -match '^(?i)--?(no-)?belegt$') { $hideBelegtFile = $true }
+        elseif ($s -match '^(?i)--?json$') { $jsonMode = $true; $noLog = $true }
         else { $cleanArgs += $a }
     }
     $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
@@ -1426,14 +1427,21 @@ function Invoke-DomQRun {
     $wroteLog = $false
     $dispCmd = "domq-$CmdTag"
     if ($cleanArgs.Count -gt 0) { $dispCmd += " " + ($cleanArgs -join " ") }
-    Write-Host ""
-    Write-Host "▶ $dispCmd" -ForegroundColor Cyan
-    Write-Host ("─" * 70) -ForegroundColor DarkGray
+    if (-not $jsonMode) { Write-Host ""; Write-Host "▶ $dispCmd" -ForegroundColor Cyan; Write-Host ("─" * 70) -ForegroundColor DarkGray }
+    $jsonRows = @(); $rawLines = @()
     $prev = $script:DomQNested; $script:DomQNested = $true
     try {
         & $Target @cleanArgs 6>&1 | ForEach-Object {
             $line = "$_"
-            Write-Host $line
+            if ($jsonMode) {
+                $cl = ($line -replace '\x1b\[[0-9;]*m', '').Trim()
+                if ($cl) {
+                    $rawLines += $cl
+                    if ($cl -match '^✅\s+([^\s]+)\s+ist\s+FREI(?:\s*\(([^)]+)\))?') { $jsonRows += [PSCustomObject]@{ domain = $Matches[1]; status = "FREI"; details = $(if ($Matches[2]) { $Matches[2] } else { "Verfügbar" }) } }
+                    elseif ($cl -match '^❌\s+([^\s]+)\s+ist\s+BELEGT(?:\s*\(([^)]+)\))?') { $jsonRows += [PSCustomObject]@{ domain = $Matches[1]; status = "BELEGT"; details = $(if ($Matches[2]) { $Matches[2] } else { "Registriert" }) } }
+                    elseif ($cl -match '^(?:⚠️|❓)\s+([^\s]+)\s+->\s+(.+)$') { $jsonRows += [PSCustomObject]@{ domain = $Matches[1]; status = "HINWEIS"; details = $Matches[2] } }
+                }
+            } else { Write-Host $line }
             if (-not $noLog -and ($line -match '✅|❌|⚠️|❓')) {
                 if ($hideBelegtFile -and $line -match 'BELEGT') { return }
                 Add-Content -Path $logFile -Value "[$(Get-Date -Format 'HH:mm:ss')] $line" -Encoding UTF8
@@ -1441,6 +1449,11 @@ function Invoke-DomQRun {
             }
         }
     } finally { $script:DomQNested = $prev }
+    if ($jsonMode) {
+        $payload = [ordered]@{ _disclaimer = "AI GENERATED (EU AI Act Art. 50) · Rein technische Prüfung ohne Gewähr."; version = (Get-DomQVersion); command = $dispCmd; timestamp = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"); results = $jsonRows; raw_lines = $rawLines }
+        Write-Output ($payload | ConvertTo-Json -Depth 4)
+        return
+    }
     if ($wroteLog) {
         $v = Get-DomQVersion
         Add-Content -Path $logFile -Value "🌐 M1K3-DomQuery $v · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -Encoding UTF8
@@ -1506,7 +1519,7 @@ function domq-check {
 }
 Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,domq-dns,domq-dpma,domq-export,domq-fav,domq-file,domq-gen,domq-help,domq-history,domq-info,domq-matrix,domq-price,domq-release,domq-rollback,domq-set,domq-social,domq-ssl,domq-stats,domq-test,domq-th,domq-typo,domq-uninstall,domq-update,domq-version,domq-whois -ScriptBlock {
   param($cmd, $ast, $word)
-  @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Belegt','-NoLog','-Free','-Raw','-Social','-Typo','-Full','-Limit','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
+  @('-Dach','-Tech','-Biz','-Short','-All','-De','-Eu','-Ir','-Hr','-Open','-Json','--json','-Belegt','-NoLog','-Free','-Raw','-Social','-Typo','-Full','-Limit','-Word','-Real','-Check','-Github','-Purge') | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }
 }
 
 
