@@ -1548,7 +1548,7 @@ function domq-ui {
     while ($true) {
         Write-Host ""
         Write-Host "╔══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
-        Write-Host "║  🌐 M1K3-DomQuery – Interaktives Menü (domq-ui)" -ForegroundColor Cyan
+        Write-Host "║  🌐 M1K3-DomQuery v4.21.1 – Interaktives Menü (domq-ui)" -ForegroundColor Cyan
         Write-Host "╠══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
         Write-Host "║  1) 🔎 All-in-One Schnell-Check (domq-check)"
         Write-Host "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set -Dach)"
@@ -1558,10 +1558,10 @@ function domq-ui {
         Write-Host "║  6) ⚖️  Marken- & Register-Check (domq-dpma -All)"
         Write-Host "║  7) 🔍 Typosquatting-Schutz-Check (domq-typo)"
         Write-Host "║  8) 📱 Social-Media-Handle-Check (domq-social)"
-        Write-Host "║ 11) 📊 Namens- & Wettbewerbs-Matrix (domq-matrix)"
+        Write-Host "║  9) 📊 Namens- & Wettbewerbs-Matrix (domq-matrix)"
         Write-Host "║  0) 🚪 Beenden"
         Write-Host "╚══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
-        $ch = if ($Choice -ne '') { $c = $Choice; $Choice = ''; $c } else { Read-Host "Auswahl [0-8]" }
+        $ch = if ($Choice -ne '') { $c = $Choice; $Choice = ''; $c } else { Read-Host "Auswahl [0-9]" }
         switch ($ch) {
             "1" { $q = Read-Host "Wunschname (ohne TLD)"; if ($q) { domq-check $q -Full } }
             "2" { $q = Read-Host "Wunschname (ohne TLD)"; if ($q) { domq-set -Dach $q } }
@@ -1571,8 +1571,8 @@ function domq-ui {
             "6" { $q = Read-Host "Marken-/Projektname"; if ($q) { domq-dpma $q -All } }
             "7" { $q = Read-Host "Domain (z.B. domquery.de)"; if ($q) { domq-typo $q } }
             "8" { $q = Read-Host "Name oder @Handle"; if ($q) { domq-social $q } }
-            "11" { $q = Read-Host "Namen (Leerzeichen-getrennt)"; if ($q) { domq-matrix @($q -split "\s+") } }
-            { $_ -in @("0","q","exit") } { Write-Host "👋 domq-ui beendet."; return }
+            "9" { $q = Read-Host "Namen (Leerzeichen-getrennt)"; if ($q) { domq-matrix @($q -split "\s+") } }
+            { $_ -in @("0","q","exit","") } { Write-Host "👋 domq-ui beendet."; return }
             default { Write-Host "⚠️  Ungültige Auswahl." -ForegroundColor Yellow }
         }
     }
