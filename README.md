@@ -106,7 +106,7 @@ domq-update
 ### ⚙️ Multi-OS-Build, GitHub Actions CI & SHA256-Integrität (ab v4.17.0)
 
 - **Single-Source-Build (`build.py`):** Erzeugt aus `domquery.zsh` automatisch die kompatiblen Varianten für macOS Bash 3.2 (`domquery.bash`) und Linux (`domquery_linux.bash`) inkl. Syntax-Check.
-- **Automatisierte CI-Matrix:** Prüft jeden Push über GitHub Actions parallel auf **macOS**, **Ubuntu Linux** und **Windows PowerShell** (30 Befehle plattformübergreifend).
+- **Automatisierte CI-Matrix:** Prüft jeden Push über GitHub Actions parallel auf **macOS**, **Ubuntu Linux** und **Windows PowerShell** (31 Befehle plattformübergreifend).
 - **Kryptografische Update-Sicherheit (`SHA256SUMS`):** `domq-update` verifiziert alle 13 Toolkit-Dateien vor der Installation per SHA-256-Prüfsumme.
 
 ### 🧮 Marken- & Domain-Vergleichsmatrix in `domq-matrix` (ab v4.14.0)

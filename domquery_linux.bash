@@ -2321,3 +2321,152 @@ elif [[ -n "${BASH_VERSION:-}" ]]; then
   }
   complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
+
+# ------------------------------------------------------------------------------
+# domq-expire: Domain-Drop- & Expiry-Radar für die Watchlist
+# ------------------------------------------------------------------------------
+domq-expire() {
+  local max_days=60
+  local show_all=0
+  local json_mode=0
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --all|-a)  show_all=1; shift ;;
+      --json|-j) json_mode=1; shift ;;
+      --help|-h)
+        echo "Verwendung: domq-expire [TAGE] [--all] [--json]"
+        echo "Prüft Watchlist-Domains (domq-fav) via RDAP auf ihr Ablaufdatum (Standard: <= 60 Tage)."
+        return 0
+        ;;
+      [0-9]*)    max_days="$1"; shift ;;
+      *)         echo "Unbekannte Option: $1" >&2; return 1 ;;
+    esac
+  done
+
+  local fav_file="${DOMQUERY_FAV_FILE:-$HOME/.domquery_favorites}"
+  if [[ ! -f "$fav_file" ]] || [[ ! -s "$fav_file" ]]; then
+    if [[ $json_mode -eq 1 ]]; then
+      python3 -c 'import json; print(json.dumps({"command":"domq-expire","results":[],"summary":{"total":0,"critical":0,"warning":0},"notice":"Hinweis gemäß EU AI Act (Art. 50) & Markenrecht: Automatisierte technische RDAP-Abfrage ohne Rechtsberatung."}, ensure_ascii=False))'
+    else
+      echo "Watchlist ist leer ($fav_file). Füge zuerst Domains mit 'domq-fav add <domain>' hinzu."
+    fi
+    return 0
+  fi
+
+  python3 - "$fav_file" "$max_days" "$show_all" "$json_mode" << 'PYEOF'
+import sys, json, urllib.request, urllib.error
+from datetime import datetime, timezone
+
+fav_file = sys.argv[1]
+max_days = int(sys.argv[2])
+show_all = sys.argv[3] == "1"
+json_mode = sys.argv[4] == "1"
+
+with open(fav_file, "r", encoding="utf-8") as f:
+    domains = sorted(set(line.strip().lower() for line in f if line.strip() and not line.startswith("#")))
+
+now = datetime.now(timezone.utc)
+results = []
+critical_cnt = 0
+warning_cnt = 0
+
+for dom in domains:
+    url = "https://rdap.org" + "/domain/" + dom
+    exp_str = None
+    days_left = None
+    status = "UNKNOWN"
+    note = ""
+
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "M1K3-DomQuery/4.23.0", "Accept": "application/rdap+json"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            for ev in data.get("events", []):
+                if ev.get("eventAction") == "expiration":
+                    exp_str = ev.get("eventDate")
+                    break
+            if exp_str:
+                dt = datetime.fromisoformat(exp_str.replace("Z", "+00:00"))
+                days_left = (dt - now).days
+                exp_str = dt.strftime("%Y-%m-%d")
+                if days_left <= 30:
+                    status = "CRITICAL"
+                    critical_cnt += 1
+                elif days_left <= max_days:
+                    status = "WARNING"
+                    warning_cnt += 1
+                else:
+                    status = "OK"
+            else:
+                status = "NO_EXPIRY_DATA"
+                note = "Registry liefert kein Ablaufdatum via RDAP (z.B. .de)"
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            import subprocess
+            try:
+                out = subprocess.check_output(["whois", dom], stderr=subprocess.STDOUT, timeout=6).decode("utf-8", errors="ignore").lower()
+                if any(k in out for k in ("nserver:", "name server:", "status: connect", "registrant")):
+                    status = "REGISTERED_NO_RDAP"
+                    note = "Registriert (TLD ohne RDAP-Expiry, z.B. .de)"
+                else:
+                    status = "AVAILABLE_OR_DROPPED"
+                    note = "Frei / nicht registriert"
+            except Exception:
+                status = "AVAILABLE_OR_DROPPED"
+                note = "Kein RDAP-Eintrag gefunden"
+        else:
+            status = "ERROR"
+            note = f"HTTP {e.code}"
+    except Exception as e:
+        status = "ERROR"
+        note = str(e)
+
+    results.append({
+        "domain": dom,
+        "status": status,
+        "expiration_date": exp_str,
+        "days_left": days_left,
+        "note": note
+    })
+
+results.sort(key=lambda x: (x["days_left"] is None, x["days_left"] if x["days_left"] is not None else 999999))
+
+filtered = results if show_all else [
+    r for r in results if r["status"] in ("CRITICAL", "WARNING", "AVAILABLE_OR_DROPPED")
+]
+
+if json_mode:
+    payload = {
+        "command": "domq-expire",
+        "threshold_days": max_days,
+        "results": filtered,
+        "summary": {
+            "checked": len(domains),
+            "critical": critical_cnt,
+            "warning": warning_cnt
+        },
+        "legal_and_ai_notice": "Automatisierte technische RDAP-Auswertung (EU AI Act Art. 50 Transparenzhinweis). Keine Gewähr auf Verfügbarkeit; keine Rechts- oder Markenberatung."
+    }
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
+else:
+    print(f"=== DomQuery Expiry-Radar (Fenster: <= {max_days} Tage | Geprüft: {len(domains)}) ===")
+    if not filtered:
+        print(f"Keine Watchlist-Domains laufen in den nächsten {max_days} Tagen ab. (Nutze '--all' für alle Einträge)")
+    else:
+        print(f"{'DOMAIN':<32} {'ABLAUF':<12} {'TAGE':>6}  {'STATUS'}")
+        print("-" * 74)
+        for r in filtered:
+            exp_disp = r["expiration_date"] or "n/a"
+            days_disp = f"{r['days_left']}d" if r["days_left"] is not None else "-"
+            extra = f" ({r['note']})" if r["note"] else ""
+            print(f"{r['domain']:<32} {exp_disp:<12} {days_disp:>6}  {r['status']}{extra}")
+    print("\nHinweis (EU AI Act Art. 50 & Markenrecht): Technische RDAP-Abfrage ohne Gewähr; keine Rechtsberatung.")
+
+if critical_cnt > 0:
+    sys.exit(2)
+elif warning_cnt > 0:
+    sys.exit(1)
+sys.exit(0)
+PYEOF
+}

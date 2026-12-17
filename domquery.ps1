@@ -1633,3 +1633,39 @@ function domq-diff {
     }
     Write-DomqFooter
 }
+
+function domq-expire {
+    [CmdletBinding()]
+    param([int]$Days = 60, [switch]$All, [switch]$Json)
+    $favFile = if ($env:DOMQUERY_FAV_FILE) { $env:DOMQUERY_FAV_FILE } else { Join-Path $HOME ".domquery_favorites" }
+    if (-not (Test-Path $favFile) -or (Get-Item $favFile).Length -eq 0) {
+        if ($Json) { @{ command = "domq-expire"; results = @(); summary = @{ checked = 0; critical = 0; warning = 0 }; legal_and_ai_notice = "Hinweis gemäß EU AI Act (Art. 50) & Markenrecht: Technische RDAP-Abfrage ohne Rechtsberatung." } | ConvertTo-Json -Depth 4 }
+        else { Write-Host "Watchlist ist leer ($favFile)." }
+        return
+    }
+    $domains = Get-Content $favFile | Where-Object { $_.Trim() -and -not $_.StartsWith("#") } | ForEach-Object { $_.Trim().ToLower() } | Sort-Object -Unique
+    $now = (Get-Date).ToUniversalTime(); $results = @(); $crit = 0; $warn = 0
+    foreach ($dom in $domains) {
+        $expStr = $null; $daysLeft = $null; $status = "UNKNOWN"; $note = ""
+        try {
+            $resp = Invoke-RestMethod -Uri ("https://rdap.org" + "/domain/" + $dom) -Headers @{ "User-Agent" = "M1K3-DomQuery/4.23.0"; "Accept" = "application/rdap+json" } -TimeoutSec 8
+            $expEv = $resp.events | Where-Object { $_.eventAction -eq "expiration" } | Select-Object -First 1
+            if ($expEv) {
+                $dt = [DateTimeOffset]::Parse($expEv.eventDate).UtcDateTime
+                $daysLeft = [int]($dt - $now).TotalDays; $expStr = $dt.ToString("yyyy-MM-dd")
+                if ($daysLeft -le 30) { $status = "CRITICAL"; $crit++ } elseif ($daysLeft -le $Days) { $status = "WARNING"; $warn++ } else { $status = "OK" }
+            } else { $status = "NO_EXPIRY_DATA"; $note = "Registry liefert kein Ablaufdatum via RDAP" }
+        } catch {
+            if ($_.Exception.Response.StatusCode.value__ -eq 404) { $status = "AVAILABLE_OR_DROPPED"; $note = "Kein RDAP-Eintrag (oder TLD ohne RDAP wie .de)" }
+            else { $status = "ERROR"; $note = $_.Exception.Message }
+        }
+        $results += [PSCustomObject]@{ domain = $dom; status = $status; expiration_date = $expStr; days_left = $daysLeft; note = $note }
+    }
+    $filtered = if ($All) { $results } else { $results | Where-Object { $_.status -in @("CRITICAL", "WARNING", "AVAILABLE_OR_DROPPED") } }
+    if ($Json) { @{ command = "domq-expire"; threshold_days = $Days; results = @($filtered); summary = @{ checked = $domains.Count; critical = $crit; warning = $warn }; legal_and_ai_notice = "Automatisierte technische RDAP-Auswertung (EU AI Act Art. 50). Keine Rechtsberatung." } | ConvertTo-Json -Depth 5 }
+    else {
+        Write-Host "=== DomQuery Expiry-Radar (<= $Days Tage | Geprüft: $($domains.Count)) ==="
+        if (-not $filtered) { Write-Host "Keine Watchlist-Domains laufen in den nächsten $Days Tagen ab." } else { $filtered | Format-Table domain, expiration_date, days_left, status, note -AutoSize }
+        Write-Host "`nHinweis (EU AI Act Art. 50 & Markenrecht): Technische RDAP-Abfrage ohne Gewähr; keine Rechtsberatung."
+    }
+}
