@@ -2,7 +2,7 @@ import shutil
 #!/usr/bin/env python3
 """Zentraler Build-Generator für M1K3-DomQuery (Unix-Targets + SHA256SUMS)."""
 from pathlib import Path
-import subprocess, hashlib, sys
+import subprocess, hashlib, sys, re
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "domquery.zsh"
@@ -48,8 +48,19 @@ def write_sha256sums():
     (ROOT / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"🔐 SHA256SUMS aktualisiert ({len(lines)} Dateien).")
 
+def sync_landingpage():
+    ver = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    lp = ROOT / "landingpage_domquery" / "index.html"
+    if lp.is_file():
+        html = lp.read_text(encoding="utf-8")
+        new_html = re.sub(r"(<span id=\"dqVer\">)[^<]+(</span>)", rf"\\g<1>{ver}\\g<2>", html)
+        if new_html != html:
+            lp.write_text(new_html, encoding="utf-8")
+            print(f"🌐 Landingpage-Fallback auf {ver} aktualisiert.")
+
 if __name__ == "__main__":
     build_unix()
+    sync_landingpage()
     verify_syntax()
     write_sha256sums()
     print("🚀 Build komplett!")

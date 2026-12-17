@@ -102,6 +102,12 @@ domq-update
 
 **⏱ Hinweis zu Watchlist, Scheduler & Register-Links:** Automatisierte Prüfungen (`domq-fav watch` / `schedule`) respektieren Registry-Rate-Limits und bieten **keine Reservierungs- oder Dropcatching-Garantie**. Recherchen über `domq-dpma` öffnen öffentliche Register-Links und ersetzen keine anwaltliche Ähnlichkeitsrecherche (Phonetik, Waren-/Dienstleistungsklassen). Auch HTML-Pitch-Reports (`domq-export html`) unterliegen der Transparenzpflicht gemäß **EU AI Act (Art. 50)**.
 
+### ⚙️ Multi-OS-Build, GitHub Actions CI & SHA256-Integrität (ab v4.17.0)
+
+- **Single-Source-Build (`build.py`):** Erzeugt aus `domquery.zsh` automatisch die kompatiblen Varianten für macOS Bash 3.2 (`domquery.bash`) und Linux (`domquery_linux.bash`) inkl. Syntax-Check.
+- **Automatisierte CI-Matrix:** Prüft jeden Push über GitHub Actions parallel auf **macOS**, **Ubuntu Linux** und **Windows PowerShell** (30 Befehle plattformübergreifend).
+- **Kryptografische Update-Sicherheit (`SHA256SUMS`):** `domq-update` verifiziert alle 13 Toolkit-Dateien vor der Installation per SHA-256-Prüfsumme.
+
 ### 🧮 Marken- & Domain-Vergleichsmatrix in `domq-matrix` (ab v4.14.0)
 
 - **Mehrere Kandidaten nebeneinander:** Vergleicht beliebig viele Wunschnamen parallel über mehrere TLDs (`--tlds`, Standard: `de,com,eu,io,ai`).
