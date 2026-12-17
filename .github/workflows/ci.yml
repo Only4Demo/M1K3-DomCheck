@@ -27,13 +27,17 @@ jobs:
           python3 build.py
           if command -v zsh >/dev/null 2>&1; then
             zsh -n domquery.zsh
-            zsh -c 'source ./domquery.zsh && domq-version'
+            zsh -o aliases -c 'source ./domquery.zsh
+domq-version'
           fi
           bash -n domquery.bash
           bash -n domquery_linux.bash
           bash -n install.sh
           bash -n uninstall.sh
-          bash -c 'source ./domquery.bash && domq-version'
+          bash -O expand_aliases -c 'source ./domquery.bash
+domq-version
+source ./domquery_linux.bash
+domq-version'
           if command -v shasum >/dev/null 2>&1; then
             shasum -a 256 -c SHA256SUMS
           else
