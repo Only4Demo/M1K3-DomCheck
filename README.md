@@ -82,14 +82,15 @@ domq-update
 | **19** | **`domq-set`** `[--dach\|--tech\|--biz\|--short\|--all] <name1> [name2 ...]`<br>Prüft TLD-Sets (Standard, DACH, Tech, Business, Short, All = 35 TLDs) | `domq-set --dach meinefirma` |
 | **20** | **`domq-social`** `<name1\|@handle> [name2 ...]`<br>Prüft Social-Media-Handles auf GitHub, Instagram, X, TikTok, YouTube, Reddit & LinkedIn | `domq-social domquery @meinefirma` |
 | **21** | **`domq-ssl`** `<domain1.tld> [domain2 ...]`<br>Prüft HTTP->HTTPS Redirect-Kette, TLS-Protokoll/Cipher, CA-Aussteller, SANs & Zertifikats-Restlaufzeit | `domq-ssl domquery.de github.com` |
-| **22** | **`domq-test`** `[basisname]`<br>Führt Selbsttest aller Befehle inkl. Fehler-Detailausgabe aus | `domq-test meinprojekt` |
-| **23** | **`domq-th`** `"<präfix>" "<suffix>" "<tld>" [--all] [--delay <sek>]`<br>Serienabfrage mit Fortschritt und Export nach `~/_/DomQuery` | `domq-th "{{a..z},{0..9}}" "th" "de"` |
-| **24** | **`domq-typo`** `<domain1.tld> [domain2 ...] [--limit <n>]`<br>Prüft Typosquatting- & Phishing-Varianten (Dreher, Auslassungen, Tastatur-Nachbarn) | `domq-typo domquery.de --limit 25` |
-| **25** | **`domq-ui`**<br>Interaktives Terminal-Menü für Checks, Pitch-Reports & Watchlist | `domq-ui` |
-| **26** | **`domq-uninstall`** `[-Purge \| --purge]`<br>Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
-| **27** | **`domq-update`** `[/pfad \| --github \| -Github]`<br>Aktualisiert `~/.domquery/` vom NAS/lokal (mit automatischem GitHub-Fallback) | `domq-update` |
-| **28** | **`domq-version`**<br>Zeigt die installierte Toolkit-Version an | `domq-version` |
-| **29** | **`domq-whois`** `<domain1.tld> [domain2 ...] [--raw]`<br>Klassischer Port-43-WHOIS-Lookup (inkl. Registrar, DNSSEC & RDAP-Fallback) | `domq-whois domquery.de github.com` |
+| **22** | **`domq-stats`** `[--export\|--reset]`<br>Zeigt lokale Nutzungs-, Treffer- & Befehlsstatistiken aus den Protokollen | `domq-stats` |
+| **23** | **`domq-test`** `[basisname]`<br>Führt Selbsttest aller Befehle inkl. Fehler-Detailausgabe aus | `domq-test meinprojekt` |
+| **24** | **`domq-th`** `"<präfix>" "<suffix>" "<tld>" [--all] [--delay <sek>]`<br>Serienabfrage mit Fortschritt und Export nach `~/_/DomQuery` | `domq-th "{{a..z},{0..9}}" "th" "de"` |
+| **25** | **`domq-typo`** `<domain1.tld> [domain2 ...] [--limit <n>]`<br>Prüft Typosquatting- & Phishing-Varianten (Dreher, Auslassungen, Tastatur-Nachbarn) | `domq-typo domquery.de --limit 25` |
+| **26** | **`domq-ui`**<br>Interaktives Terminal-Menü für Checks, Pitch-Reports & Watchlist | `domq-ui` |
+| **27** | **`domq-uninstall`** `[-Purge \| --purge]`<br>Entfernt `~/.domquery/` & Profil-Einträge (mit `--purge` auch Logs) | `domq-uninstall` |
+| **28** | **`domq-update`** `[/pfad \| --github \| -Github]`<br>Aktualisiert `~/.domquery/` vom NAS/lokal (mit automatischem GitHub-Fallback) | `domq-update` |
+| **29** | **`domq-version`**<br>Zeigt die installierte Toolkit-Version an | `domq-version` |
+| **30** | **`domq-whois`** `<domain1.tld> [domain2 ...] [--raw]`<br>Klassischer Port-43-WHOIS-Lookup (inkl. Registrar, DNSSEC & RDAP-Fallback) | `domq-whois domquery.de github.com` |
 
 **Globale Parameter & Auto-Protokollierung:** Alle Domain-Meldungen (`✅ FREI`, `❌ BELEGT`, `⚠️`, `❓`) werden automatisch in `~/_/DomQuery/verlauf_<befehl>_YYYY-MM-DD_HH-MM-SS.log` protokolliert. Mit **`--belegt`** (`-Belegt`) werden `BELEGT`-Meldungen nur in der Protokolldatei ausgeblendet (im Terminal bleiben alle Meldungen sichtbar), mit **`--nolog`** (`-NoLog`) wird die Datei-Protokollierung deaktiviert. Jeder Befehlsaufruf beginnt zudem mit einem optischen Prompt-Header (`▶ domq-...`) samt Trennlinie (ideal bei verketteten Befehlen) und endet – ebenso wie jede Logdatei – mit einem kompakten Vorbehalts- und Rechtshinweis auf diese Bestimmungen.
 
