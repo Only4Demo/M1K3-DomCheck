@@ -1883,7 +1883,8 @@ _domq_check_update_hint() {
   if [ -f "$cache" ]; then
     local lat; lat=$(cat "$cache" 2>/dev/null | tr -d '[:space:]')
     local cur; cur=$(cat "$dir/VERSION" 2>/dev/null | tr -d "[:space:]")
-    if [ -n "$lat" ] && [ "$lat" != "$cur" ] && [ "$(printf '%s\n%s\n' "$cur" "$lat" | sort -V | tail -n 1)" = "$lat" ]; then
+    local lat_v="${lat#v}" cur_v="${cur#v}"
+    if [ -n "$lat_v" ] && [ "$lat_v" != "$cur_v" ] && [ "$(printf '%s\n%s\n' "$cur_v" "$lat_v" | sort -V | tail -n 1)" = "$lat_v" ]; then
       printf "💡 Neue Version %s verfügbar! Aktualisieren mit: domq-update\n" "$lat"
     fi
   fi
