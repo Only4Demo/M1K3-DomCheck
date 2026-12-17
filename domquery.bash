@@ -2290,7 +2290,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       compadd -a flags
     fi
   }
-  compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  (( $+functions[compdef] )) && compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
