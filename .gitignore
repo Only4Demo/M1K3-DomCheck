@@ -7,3 +7,5 @@ landingpage_domquery/
 .deploy.env
 
 assets/
+**/.DS_Store
+main

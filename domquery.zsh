@@ -2216,38 +2216,68 @@ domq-check() {
 
 
 domq-ui() {
-  while true; do
-    echo ""
-    echo "╔══════════════════════════════════════════════════════════════════"
-    echo "║  🌐 M1K3-DomQuery – Interaktives Menü (domq-ui)"
-    echo "╠══════════════════════════════════════════════════════════════════"
-    echo "║  1) 🔎 All-in-One Schnell-Check (domq-check)"
-    echo "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set --dach)"
-    echo "║  3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)"
-    echo "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)"
-    echo "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)"
-    echo "║  6) ⚖️  Marken- & Register-Check (domq-dpma --all)"
-    echo "║  7) 🔍 Typosquatting-Schutz-Check (domq-typo)"
-    echo "║  8) 📱 Social-Media-Handle-Check (domq-social)"
-    echo "║ 11) 📊 Namens- & Wettbewerbs-Matrix (domq-matrix)"
-    echo "║  0) 🚪 Beenden"
-    echo "╚══════════════════════════════════════════════════════════════════"
-    printf "Auswahl [0-11]: "
-    read -r choice
-    case "$choice" in
-      1) printf "Wunschname (ohne TLD): "; read -r q; [ -n "$q" ] && domq-check "$q" --full ;;
-      2) printf "Wunschname (ohne TLD): "; read -r q; [ -n "$q" ] && domq-set --dach "$q" ;;
-      3) printf "Domain (z.B. domquery.de): "; read -r q; [ -n "$q" ] && domq-dns "$q" ;;
-      4) printf "Wunschname für DACH HTML-Report: "; read -r q; [ -n "$q" ] && domq-export html domq-set --dach "$q" ;;
-      5) domq-fav watch ;;
-      6) printf "Marken-/Projektname: "; read -r q; [ -n "$q" ] && domq-dpma "$q" --all ;;
-      7) printf "Domain (z.B. domquery.de): "; read -r q; [ -n "$q" ] && domq-typo "$q" ;;
-      8) printf "Name oder @Handle: "; read -r q; [ -n "$q" ] && domq-social "$q" ;;
-      11) printf "Namen (Leerzeichen-getrennt): "; read -r q; [ -n "$q" ] && domq-matrix ${=q} ;;
-      0|q|exit) echo "👋 domq-ui beendet."; break ;;
-      *) echo "⚠️  Ungültige Auswahl." ;;
-    esac
-  done
+  _domq_header "domq-ui"
+  echo "  === M1K3-DomQuery :: Interaktives Schnellmenue (v4.21.0) ==="
+  echo "  [1] All-in-One Check        (domq-check [--audit|--full])"
+  echo "  [2] TLD-Sets & Einzelcheck  (domq-set / domq-all)"
+  echo "  [3] Vergleichs-Matrix       (domq-matrix --social)"
+  echo "  [4] DNS, SSL & Security     (domq-dns / domq-ssl / domq-whois)"
+  echo "  [5] Marken- & Typo-Schutz   (domq-dpma / domq-typo)"
+  echo "  [6] Watchlist & Diff-Check  (domq-fav watch / domq-diff --watch)"
+  echo "  [7] Wort- & Serien-Generator(domq-gen / domq-combo / domq-th)"
+  echo "  [8] Verlauf & HTML-Report   (domq-history --free / domq-export html)"
+  echo "  [9] Hilfe, Status & Update  (domq-help / domq-test / domq-update)"
+  echo "  [0] Beenden"
+  echo ""
+  local choice arg extra
+  printf "  Auswahl [0-9]: "
+  read -r choice
+  case "$choice" in
+    1)
+      printf "  Wunschname (z. B. meinefirma): "; read -r arg
+      printf "  Modus [1=Standard, 2=--audit, 3=--full]: "; read -r extra
+      case "$extra" in
+        2) domq-check "$arg" --audit ;;
+        3) domq-check "$arg" --full ;;
+        *) domq-check "$arg" ;;
+      esac ;;
+    2)
+      printf "  Wunschname oder Domain.tld: "; read -r arg
+      if [[ "$arg" == *.* ]]; then domq-all $arg; else domq-set --dach "$arg"; fi ;;
+    3)
+      printf "  Wunschnamen (leerzeichengetrennt): "; read -r arg
+      domq-matrix ${=arg} --social ;;
+    4)
+      printf "  Domain (z. B. domquery.de): "; read -r arg
+      domq-dns "$arg" ;;
+    5)
+      printf "  Markenname oder Domain: "; read -r arg
+      if [[ "$arg" == *.* ]]; then domq-typo "$arg"; else domq-dpma "$arg"; fi ;;
+    6)
+      printf "  Aktion [1=Watch-Check, 2=Snapshot-Diff, 3=Liste]: "; read -r extra
+      case "$extra" in
+        2) domq-diff --watch ;;
+        3) domq-fav list ;;
+        *) domq-fav watch ;;
+      esac ;;
+    7)
+      printf "  Wortstamm (leer = Zufall): "; read -r arg
+      if [[ -n "$arg" ]]; then domq-gen --word "$arg" 8 de --check; else domq-gen 6 8 de --check; fi ;;
+    8)
+      printf "  Aktion [1=Freie Funde, 2=Verlauf, 3=HTML-Pitch-Report]: "; read -r extra
+      case "$extra" in
+        1) domq-history --free ;;
+        3) printf "  Name fuer HTML-Report: "; read -r arg; domq-export html domq-set --dach "$arg" ;;
+        *) domq-history ;;
+      esac ;;
+    9)
+      domq-help ;;
+    0|"")
+      echo "  Beendet." ;;
+    *)
+      echo "  Ungueltige Auswahl." ;;
+  esac
+  _domq_footer
 }
 
 if [[ -n "${ZSH_VERSION:-}" ]]; then
