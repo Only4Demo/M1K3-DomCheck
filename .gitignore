@@ -9,3 +9,4 @@ landingpage_domquery/
 assets/
 **/.DS_Store
 main
+deploy_lp.sh
