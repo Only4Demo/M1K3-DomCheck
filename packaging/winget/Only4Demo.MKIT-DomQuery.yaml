@@ -1,0 +1,20 @@
+PackageIdentifier: Only4Demo.MKIT-DomQuery
+PackageVersion: 4.26.0
+PackageLocale: de-DE
+Publisher: Only4Demo
+PackageName: MKIT-DomQuery
+PackageUrl: https://domquery.de
+License: MIT
+LicenseUrl: https://github.com
+ShortDescription: Modulares CLI-Toolkit fuer Domain-Checks (RDAP/WHOIS), DNS-Security, SSL-Audit & Markenrecherche
+ManifestType: singleton
+ManifestVersion: 1.6.0
+Installers:
+  - Architecture: neutral
+    InstallerType: zip
+    NestedInstallerType: portable
+    NestedInstallerFiles:
+      - RelativeFilePath: MKIT-DomQuery-4.26.0/install.ps1
+        PortableCommandAlias: domquery-setup
+    InstallerUrl: https://github.com
+    InstallerSha256: UPDATE_ON_RELEASE

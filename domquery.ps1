@@ -550,8 +550,8 @@ function domq-export {
         [Parameter(Position=1)][scriptblock]$Command
     )
     $fmt = if ($Format) { $Format.ToLower().Trim() } else { "" }
-    if (($fmt -notin @("csv","json","md","html")) -or -not $Command) {
-        Write-Host "Verwendung: domq-export <csv|json|md|html> { <domq-befehl> }"
+    if (($fmt -notin @("csv","json","md","html","pdf")) -or -not $Command) {
+        Write-Host "Verwendung: domq-export <csv|json|md|html|pdf> { <domq-befehl> }"
         Write-Host "Beispiel:   domq-export html { domq-set -Dach meinefirma }"
         return
     }
@@ -584,7 +584,8 @@ function domq-export {
         foreach ($r in $rows) { $md += "| $($r.status) | **$($r.domain)** | $($r.details) |" }
         $md += @("", "---", "*🤖 AI GENERATED · Abfrageergebnisse unter Vorbehalt (siehe README.md).*")
         $md -join "`r`n" | Set-Content -Path $outFile -Encoding UTF8
-    } elseif ($fmt -eq "html") {
+    } elseif ($fmt -in @("html","pdf")) {
+        $origOut=$outFile; if ($fmt -eq "pdf") { $outFile=[IO.Path]::ChangeExtension($outFile,".html") }
         $freeCnt = ($rows | Where-Object { $_.status -eq "FREI" }).Count
         $busyCnt = ($rows | Where-Object { $_.status -eq "BELEGT" }).Count
         $warnCnt = $rows.Count - $freeCnt - $busyCnt
@@ -622,7 +623,8 @@ $trHtml</tbody></table>
 </body></html>
 "@
         $html | Set-Content -Path $outFile -Encoding UTF8
-        if (-not $script:DomQNested) { Start-Process -FilePath $outFile -UseShellExecute -ErrorAction SilentlyContinue }
+        if (-not $script:DomQNested) { if ($fmt -eq "pdf") { $b=@("$env:ProgramFiles (x86)\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Google\Chrome\Application\chrome.exe")|Where-Object{Test-Path $_}|Select-Object -First 1; if ($b) { Start-Process $b @("--headless","--disable-gpu","--print-to-pdf=`"$origOut`"","`"$([Uri]$outFile).AbsoluteUri`"") -Wait -WindowStyle Hidden; Remove-Item $outFile -Force; $outFile=$origOut } else { Write-Host "⚠️ Kein PDF-Renderer – HTML gespeichert: $outFile"; return } }
+        Start-Process -FilePath $outFile -UseShellExecute -ErrorAction SilentlyContinue }
     } else {
         if ($PSVersionTable.PSVersion.Major -ge 7) {
             $rows | Export-Csv -Path $outFile -Delimiter ";" -Encoding UTF8
@@ -793,7 +795,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-diff --watch" -ForegroundColor Yellow
     Write-Host (" 19. ") -NoNewline; Write-Host "domq-expire" -ForegroundColor Cyan -NoNewline; Write-Host " [TAGE] [--all] [--json]"
     Write-Host "     Beispiel: domq-expire 30 --all" -ForegroundColor Yellow
-    Write-Host (" 20. ") -NoNewline; Write-Host "domq-export" -ForegroundColor Cyan -NoNewline; Write-Host " <csv|json|md|html> <domq-befehl ...>"
+    Write-Host (" 20. ") -NoNewline; Write-Host "domq-export" -ForegroundColor Cyan -NoNewline; Write-Host " <csv|json|md|html|pdf> <domq-befehl ...>"
     Write-Host "     Beispiel: domq-export html domq-set meinefirma" -ForegroundColor Yellow
     Write-Host (" 21. ") -NoNewline; Write-Host "domq-fav" -ForegroundColor Cyan -NoNewline; Write-Host " <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]"
     Write-Host "     Beispiel: domq-fav add wunschname.de && domq-fav check" -ForegroundColor Yellow
@@ -957,15 +959,16 @@ function Invoke-domqfavCore {
                 elseif ($c -match '^❌\s+([^\s]+)\s+ist\s+BELEGT') { $curr[$Matches[1]] = "BELEGT" }
                 elseif ($c -match '^(?:⚠️|❓)\s+([^\s]+)\s+->\s+(.+)$') { $curr[$Matches[1]] = "HINWEIS ($($Matches[2]))" }
             }
-            $changes = 0
+            $changes = 0; $changedMsgs = @()
             foreach ($k in $curr.Keys) {
                 $st = $curr[$k]
                 if (-not $prev.ContainsKey($k)) { Write-Host "🆕 ${k}: $st (erstmals erfasst)" }
-                elseif ($prev[$k] -ne $st) { $changes++; $ic = if ($st -eq "FREI") { "🎉" } else { "🔄" }; Write-Host "$ic ${k}: STATUSWECHSEL $($prev[$k])  ➡️  $st" }
+                elseif ($prev[$k] -ne $st) { $changes++; $ic = if ($st -eq "FREI") { "🎉" } else { "🔄" }; $changedMsgs += "$ic ${k}: $($prev[$k]) -> $st"; Write-Host "$ic ${k}: STATUSWECHSEL $($prev[$k])  ➡️  $st" }
                 else { Write-Host "🟰 ${k}: $st (unverändert)" }
             }
             $curr | ConvertTo-Json -Depth 3 | Set-Content -Path $stateFile -Encoding UTF8
             Write-Host "💾 Watch-Status gespeichert ($($curr.Count) Domains, $changes Änderungen · $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))"
+            if ($changedMsgs.Count -gt 0 -and -not $script:DomQNested) { try { Add-Type -AssemblyName System.Windows.Forms; $n = New-Object System.Windows.Forms.NotifyIcon; $n.Icon = [System.Drawing.SystemIcons]::Information; $n.Visible = $true; $n.ShowBalloonTip(8000, "DomQuery.de Watch", ($changedMsgs[0..([Math]::Min(2,$changedMsgs.Count-1))] -join "; "), [System.Windows.Forms.ToolTipIcon]::Info) } catch {} }
         }
         "schedule" {
             $hour = if ($Domains -and $Domains[0] -match '^\d+$') { [int]$Domains[0] } else { 9 }
@@ -1696,7 +1699,7 @@ function domq-ui {
                 switch ($sub) {
                     "1" { $q = Read-Host "Domain (Enter=-Watch)"; if ($q) { domq-diff -Domain $q } else { domq-diff -Watch } }
                     "2" { domq-expire -All }
-                    "3" { $f = Read-Host "Format [html|csv|json|md]"; if (-not $f) { $f = "html" }; $q = Read-Host "Wunschname"; if ($q) { domq-export $f { domq-set -Dach $q } } }
+                    "3" { $f = Read-Host "Format [html|pdf|csv|json|md]"; if (-not $f) { $f = "html" }; $q = Read-Host "Wunschname"; if ($q) { domq-export $f { domq-set -Dach $q } } }
                     "4" { $a = Read-Host "Aktion [list|add|del|check|watch|schedule|unschedule]"; if (-not $a) { $a = "list" }; if ($a -in @("add","del")) { $q = Read-Host "Domain(s)"; if ($q) { domq-fav $a @($q -split "\s+") } } else { domq-fav $a } }
                     { $_ -in @("0","") } { break }
                     default { Write-Host "⚠️ Ungültig." -ForegroundColor Yellow }
@@ -1758,7 +1761,7 @@ $script:DomQMeta = @{
     "domq-th"        = "[🧬 Generator & Serien] Präfix-/Suffix-Serie prüfen (z.B. {a..z})"
     "domq-diff"      = "[👁️ Watchlist & Automation] DNS/SSL-Snapshot vergleichen (-Watch)"
     "domq-expire"    = "[👁️ Watchlist & Automation] Domain-Ablauf-Radar (Watchlist <= 60 Tage)"
-    "domq-export"    = "[👁️ Watchlist & Automation] Pitch-Report exportieren (HTML/CSV/JSON/MD)"
+    "domq-export"    = "[👁️ Watchlist & Automation] Pitch-Report exportieren (HTML/PDF/CSV/JSON/MD)"
     "domq-fav"       = "[👁️ Watchlist & Automation] Favoriten verwalten & überwachen"
     "domq-help"      = "[⚙️ Verwaltung & System] Alle 31 Befehle & Beispiele anzeigen"
     "domq-history"   = "[⚙️ Verwaltung & System] Verlauf & gefundene freie Domains (-Free)"

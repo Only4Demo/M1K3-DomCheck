@@ -21,7 +21,7 @@ hdr_path, base = sys.argv[1], float(sys.argv[2])
 wait = base + random.uniform(0.15, 0.55)
 try:
     txt = open(hdr_path, "r", encoding="utf-8", errors="ignore").read()
-    m = re.search(r'(?im)^retry-after:\s*(\d+)', txt)
+    m = re.search(r'(?im)^retry-after:\\s*(\d+)', txt)
     if m:
         ra = float(m.group(1))
         if 0 < ra <= 15:
@@ -647,8 +647,8 @@ PYEOF
 
 domq-export() {
     local fmt=$(echo "$1" | tr '[:upper:]' '[:lower:]')
-    if [[ "$fmt" != "csv" && "$fmt" != "json" && "$fmt" != "md" && "$fmt" != "html" ]] || [[ $# -lt 2 ]]; then
-        echo "Verwendung: domq-export <csv|json|md|html> <domq-befehl ...>"
+    if [[ "$fmt" != "csv" && "$fmt" != "json" && "$fmt" != "md" && "$fmt" != "html" && "$fmt" != "pdf" ]] || [[ $# -lt 2 ]]; then
+        echo "Verwendung: domq-export <csv|json|md|html|pdf> <domq-befehl ...>"
         echo "Beispiel:   domq-export html domq-set --dach meinefirma"
         return 1
     fi
@@ -695,7 +695,9 @@ elif fmt == "md":
             icon = "✅" if r["status"] == "FREI" else ("❌" if r["status"] == "BELEGT" else "⚠️")
             f.write(f"| `{r['domain']}` | {icon} **{r['status']}** | {r['details']} | {r['timestamp']} |\n")
         f.write(f"\n> ⚖️ *{disclaimer}*\n")
-elif fmt == "html":
+elif fmt in ("html","pdf"):
+    orig_out=outfile
+    if fmt=="pdf": outfile=outfile[:-4]+".html"
     free_c = sum(1 for r in rows if r["status"] == "FREI")
     used_c = sum(1 for r in rows if r["status"] == "BELEGT")
     warn_c = len(rows) - free_c - used_c
@@ -704,9 +706,13 @@ elif fmt == "html":
         for r in rows
     )
     page = f"""<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DomQuery.de Pitch-Report – {html.escape(cmd_str)}</title><style>:root{{--bg:#0f172a;--card:#1e293b;--fg:#f8fafc;--muted:#94a3b8;--border:#334155}}@media print{{:root{{--bg:#fff;--card:#fff;--fg:#0f172a;--muted:#475569;--border:#cbd5e1}}body{{padding:0}}}}body{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:2rem;line-height:1.5}}.wrap{{max-width:920px;margin:0 auto}}.head{{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--border);padding-bottom:1rem;margin-bottom:1.5rem}}.head h1{{margin:0;font-size:1.4rem}}.sub{{color:var(--muted);font-size:.9rem;margin-top:.25rem}}.kpis{{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.5rem}}.kpi{{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem}}.kpi b{{display:block;font-size:1.4rem}}.kpi span{{color:var(--muted);font-size:.8rem}}table{{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}}th,td{{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border);font-size:.92rem}}th{{background:rgba(148,163,184,.1);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}}.dom{{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600}}.ts{{color:var(--muted);font-size:.82rem}}.badge{{display:inline-block;padding:.2rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700}}.free{{background:rgba(34,197,94,.18);color:#22c55e}}.used{{background:rgba(239,68,68,.18);color:#ef4444}}.warn{{background:rgba(245,158,11,.18);color:#f59e0b}}.flt{{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}}@media print{{.flt{{display:none}}}}.fbtn{{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:.4rem .8rem;font-size:.82rem;font-weight:600;cursor:pointer}}.fbtn.act{{background:#0284c7;border-color:#38bdf8;color:#fff}}.fsearch{{margin-left:auto;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;font-size:.84rem}}.foot{{margin-top:1.5rem;padding:1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:.82rem;color:var(--muted)}}</style></head><body>
-<script>document.addEventListener("DOMContentLoaded",()=>{{const p=document.body.innerText;const m=[...p.matchAll(/(DNS-Security-Audit-Score|SSL\/TLS-Audit-Score):\s*([A-F]\+?)\s*\((\d+\/100)/g)];if(m.length){{const bar=document.createElement("div");bar.className="audit-badge-bar";bar.style.cssText="display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;";m.forEach(x=>{{const c=document.createElement("div");const g=x[2];const col=g.startsWith("A")?"#10b981":g==="B"?"#3b82f6":g==="C"?"#f59e0b":"#ef4444";c.style.cssText="padding:10px 16px;border-radius:10px;background:"+col+"22;border:1px solid "+col+";font-weight:700;";c.textContent="🛡️ "+x[1]+": "+g+" ("+x[3]+" Punkte)";bar.appendChild(c);}});const h=document.querySelector("h1,header");if(h)h.after(bar);}}}});</script><div class="wrap"><div class="head"><div><h1>🌐 DomQuery.de – Domain-Verfügbarkeitsreport</h1><div class="sub">Abfrage: <code>{html.escape(cmd_str)}</code></div></div><div class="sub">{html.escape(ts)}</div></div><div class="kpis"><div class="kpi"><b>{len(rows)}</b><span>Geprüft gesamt</span></div><div class="kpi"><b style="color:#22c55e">{free_c}</b><span>Frei (verfügbar)</span></div><div class="kpi"><b style="color:#ef4444">{used_c}</b><span>Belegt</span></div><div class="kpi"><b style="color:#f59e0b">{warn_c}</b><span>Hinweise</span></div></div><div class="flt"><button type="button" class="fbtn act" onclick="dqFlt('all',this)">Alle ({len(rows)})</button><button type="button" class="fbtn" onclick="dqFlt('free',this)">✅ Nur Frei ({free_c})</button><button type="button" class="fbtn" onclick="dqFlt('used',this)">❌ Nur Belegt ({used_c})</button><input id="dqS" class="fsearch" type="search" placeholder="Filtern..." oninput="dqFlt(window._dqM||'all')"></div><table><thead><tr><th>Domain</th><th>Status</th><th>Details</th><th>Zeitstempel</th></tr></thead><tbody>{trs}</tbody></table><div class="foot">⚖️ {html.escape(disclaimer)}<br>Generiert mit <b>MKIT-DomQuery</b> (AI GENERATED · ohne Gewähr)</div></div><script>window._dqM="all";function dqFlt(m,b){{window._dqM=m;if(b){{document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("act"));b.classList.add("act")}}const q=(document.getElementById("dqS").value||"").toLowerCase();document.querySelectorAll("tbody tr").forEach(tr=>{{const c=tr.querySelector(".badge")?.className||"";const ok=(m==="all")||(m==="free"&&c.includes("free"))||(m==="used"&&c.includes("used"));tr.style.display=(ok&&(!q||tr.textContent.toLowerCase().includes(q)))?"":"none"}})}}</script></body></html>"""
+<script>document.addEventListener("DOMContentLoaded",()=>{{const p=document.body.innerText;const m=[...p.matchAll(/(DNS-Security-Audit-Score|SSL/TLS-Audit-Score):\\s*([A-F]\+?)\s*\((\d+\/100)/g)];if(m.length){{const bar=document.createElement("div");bar.className="audit-badge-bar";bar.style.cssText="display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;";m.forEach(x=>{{const c=document.createElement("div");const g=x[2];const col=g.startsWith("A")?"#10b981":g==="B"?"#3b82f6":g==="C"?"#f59e0b":"#ef4444";c.style.cssText="padding:10px 16px;border-radius:10px;background:"+col+"22;border:1px solid "+col+";font-weight:700;";c.textContent="🛡️ "+x[1]+": "+g+" ("+x[3]+" Punkte)";bar.appendChild(c);}});const h=document.querySelector("h1,header");if(h)h.after(bar);}}}});</script><div class="wrap"><div class="head"><div><h1>🌐 DomQuery.de – Domain-Verfügbarkeitsreport</h1><div class="sub">Abfrage: <code>{html.escape(cmd_str)}</code></div></div><div class="sub">{html.escape(ts)}</div></div><div class="kpis"><div class="kpi"><b>{len(rows)}</b><span>Geprüft gesamt</span></div><div class="kpi"><b style="color:#22c55e">{free_c}</b><span>Frei (verfügbar)</span></div><div class="kpi"><b style="color:#ef4444">{used_c}</b><span>Belegt</span></div><div class="kpi"><b style="color:#f59e0b">{warn_c}</b><span>Hinweise</span></div></div><div class="flt"><button type="button" class="fbtn act" onclick="dqFlt('all',this)">Alle ({len(rows)})</button><button type="button" class="fbtn" onclick="dqFlt('free',this)">✅ Nur Frei ({free_c})</button><button type="button" class="fbtn" onclick="dqFlt('used',this)">❌ Nur Belegt ({used_c})</button><input id="dqS" class="fsearch" type="search" placeholder="Filtern..." oninput="dqFlt(window._dqM||'all')"></div><table><thead><tr><th>Domain</th><th>Status</th><th>Details</th><th>Zeitstempel</th></tr></thead><tbody>{trs}</tbody></table><div class="foot">⚖️ {html.escape(disclaimer)}<br>Generiert mit <b>MKIT-DomQuery</b> (AI GENERATED · ohne Gewähr)</div></div><script>window._dqM="all";function dqFlt(m,b){{window._dqM=m;if(b){{document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("act"));b.classList.add("act")}}const q=(document.getElementById("dqS").value||"").toLowerCase();document.querySelectorAll("tbody tr").forEach(tr=>{{const c=tr.querySelector(".badge")?.className||"";const ok=(m==="all")||(m==="free"&&c.includes("free"))||(m==="used"&&c.includes("used"));tr.style.display=(ok&&(!q||tr.textContent.toLowerCase().includes(q)))?"":"none"}})}}</script></body></html>"""
     with open(outfile, "w", encoding="utf-8") as f:
         f.write(page)
+    if fmt=="pdf":
+        import shutil,subprocess,os;b=next((x for x in ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome","/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",shutil.which("google-chrome"),shutil.which("chromium")] if x and os.path.exists(x)),None)
+        if b: subprocess.run([b,"--headless","--disable-gpu",f"--print-to-pdf={orig_out}",f"file://{outfile}"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);os.unlink(outfile);outfile=orig_out
+        else: print("⚠️ Kein PDF-Renderer – HTML gespeichert:",outfile);sys.exit(0)
 else:
     with open(outfile, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=["domain", "status", "details", "timestamp"], delimiter=";")
@@ -937,7 +943,7 @@ _domq_help_core() {
   printf "\n${m}👁️  -> Watchlist & Automation (4)${r}\n"
   printf " 18. ${c}domq-diff${r} [--watch|--reset] [name1 ...]\n     Beispiel: ${y}domq-diff --watch${r}\n"
   printf " 19. ${c}domq-expire${r} [TAGE] [--all] [--json]\n     Beispiel: ${y}domq-expire 30 --all${r}\n"
-  printf " 20. ${c}domq-export${r} <csv|json|md|html> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set meinefirma${r}\n"
+  printf " 20. ${c}domq-export${r} <csv|json|md|html|pdf> <domq-befehl ...>\n     Beispiel: ${y}domq-export html domq-set meinefirma${r}\n"
   printf " 21. ${c}domq-fav${r} <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]\n     Beispiel: ${y}domq-fav add wunschname.de && domq-fav check${r}\n"
   printf "\n${m}⚙️  -> Verwaltung & System (10)${r}\n"
   printf " 22. ${c}domq-help${r}\n     Beispiel: ${y}domq-help${r}\n"
@@ -1100,7 +1106,7 @@ _domq_fav_core() {
     check) local favs=(); while IFS= read -r l; do [ -n "$l" ] && favs+=("$l"); done < "$favfile"
       [ ${#favs[@]} -eq 0 ] && echo "📭 Keine Favoriten gespeichert." && return 0
       echo "🔍 Prüfe ${#favs[@]} Favorit(en)..."; _domq_all_core "${favs[@]}" ;;
-    watch|--diff)
+    diff|--diff)
       shift
       _domq_diff_core --watch "$@"
       return $? ;;
@@ -1109,7 +1115,7 @@ _domq_fav_core() {
       echo "👁️  Watch-Check für ${#favs[@]} Favorit(en)..."
       local raw; raw=$(_domq_all_core "${favs[@]}")
       python3 - "$statefile" "$raw" << 'PYEOF'
-import sys, json, re, pathlib
+import sys, os, json, re, pathlib
 from datetime import datetime
 
 sf = pathlib.Path(sys.argv[1])
@@ -1128,6 +1134,7 @@ for line in raw.splitlines():
     elif m3: curr[m3.group(1)] = f"HINWEIS ({m3.group(2)})"
 
 changes = 0
+changed_msgs = []
 for dom, st in curr.items():
     old = prev.get(dom)
     if old is None:
@@ -1136,11 +1143,19 @@ for dom, st in curr.items():
         changes += 1
         icon = "🎉" if st == "FREI" else "🔄"
         print(f"{icon} {dom}: STATUSWECHSEL {old}  ➡️  {st}")
+        changed_msgs.append(f"{icon} {dom}: {old} -> {st}")
     else:
         print(f"🟰 {dom}: {st} (unverändert)")
 
 sf.write_text(json.dumps(curr, ensure_ascii=False, indent=2), encoding="utf-8")
 print(f"💾 Watch-Status gespeichert ({len(curr)} Domains, {changes} Änderungen · {ts})")
+if changed_msgs and not os.environ.get("DOMQ_NESTED"):
+    import subprocess, shutil
+    msg = "; ".join(changed_msgs[:3])
+    if sys.platform == "darwin" and shutil.which("osascript"):
+        subprocess.run(["osascript", "-e", f"display notification {json.dumps(msg)} with title \"DomQuery.de Watch\""], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif shutil.which("notify-send"):
+        subprocess.run(["notify-send", "DomQuery.de Watch", msg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 PYEOF
       ;;
     schedule)
@@ -1529,7 +1544,7 @@ for marker in ("\nDomain Name:", "\nDomain:", "\ndomain:"):
         raw_clean = raw[idx+1:]
         break
 lines = [l.strip() for l in raw_clean.splitlines() if l.strip() and not l.strip().startswith(("%", "#", ">>>", "NOTICE:", "TERMS OF USE:"))]
-if any(re.search(r"(?i)^(no match|not found|no entries found|nothing found|domain not found|status:\s*(free|available)|is free)", l) for l in lines):
+if any(re.search(r"(?i)^(no match|not found|no entries found|nothing found|domain not found|status:\\s*(free|available)|is free)", l) for l in lines):
     print("   Status:       ✅ Domain ist FREI (kein WHOIS-Eintrag)")
     sys.exit(0)
 keys = re.compile(r"^(Domain Name|Domain|Registrar|Registrar IANA ID|Registrar Abuse Contact Email|Creation Date|Created|Registered|Updated Date|Last Updated|Changed|Registry Expiry Date|Registrar Registration Expiration Date|Expiry Date|Expiration Date|Paid-till|Domain Status|Status|Name Server|Nserver|DNSSEC|Holder|Registrant Organization|Registrant Country)\s*:", re.I)
@@ -1850,7 +1865,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-gen (--word dom 3)" _domq_gen_core --word dom 3
   _run_t "domq-check (${base_name})" domq-check "${base_name}"
   _run_t "domq-file (Temp-Liste)" bash -c 'tf=$(mktemp); printf "m1k3-selfcheck-xyz99.pl\n" > "$tf"; source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-file "$tf" --nolog; rc=$?; rm -f "$tf" "$HOME/_/DomQuery"/verlauf_file_*_tmp.* "$HOME/_/DomQuery"/export_*_tmp.* 2>/dev/null; exit $rc'
-  _run_t "domq-export (html & md)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; out=$(domq-export html domq-de "${1:-meinefirma}.de"); f=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$f" ] && rm -f "$f"' _ "${base_name}"
+  _run_t "domq-export (html, md & pdf)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; out=$(domq-export html domq-de "${1:-meinefirma}.de"); f=$(printf "%s\n" "$out" | awk "/Export gespeichert/{print \$NF}"); [ -f "$f" ] && rm -f "$f"' _ "${base_name}"
   _run_t "domq-fav (watch)" _domq_fav_core watch
   _run_t "domq-ui (Menü-Start & Beenden)" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; printf "0\n" | domq-ui >/dev/null'
   _run_t "domq-version & SHA256SUMS" bash -c 'source "$HOME/.domquery/domquery_linux.bash" 2>/dev/null || true; domq-version >/dev/null && (cd "$HOME/.domquery" && [ -s VERSION ] && [ -s de_words.txt ] && ([ ! -f SHA256SUMS ] || grep -E "VERSION|de_words\.txt|uninstall\.sh" SHA256SUMS | (shasum -a 256 -c - >/dev/null 2>&1 || sha256sum -c - >/dev/null 2>&1)))'
@@ -1988,8 +2003,8 @@ for l in raw.splitlines():
     c = re.sub(r'\x1b\[[0-9;]*m', '', l).strip()
     if not c: continue
     lines.append(c)
-    if (m := re.match(r'^✅\s+([^\s]+)\s+ist\s+FREI(?:\s*\(([^)]+)\))?', c)): rows.append({"domain": m.group(1), "status": "FREI", "details": m.group(2) or "Verfügbar"})
-    elif (m := re.match(r'^❌\s+([^\s]+)\s+ist\s+BELEGT(?:\s*\(([^)]+)\))?', c)): rows.append({"domain": m.group(1), "status": "BELEGT", "details": m.group(2) or "Registriert"})
+    if (m := re.match(r'^✅\s+([^\s]+)\s+ist\s+FREI(?:\\s*\(([^)]+)\))?', c)): rows.append({"domain": m.group(1), "status": "FREI", "details": m.group(2) or "Verfügbar"})
+    elif (m := re.match(r'^❌\s+([^\s]+)\s+ist\s+BELEGT(?:\\s*\(([^)]+)\))?', c)): rows.append({"domain": m.group(1), "status": "BELEGT", "details": m.group(2) or "Registriert"})
     elif (m := re.match(r'^(?:⚠️|❓)\s+([^\s]+)\s+->\s+(.+)$', c)): rows.append({"domain": m.group(1), "status": "HINWEIS", "details": m.group(2)})
 print(json.dumps({"_disclaimer": "AI GENERATED (EU AI Act Art. 50) · Rein technische Prüfung ohne Gewähr.", "version": sys.argv[4], "command": sys.argv[2], "exit_code": int(sys.argv[3]), "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "results": rows, "raw_lines": lines}, ensure_ascii=False, indent=2))
 PYJ
@@ -2347,7 +2362,7 @@ domq-ui() {
            case "$sub" in
              1) printf "Domain (Enter=--watch): "; read -r arg; [[ -n "$arg" ]] && domq-diff "$arg" || domq-diff --watch ;;
              2) domq-expire --all ;;
-             3) printf "Format [html|csv|json|md]: "; read -r a1; printf "Wunschname: "; read -r a2; [[ -n "$a2" ]] && domq-export "${a1:-html}" domq-set --dach "$a2" ;;
+             3) printf "Format [html|pdf|csv|json|md]: "; read -r a1; printf "Wunschname: "; read -r a2; [[ -n "$a2" ]] && domq-export "${a1:-html}" domq-set --dach "$a2" ;;
              4) printf "Aktion [list|add|del|check|watch|schedule|unschedule]: "; read -r a1; case "$a1" in add|del) printf "Domain(s): "; read -r a2; [[ -n "$a2" ]] && { [[ -n "$ZSH_VERSION" ]] && domq-fav "$a1" ${=a2} || domq-fav "$a1" $a2; };; *) domq-fav "${a1:-list}";; esac ;;
              0|"") break ;; *) printf "\033[33m⚠️ Ungültig.\033[0m\n" ;;
            esac
@@ -2362,7 +2377,7 @@ domq-ui() {
            case "$sub" in
              1) domq-help ;;
              2) printf "Filter [Enter|--free|--open]: "; read -r arg; [[ -n "$arg" ]] && domq-history "$arg" || domq-history ;;
-             3) printf "Version (z.B. v4.25.0): "; read -r a1; printf "Notiz: "; read -r a2; [[ -n "$a1" ]] && domq-release "$a1" "${a2:-Release $a1}" ;;
+             3) printf "Version (z.B. v4.26.0): "; read -r a1; printf "Notiz: "; read -r a2; [[ -n "$a1" ]] && domq-release "$a1" "${a2:-Release $a1}" ;;
              4) printf "Version (Enter=Liste): "; read -r arg; [[ -n "$arg" ]] && domq-rollback "$arg" || domq-rollback ;;
              5) domq-stats ;;
              6) printf "Basisname [meinefirma]: "; read -r arg; domq-test "${arg:-meinefirma}" ;;
@@ -2434,7 +2449,7 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
       g_watch=(
         'domq-diff:DNS/SSL-Snapshot vergleichen (--watch)'
         'domq-expire:Domain-Ablauf-Radar (Watchlist <= 60 Tage)'
-        'domq-export:Pitch-Report exportieren (HTML/CSV/JSON/MD)'
+        'domq-export:Pitch-Report exportieren (HTML/PDF/CSV/JSON/MD)'
         'domq-fav:Favoriten verwalten & überwachen'
       )
       g_sys=(
