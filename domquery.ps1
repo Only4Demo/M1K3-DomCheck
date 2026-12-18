@@ -1755,8 +1755,10 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
                 [Console]::WriteLine("  domq-diff     domq-expire   domq-export   domq-fav")
                 [Console]::WriteLine("── ⚙️  Verwaltung & System (10) ──")
                 [Console]::WriteLine("  domq-help     domq-history  domq-release  domq-rollback domq-stats    domq-test     domq-ui       domq-uninstall domq-update   domq-version")
-                [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+                for ($i = 0; $i -lt 11; $i++) { [Console]::WriteLine("") }
+                [Console]::SetCursorPosition(0, [Math]::Max(0, [Console]::CursorTop - 11))
                 if ($oldView) { try { Set-PSReadLineOption -PredictionViewStyle $oldView -ErrorAction SilentlyContinue } catch {} }
+                [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
                 return
             }
         }
