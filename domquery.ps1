@@ -1733,7 +1733,10 @@ function domq-ui {
 }
 
 # PowerShell Tab-Completion für domq-Befehle (analog zu macOS Zsh / Linux Bash)
-# PSReadLine KeyHandler unverändert lassen (Kompatibilität mit externen Profil-Suites)
+if (Get-Module -ListAvailable -Name PSReadLine) {
+    Set-PSReadLineOption -EditMode Windows -ErrorAction SilentlyContinue
+    Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete -ErrorAction SilentlyContinue
+}
 
 $script:DomQMeta = @{
     "domq-all"       = "[🌐 Domain-Checks] Universal-Check (.com, .eu, .ai, ...)"
