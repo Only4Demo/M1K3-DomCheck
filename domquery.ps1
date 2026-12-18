@@ -1743,6 +1743,7 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
             $pref = $Matches[2]
             $hits = @($script:DomQMeta.Keys | Where-Object { $_ -like "$pref*" })
             if ($hits.Count -gt 1) {
+                try { Set-PSReadLineOption -PredictionViewStyle InlineView -ErrorAction SilentlyContinue } catch {}
                 [Console]::WriteLine("")
                 [Console]::WriteLine("── 🌐 Domain-Checks (6) ──")
                 [Console]::WriteLine("  domq-all      domq-check    domq-de       domq-file     domq-matrix   domq-set")
@@ -1758,6 +1759,7 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
                 return
             }
         }
+        try { Set-PSReadLineOption -PredictionViewStyle ListView -ErrorAction SilentlyContinue } catch {}
         [Microsoft.PowerShell.PSConsoleReadLine]::MenuComplete()
     } -ErrorAction SilentlyContinue
 }
