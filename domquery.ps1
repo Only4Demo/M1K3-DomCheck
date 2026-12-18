@@ -5,12 +5,12 @@ function Get-DomQVersion {
     return "v3.5.2"
 }
 function domq-version {
-    Write-Host "🌐 M1K3-DomQuery $(Get-DomQVersion) (PowerShell)"
+    Write-Host "🌐 MKIT-DomQuery $(Get-DomQVersion) (PowerShell)"
 }
 
 # AI GENERATED (Created with AI assistance)
 # ==============================================================================
-# M1K3-DomQuery – DOMAIN-CHECK TOOLKIT FÜR WINDOWS (PowerShell 5.1 & 7+)
+# MKIT-DomQuery – DOMAIN-CHECK TOOLKIT FÜR WINDOWS (PowerShell 5.1 & 7+)
 # ==============================================================================
 
 function Get-DomCheckOutDir {
@@ -22,7 +22,7 @@ function Get-DomCheckOutDir {
 function Get-HttpStatusCode([string]$Url) {
     for ($attempt = 1; $attempt -le 2; $attempt++) {
         try {
-            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ "User-Agent"="M1K3-DomQuery/2.5"; "Accept"="application/rdap+json" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
+            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ "User-Agent"="MKIT-DomQuery/2.5"; "Accept"="application/rdap+json" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
             if ($Url -match "denic\.de" -and $resp.Content -match '"free"') { return 404 }
             return [int]$resp.StatusCode
         } catch {
@@ -89,7 +89,7 @@ function _domq_http_rdap {
     $rng = New-Object System.Random
     for ($attempt = 1; $attempt -le 4; $attempt++) {
         try {
-            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ Accept = "application/rdap+json"; "User-Agent" = "M1K3-DomQuery/4.7" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
+            $resp = Invoke-WebRequest -Uri $Url -Method Get -Headers @{ Accept = "application/rdap+json"; "User-Agent" = "MKIT-DomQuery/4.7" } -TimeoutSec 8 -UseBasicParsing -ErrorAction Stop
             return [int]$resp.StatusCode
         } catch {
             $status = 0
@@ -398,12 +398,12 @@ function Invoke-domqupdateCore {
     if ($Github -or $SourceDir -eq "--github" -or $SourceDir -eq "-Github") {
         $zip = Join-Path $env:TEMP "m1k3_domcheck_gh.zip"
         $ext = Join-Path $env:TEMP "m1k3_domcheck_gh"
-        $url = "https://github" + ".com/Only4Demo/M1K3-DomQuery/archive/refs/heads/main.zip"
+        $url = "https://github" + ".com/Only4Demo/MKIT-DomQuery/archive/refs/heads/main.zip"
         Write-Host "🐙 Lade aktuelles Release von GitHub..."
         Remove-Item $ext -Recurse -Force -ErrorAction SilentlyContinue
         Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
         Expand-Archive -Path $zip -DestinationPath $ext -Force
-        & (Join-Path $ext "M1K3-DomQuery-main\install.ps1")
+        & (Join-Path $ext "MKIT-DomQuery-main\install.ps1")
         . $PROFILE
         . (Join-Path $env:USERPROFILE ".domquery\domquery.ps1"); Remove-Item (Join-Path $HOME ".domquery\.latest_version"), (Join-Path $HOME ".domquery\.last_update_check") -Force -ErrorAction SilentlyContinue
         Write-Host "🔄 GitHub-Update erfolgreich eingespielt!"
@@ -610,7 +610,7 @@ tr.free td:first-child{color:#4ade80;font-weight:600} tr.busy td:first-child{col
 footer{margin-top:1.5rem;font-size:.82rem;color:#94a3b8}
 </style></head><body>
 <h1>🌐 DomQuery.de – Domain Pitch-Report</h1>
-<div class="sub">Erstellt am $tsRow · M1K3-DomQuery</div>
+<div class="sub">Erstellt am $tsRow · MKIT-DomQuery</div>
 <div class="cards">
   <div class="card"><span style="color:#4ade80">$freeCnt</span>Frei</div>
   <div class="card"><span style="color:#f87171">$busyCnt</span>Belegt</div>
@@ -742,13 +742,13 @@ function Invoke-domquninstallCore {
     } else {
         Remove-Item (Join-Path $HOME ".domquery") -Recurse -Force -ErrorAction SilentlyContinue
         Get-ChildItem Function:\domq-* -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
-        Write-Host "✅ M1K3-DomQuery wurde vollständig entfernt."
+        Write-Host "✅ MKIT-DomQuery wurde vollständig entfernt."
     }
 }
 
 function Invoke-domqhelpCore {
     $v = Get-DomQVersion
-    Write-Host "🌐 M1K3-DomQuery ($v) – BEFEHLE NACH KATEGORIEN (31 Befehle · AI GENERATED)" -ForegroundColor White
+    Write-Host "🌐 MKIT-DomQuery ($v) – BEFEHLE NACH KATEGORIEN (31 Befehle · AI GENERATED)" -ForegroundColor White
     Write-Host "======================================================================" -ForegroundColor DarkGray
     Write-Host "Globale Flags: -Belegt (BELEGT nur im Log ausblenden) | -NoLog | -Json" -ForegroundColor Green
     Write-Host "`n🌐  -> Domain-Checks (6)" -ForegroundColor Magenta
@@ -974,12 +974,12 @@ function Invoke-domqfavCore {
             $psCmd = ". `$PROFILE; `$o = domq-fav watch -NoLog | Out-String; Add-Content -Path '$logFile' -Value `$o; if (`$o -match 'STATUSWECHSEL') { Add-Type -AssemblyName System.Windows.Forms; `$n = New-Object System.Windows.Forms.NotifyIcon; `$n.Icon = [System.Drawing.SystemIcons]::Information; `$n.Visible = `$true; `$n.ShowBalloonTip(8000, 'DomQuery.de Watch', 'Statuswechsel bei deinen Favoriten erkannt!', [System.Windows.Forms.ToolTipIcon]::Info) }"
             $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -Command `"$psCmd`""
             $trigger = New-ScheduledTaskTrigger -Daily -At ("{0:D2}:00" -f $hour)
-            Register-ScheduledTask -TaskName "M1K3-DomQuery-Watch" -Action $action -Trigger $trigger -Description "Taeglicher DomQuery.de Favoriten Watch-Check" -Force | Out-Null
-            Write-Host ("⏰ Windows Aufgabenplanung eingerichtet (täglich {0:D2}:00 Uhr): M1K3-DomQuery-Watch" -f $hour)
+            Register-ScheduledTask -TaskName "MKIT-DomQuery-Watch" -Action $action -Trigger $trigger -Description "Taeglicher DomQuery.de Favoriten Watch-Check" -Force | Out-Null
+            Write-Host ("⏰ Windows Aufgabenplanung eingerichtet (täglich {0:D2}:00 Uhr): MKIT-DomQuery-Watch" -f $hour)
         }
         "unschedule" {
-            Unregister-ScheduledTask -TaskName "M1K3-DomQuery-Watch" -Confirm:$false -ErrorAction SilentlyContinue
-            Write-Host "🛑 Windows Aufgabe (M1K3-DomQuery-Watch) entfernt."
+            Unregister-ScheduledTask -TaskName "MKIT-DomQuery-Watch" -Confirm:$false -ErrorAction SilentlyContinue
+            Write-Host "🛑 Windows Aufgabe (MKIT-DomQuery-Watch) entfernt."
         }
         default { $favs = @(Get-Content $favFile -Encoding UTF8 | Where-Object { $_.Trim() -ne "" })
             if ($favs.Count -eq 0) { Write-Host "📭 Keine Favoriten gespeichert (domq-fav add <domain.tld>)."; return }
@@ -1353,7 +1353,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
         }
     }
 
-    Write-TestLog "🧪 Starte M1K3-DomQuery Selbsttest ($ts · Basis: $baseName)..."
+    Write-TestLog "🧪 Starte MKIT-DomQuery Selbsttest ($ts · Basis: $baseName)..."
     Invoke-SingleTest "domq-de ($baseName.de)" { Invoke-domqdeCore "$baseName.de" }
     Invoke-SingleTest "domq-all ($baseName.pl & mike.ag)" { Invoke-domqallCore @("$baseName.pl", "mike.ag") }
     Invoke-SingleTest "domq-set (Standard-Set: $baseName)" { Invoke-domqsetCore $baseName }
@@ -1392,7 +1392,7 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     if ($script:DomQMeta.Count -lt 31) { throw "DomQMeta unvollstaendig ($($script:DomQMeta.Count)/31)" } }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
-    Add-Content -Path $testLog -Value "🌐 M1K3-DomQuery $(Get-DomQVersion) · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -Encoding UTF8
+    Add-Content -Path $testLog -Value "🌐 MKIT-DomQuery $(Get-DomQVersion) · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -Encoding UTF8
     Add-Content -Path $testLog -Value "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -Encoding UTF8
     $script:DomQLastLog = $testLog
 }
@@ -1409,7 +1409,7 @@ function Show-DomQUpdateHint {
     if (($now - $last) -ge 86400) {
         try { Set-Content -Path $stamp -Value $now -Encoding UTF8 } catch {}
         try {
-            $rem = (Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Only4Demo/M1K3-DomQuery/main/VERSION" -TimeoutSec 2 -UseBasicParsing -ErrorAction Stop).Content.Trim()
+            $rem = (Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Only4Demo/MKIT-DomQuery/main/VERSION" -TimeoutSec 2 -UseBasicParsing -ErrorAction Stop).Content.Trim()
             if ($rem) { Set-Content -Path $cache -Value $rem -Encoding UTF8 }
         } catch {}
     }
@@ -1437,7 +1437,7 @@ function Show-DomQFooter {
         $allLines = Get-Content -Path $script:DomQLastLog -Encoding UTF8; $allLines | Select-Object -First 20 | ForEach-Object { Write-Host $_ }; if ($allLines.Count -gt 20) { Write-Host "... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)" -ForegroundColor DarkGray }
         Write-Host "📄 Protokoll: $($script:DomQLastLog)" -ForegroundColor DarkGray
     }
-    Write-Host "🌐 M1K3-DomQuery $v · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -ForegroundColor DarkGray
+    Write-Host "🌐 MKIT-DomQuery $v · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -ForegroundColor DarkGray
     Write-Host "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -ForegroundColor DarkGray
 }
 
@@ -1488,7 +1488,7 @@ function Invoke-DomQRun {
     }
     if ($wroteLog) {
         $v = Get-DomQVersion
-        Add-Content -Path $logFile -Value "🌐 M1K3-DomQuery $v · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -Encoding UTF8
+        Add-Content -Path $logFile -Value "🌐 MKIT-DomQuery $v · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -Encoding UTF8
         Add-Content -Path $logFile -Value "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" -Encoding UTF8
         $script:DomQLastLog = $logFile
     }
@@ -1556,12 +1556,12 @@ Register-ArgumentCompleter -CommandName domq-all,domq-check,domq-combo,domq-de,d
 
 
 function Invoke-domqstatsCore {
-    Write-Host "📈 GitHub- & Nutzungs-Statistiken (Only4Demo/M1K3-DomQuery)" -ForegroundColor Cyan
+    Write-Host "📈 GitHub- & Nutzungs-Statistiken (Only4Demo/MKIT-DomQuery)" -ForegroundColor Cyan
     Write-Host "   (Zero-Tracking: reine passive GitHub-Repo- & Release-Metriken)" -ForegroundColor DarkGray
     Write-Host "======================================================================"
     try {
-        $hdr = @{ Accept = "application/vnd.github+json"; "User-Agent" = "M1K3-DomQuery" }
-        $api = "https://api.github.com/repos/Only4Demo/M1K3-DomQuery"; $info = Invoke-RestMethod -Uri $api -Headers $hdr -TimeoutSec 10
+        $hdr = @{ Accept = "application/vnd.github+json"; "User-Agent" = "MKIT-DomQuery" }
+        $api = "https://api.github.com/repos/Only4Demo/MKIT-DomQuery"; $info = Invoke-RestMethod -Uri $api -Headers $hdr -TimeoutSec 10
         $rels = Invoke-RestMethod -Uri "$api/releases" -Headers $hdr -TimeoutSec 10
         $totalDl = 0
         foreach ($r in $rels) { foreach ($a in $r.assets) { $totalDl += [int]$a.download_count } }
@@ -1595,7 +1595,7 @@ function domq-ui {
     while ($true) {
         Write-Host ""
         Write-Host "╔══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
-        Write-Host "║  🌐 M1K3-DomQuery ($v) – Hauptmenü (domq-ui)" -ForegroundColor Cyan
+        Write-Host "║  🌐 MKIT-DomQuery ($v) – Hauptmenü (domq-ui)" -ForegroundColor Cyan
         Write-Host "╠══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
         Write-Host "║  1) 🚀 Schnellstart & Kombi-Workflows (9 Workflows)"
         Write-Host "║  2) 🌐 Domain-Checks (6 Befehle)"
@@ -1828,7 +1828,7 @@ function domq-expire {
     foreach ($dom in $domains) {
         $expStr = $null; $daysLeft = $null; $status = "UNKNOWN"; $note = ""
         try {
-            $resp = Invoke-RestMethod -Uri ("https://rdap.org" + "/domain/" + $dom) -Headers @{ "User-Agent" = "M1K3-DomQuery/4.23.0"; "Accept" = "application/rdap+json" } -TimeoutSec 8
+            $resp = Invoke-RestMethod -Uri ("https://rdap.org" + "/domain/" + $dom) -Headers @{ "User-Agent" = "MKIT-DomQuery/4.23.0"; "Accept" = "application/rdap+json" } -TimeoutSec 8
             $expEv = $resp.events | Where-Object { $_.eventAction -eq "expiration" } | Select-Object -First 1
             if ($expEv) {
                 $dt = [DateTimeOffset]::Parse($expEv.eventDate).UtcDateTime

@@ -1,4 +1,4 @@
-# 🌐 M1K3-DomQuery (`DomQuery.de`)
+# 🌐 MKIT-DomQuery (`DomQuery.de`)
 
 > > **🤖 Transparenzhinweis gemäß EU AI Act (Verordnung (EU) 2024/1689, Art. 50):**  
 > Dieses Software-Toolkit, die zugehörigen Installationsskripte sowie die Dokumentation wurden unter Einsatz von Künstlicher Intelligenz (**AI GENERATED**) entwickelt, strukturiert und dokumentiert. **Verwende Code mit Vorsicht.**
@@ -19,31 +19,31 @@ Kompatibel mit:
 ### Option A: Direkt über GitHub (ohne NAS)
 **macOS & Linux:**
 ```bash
-git clone https://github.com/Only4Demo/M1K3-DomQuery.git /tmp/M1K3-DomQuery && bash /tmp/M1K3-DomQuery/install.sh && rm -rf /tmp/M1K3-DomQuery
+git clone https://github.com/Only4Demo/MKIT-DomQuery.git /tmp/MKIT-DomQuery && bash /tmp/MKIT-DomQuery/install.sh && rm -rf /tmp/MKIT-DomQuery
 ```
 **Windows (PowerShell):**
 ```powershell
-git clone https://github.com/Only4Demo/M1K3-DomQuery.git "\$env:TEMP\M1K3-DomQuery"; & "\(env:TEMP\M1K3-DomQuery\install.ps1"; Remove-Item "\)env:TEMP\M1K3-DomQuery" -Recurse -Force
+git clone https://github.com/Only4Demo/MKIT-DomQuery.git "\$env:TEMP\MKIT-DomQuery"; & "\(env:TEMP\MKIT-DomQuery\install.ps1"; Remove-Item "\)env:TEMP\MKIT-DomQuery" -Recurse -Force
 ```
 
 ### Option B: Vom NAS oder lokalen Ordner
 
 ### macOS & Linux
-1. Im Terminal einmalig `install.sh` direkt aus dem Ordner `_M1K3-DomQuery` (z. B. vom eingehängten NAS) starten:
+1. Im Terminal einmalig `install.sh` direkt aus dem Ordner `_MKIT-DomQuery` (z. B. vom eingehängten NAS) starten:
    ```bash
-   bash /pfad/zu/_M1K3-DomQuery/install.sh
+   bash /pfad/zu/_MKIT-DomQuery/install.sh
    ```
 2. Danach einmalig `source ~/.zshrc` (bzw. `source ~/.bashrc` unter Linux) ausführen oder ein neues Terminal öffnen.
 
 ### Windows (PowerShell 5.1 & 7+)
-1. Im Ordner `_M1K3-DomQuery` (auch direkt über UNC-Netzwerkpfade wie `\\NAS\...\_M1K3-DomQuery`) **`install.bat` per Doppelklick** starten.
-2. Danach PowerShell / Windows Terminal neu öffnen *(bei Erstinstallation über UNC-Pfad einmalig `domq-update "\\NAS\...\_M1K3-DomQuery"` ausführen, damit der dauerhafte UNC-Pfad in `.source_path` gespeichert wird)*.
+1. Im Ordner `_MKIT-DomQuery` (auch direkt über UNC-Netzwerkpfade wie `\\NAS\...\_MKIT-DomQuery`) **`install.bat` per Doppelklick** starten.
+2. Danach PowerShell / Windows Terminal neu öffnen *(bei Erstinstallation über UNC-Pfad einmalig `domq-update "\\NAS\...\_MKIT-DomQuery"` ausführen, damit der dauerhafte UNC-Pfad in `.source_path` gespeichert wird)*.
 
 ---
 
 ## 🔄 Updates einspielen (`domq-update`)
 
-Sobald der Ordner `_M1K3-DomQuery` auf dem NAS (oder lokal) aktualisiert wurde, genügt auf jedem Rechner im Terminal bzw. in PowerShell *(ist kein NAS/lokaler Ordner erreichbar, weicht `domq-update` automatisch auf GitHub aus)*:
+Sobald der Ordner `_MKIT-DomQuery` auf dem NAS (oder lokal) aktualisiert wurde, genügt auf jedem Rechner im Terminal bzw. in PowerShell *(ist kein NAS/lokaler Ordner erreichbar, weicht `domq-update` automatisch auf GitHub aus)*:
 ```bash
 domq-update
 ```

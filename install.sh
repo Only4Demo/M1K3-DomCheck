@@ -27,7 +27,7 @@ echo "$SCRIPT_DIR" > "$TARGET_DIR/.source_path"
 
 # Alte Backup-Ordner & lose Skriptdateien auf dem System entfernen (außer dem aktuellen Quellordner)
 for base in "$HOME" "$HOME/Desktop" "$HOME/Schreibtisch" "$HOME/Downloads"; do
-  for old_item in "Domain_Check_Backups" "_DomainCheckBackup" "_DomCheckSAFE" "_M1K3-DomQuery" "domquery.zsh"; do
+  for old_item in "Domain_Check_Backups" "_DomainCheckBackup" "_DomCheckSAFE" "_MKIT-DomQuery" "domquery.zsh"; do
     candidate="$base/$old_item"
     if [ -e "$candidate" ] && [ "$candidate" != "$SCRIPT_DIR" ]; then
       rm -rf "$candidate"

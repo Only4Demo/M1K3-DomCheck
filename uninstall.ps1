@@ -1,7 +1,7 @@
 # AI GENERATED (Created with AI assistance)
 param([switch]$Purge)
 
-Write-Host "🧹 Starte Deinstallation von M1K3-DomQuery..." -ForegroundColor Cyan
+Write-Host "🧹 Starte Deinstallation von MKIT-DomQuery..." -ForegroundColor Cyan
 $dirs = @((Join-Path $HOME ".domquery"), (Join-Path $HOME ".domcheck"))
 foreach ($d in $dirs) { if (Test-Path $d) { Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue } }
 
@@ -13,7 +13,7 @@ $profiles = @(
 
 foreach ($p in $profiles) {
     if ($p -and (Test-Path $p)) {
-        $lines = Get-Content $p -Encoding UTF8 | Where-Object { $_ -notmatch 'M1K3-DomQuery|M1K3-DomCheck|\.domquery|\.domcheck|domquery\.ps1|domain_check_toolkit\.ps1' }
+        $lines = Get-Content $p -Encoding UTF8 | Where-Object { $_ -notmatch 'MKIT-DomQuery|M1K3-DomCheck|\.domquery|\.domcheck|domquery\.ps1|domain_check_toolkit\.ps1' }
         Set-Content -Path $p -Value $lines -Encoding UTF8
     }
 }
@@ -29,4 +29,4 @@ if ($Purge -and (Test-Path $logDir)) {
     Write-Host "ℹ️  Deine Protokolle & Exports unter ~\_\DomQuery blieben erhalten (für Komplett-Löschung: -Purge)."
 }
 
-Write-Host "✅ M1K3-DomQuery wurde vollständig entfernt." -ForegroundColor Green
+Write-Host "✅ MKIT-DomQuery wurde vollständig entfernt." -ForegroundColor Green

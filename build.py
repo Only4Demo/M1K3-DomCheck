@@ -1,6 +1,6 @@
 import shutil
 #!/usr/bin/env python3
-"""Zentraler Build-Generator für M1K3-DomQuery (Unix-Targets + SHA256SUMS)."""
+"""Zentraler Build-Generator für MKIT-DomQuery (Unix-Targets + SHA256SUMS)."""
 from pathlib import Path
 import subprocess, hashlib, sys, re
 
@@ -61,7 +61,7 @@ def sync_landingpage():
     domq = ROOT / "landingpage_domquery" / "domq.html"
     if domq.is_file():
         d_html = domq.read_text(encoding="utf-8")
-        new_d = re.sub(r"M1K3-DomQuery v\d+\.\d+\.\d+", f"M1K3-DomQuery {ver}", d_html)
+        new_d = re.sub(r"MKIT-DomQuery v\d+\.\d+\.\d+", f"MKIT-DomQuery {ver}", d_html)
         if new_d != d_html:
             domq.write_text(new_d, encoding="utf-8")
             print(f"🌐 Landingpage domq.html auf {ver} aktualisiert.")

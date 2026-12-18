@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 pushd "%~dp0"
-echo M1K3-DomQuery - Windows Installation
+echo MKIT-DomQuery - Windows Installation
 echo.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\install.ps1"
 popd

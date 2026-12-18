@@ -1,4 +1,4 @@
-# 🌐 M1K3-DomQuery (`DomQuery.de`) — Projekt-Vorstellung & Pitch Deck
+# 🌐 MKIT-DomQuery (`DomQuery.de`) — Projekt-Vorstellung & Pitch Deck
 
 ---
 
@@ -9,7 +9,7 @@
 
 ---
 
-## Folie 2: Die Lösung — M1K3-DomQuery (`v4.20.0`)
+## Folie 2: Die Lösung — MKIT-DomQuery (`v4.20.0`)
 * **Ein Terminal-Toolkit für alles:** 28 spezialisierte Befehle für macOS (Zsh/Bash), Linux und Windows (PowerShell 5.1 & 7+).
 * **Echtzeit & offiziell:** Direkte Abfragen gegen offizielle RDAP-, WHOIS- und DNS-Server – voller Umlaut-/IDN-Support (`ä, ö, ü, ß`).
 * **Zero-Tracking:** 100 % lokale Ausführung, keinerlei Telemetrie oder Datenabfluss.
@@ -32,13 +32,13 @@
 
 ## Folie 5: Schnellstart & Links
 * **Website & Live-Konfigurator:** [https://domquery.de](https://domquery.de)
-* **GitHub Repository:** [https://github.com/Only4Demo/M1K3-DomQuery](https://github.com/Only4Demo/M1K3-DomQuery)
+* **GitHub Repository:** [https://github.com/Only4Demo/MKIT-DomQuery](https://github.com/Only4Demo/MKIT-DomQuery)
 * **Installation (macOS / Linux):**
   ```bash
-  git clone https://github.com /tmp/M1K3-DomQuery && bash /tmp/M1K3-DomQuery/install.sh && rm -rf /tmp/M1K3-DomQuery
+  git clone https://github.com /tmp/MKIT-DomQuery && bash /tmp/MKIT-DomQuery/install.sh && rm -rf /tmp/MKIT-DomQuery
   ```
 
 * **Installation (Windows PowerShell):**
   ```powershell
-  git clone https://github.com/Only4Demo/M1K3-DomQuery.git "$env:TEMP\M1K3-DomQuery"; & "$env:TEMP\M1K3-DomQuery\install.ps1"; Remove-Item "$env:TEMP\M1K3-DomQuery" -Recurse -Force
+  git clone https://github.com/Only4Demo/MKIT-DomQuery.git "$env:TEMP\MKIT-DomQuery"; & "$env:TEMP\MKIT-DomQuery\install.ps1"; Remove-Item "$env:TEMP\MKIT-DomQuery" -Recurse -Force
   ```

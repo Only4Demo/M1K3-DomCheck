@@ -38,7 +38,7 @@ $Desktop = [Environment]::GetFolderPath("Desktop")
 $Downloads = Join-Path $env:USERPROFILE "Downloads"
 foreach ($base in @($env:USERPROFILE, $Desktop, $Downloads)) {
     if ($base -and (Test-Path $base)) {
-        foreach ($old in @("Domain_Check_Backups", "_DomainCheckBackup", "_DomCheckSAFE", "_M1K3-DomQuery")) {
+        foreach ($old in @("Domain_Check_Backups", "_DomainCheckBackup", "_DomCheckSAFE", "_MKIT-DomQuery")) {
             $cand = Join-Path $base $old
             if ((Test-Path $cand) -and ($cand -ne $ScriptDir)) { Remove-Item -Path $cand -Recurse -Force -ErrorAction SilentlyContinue }
         }

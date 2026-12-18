@@ -5,7 +5,7 @@ _domq_curl_rdap_raw() {
     hdr_file=$(mktemp /tmp/domq_hdr.XXXXXX 2>/dev/null || echo "/tmp/domq_hdr_$$")
     while (( attempt <= 4 )); do
         : > "$hdr_file"
-        raw=$(/usr/bin/curl -s -D "$hdr_file" -H "Accept: application/rdap+json" -A "M1K3-DomQuery/4.7" -w "\n%{http_code}" --max-time 8 "$url")
+        raw=$(/usr/bin/curl -s -D "$hdr_file" -H "Accept: application/rdap+json" -A "MKIT-DomQuery/4.7" -w "\n%{http_code}" --max-time 8 "$url")
         code="${raw##*$'
 '}"
         if [[ "$code" != "429" ]]; then
@@ -92,7 +92,7 @@ done
 unset _old_fn
 # AI GENERATED (Created with AI assistance)
 # ==============================================================================
-# M1K3-DomQuery – DOMAIN-CHECK TOOLKIT FÜR MACOS (ZSH & BASH)
+# MKIT-DomQuery – DOMAIN-CHECK TOOLKIT FÜR MACOS (ZSH & BASH)
 # ==============================================================================
 
 # 1. DENIC RDAP Domain-Check (nur .de)
@@ -373,13 +373,13 @@ _domq_file_core() {
 _domq_update_core() {
   local src="${1:-}"
   if [ "$src" = "--github" ]; then
-    echo "🐙 Lade neuestes Release von GitHub (Only4Demo/M1K3-DomQuery)..."
+    echo "🐙 Lade neuestes Release von GitHub (Only4Demo/MKIT-DomQuery)..."
     local tmp_zip="/tmp/m1k3_domcheck_gh.zip"
     local tmp_dir="/tmp/m1k3_domcheck_gh_extract"
     rm -rf "$tmp_zip" "$tmp_dir"
-    /usr/bin/curl -sL "https://github.com//Only4Demo/M1K3-DomQuery/archive/refs/heads/main.zip" -o "$tmp_zip"
+    /usr/bin/curl -sL "https://github.com//Only4Demo/MKIT-DomQuery/archive/refs/heads/main.zip" -o "$tmp_zip"
     /usr/bin/unzip -q "$tmp_zip" -d "$tmp_dir"
-    local extracted=$(find "$tmp_dir" -maxdepth 1 -type d -name "M1K3-DomQuery-*" | head -n 1)
+    local extracted=$(find "$tmp_dir" -maxdepth 1 -type d -name "MKIT-DomQuery-*" | head -n 1)
     if [ -n "$extracted" ] && [ -f "$extracted/install.sh" ]; then
       bash "$extracted/install.sh"
       rm -rf "$tmp_zip" "$tmp_dir"
@@ -396,7 +396,7 @@ _domq_update_core() {
     [ -f "$saved_src/install.sh" ] && src="$saved_src"
   fi
   if [ -z "$src" ]; then
-    for candidate in "$HOME/Developer/_M1K3-DomQuery" "$HOME/Desktop/_M1K3-DomQuery" "$HOME/Schreibtisch/_M1K3-DomQuery" "$HOME/Downloads/_M1K3-DomQuery"; do
+    for candidate in "$HOME/Developer/_MKIT-DomQuery" "$HOME/Desktop/_MKIT-DomQuery" "$HOME/Schreibtisch/_MKIT-DomQuery" "$HOME/Downloads/_MKIT-DomQuery"; do
       if [ -f "$candidate/install.sh" ]; then
         src="$candidate"
         break
@@ -410,7 +410,7 @@ _domq_update_core() {
       return $?
     fi
     echo "❌ Angegebener Update-Ordner ($1) nicht gefunden."
-    echo "Verwendung: domq-update [/pfad/zu/_M1K3-DomQuery | --github]"
+    echo "Verwendung: domq-update [/pfad/zu/_MKIT-DomQuery | --github]"
     return 1
   fi
   bash "$src/install.sh"
@@ -434,7 +434,7 @@ _domq_update_core() {
 domq-version() {
     local v="v1.5.2"
     [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
-    echo "🌐 M1K3-DomQuery $v"
+    echo "🌐 MKIT-DomQuery $v"
 }
 
 
@@ -704,7 +704,7 @@ elif fmt == "html":
         for r in rows
     )
     page = f"""<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DomQuery.de Pitch-Report – {html.escape(cmd_str)}</title><style>:root{{--bg:#0f172a;--card:#1e293b;--fg:#f8fafc;--muted:#94a3b8;--border:#334155}}@media print{{:root{{--bg:#fff;--card:#fff;--fg:#0f172a;--muted:#475569;--border:#cbd5e1}}body{{padding:0}}}}body{{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:2rem;line-height:1.5}}.wrap{{max-width:920px;margin:0 auto}}.head{{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--border);padding-bottom:1rem;margin-bottom:1.5rem}}.head h1{{margin:0;font-size:1.4rem}}.sub{{color:var(--muted);font-size:.9rem;margin-top:.25rem}}.kpis{{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.5rem}}.kpi{{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem}}.kpi b{{display:block;font-size:1.4rem}}.kpi span{{color:var(--muted);font-size:.8rem}}table{{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}}th,td{{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border);font-size:.92rem}}th{{background:rgba(148,163,184,.1);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}}.dom{{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600}}.ts{{color:var(--muted);font-size:.82rem}}.badge{{display:inline-block;padding:.2rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700}}.free{{background:rgba(34,197,94,.18);color:#22c55e}}.used{{background:rgba(239,68,68,.18);color:#ef4444}}.warn{{background:rgba(245,158,11,.18);color:#f59e0b}}.flt{{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}}@media print{{.flt{{display:none}}}}.fbtn{{background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:.4rem .8rem;font-size:.82rem;font-weight:600;cursor:pointer}}.fbtn.act{{background:#0284c7;border-color:#38bdf8;color:#fff}}.fsearch{{margin-left:auto;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:.4rem .75rem;font-size:.84rem}}.foot{{margin-top:1.5rem;padding:1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:.82rem;color:var(--muted)}}</style></head><body>
-<script>document.addEventListener("DOMContentLoaded",()=>{{const p=document.body.innerText;const m=[...p.matchAll(/(DNS-Security-Audit-Score|SSL\/TLS-Audit-Score):\s*([A-F]\+?)\s*\((\d+\/100)/g)];if(m.length){{const bar=document.createElement("div");bar.className="audit-badge-bar";bar.style.cssText="display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;";m.forEach(x=>{{const c=document.createElement("div");const g=x[2];const col=g.startsWith("A")?"#10b981":g==="B"?"#3b82f6":g==="C"?"#f59e0b":"#ef4444";c.style.cssText="padding:10px 16px;border-radius:10px;background:"+col+"22;border:1px solid "+col+";font-weight:700;";c.textContent="🛡️ "+x[1]+": "+g+" ("+x[3]+" Punkte)";bar.appendChild(c);}});const h=document.querySelector("h1,header");if(h)h.after(bar);}}}});</script><div class="wrap"><div class="head"><div><h1>🌐 DomQuery.de – Domain-Verfügbarkeitsreport</h1><div class="sub">Abfrage: <code>{html.escape(cmd_str)}</code></div></div><div class="sub">{html.escape(ts)}</div></div><div class="kpis"><div class="kpi"><b>{len(rows)}</b><span>Geprüft gesamt</span></div><div class="kpi"><b style="color:#22c55e">{free_c}</b><span>Frei (verfügbar)</span></div><div class="kpi"><b style="color:#ef4444">{used_c}</b><span>Belegt</span></div><div class="kpi"><b style="color:#f59e0b">{warn_c}</b><span>Hinweise</span></div></div><div class="flt"><button type="button" class="fbtn act" onclick="dqFlt('all',this)">Alle ({len(rows)})</button><button type="button" class="fbtn" onclick="dqFlt('free',this)">✅ Nur Frei ({free_c})</button><button type="button" class="fbtn" onclick="dqFlt('used',this)">❌ Nur Belegt ({used_c})</button><input id="dqS" class="fsearch" type="search" placeholder="Filtern..." oninput="dqFlt(window._dqM||'all')"></div><table><thead><tr><th>Domain</th><th>Status</th><th>Details</th><th>Zeitstempel</th></tr></thead><tbody>{trs}</tbody></table><div class="foot">⚖️ {html.escape(disclaimer)}<br>Generiert mit <b>M1K3-DomQuery</b> (AI GENERATED · ohne Gewähr)</div></div><script>window._dqM="all";function dqFlt(m,b){{window._dqM=m;if(b){{document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("act"));b.classList.add("act")}}const q=(document.getElementById("dqS").value||"").toLowerCase();document.querySelectorAll("tbody tr").forEach(tr=>{{const c=tr.querySelector(".badge")?.className||"";const ok=(m==="all")||(m==="free"&&c.includes("free"))||(m==="used"&&c.includes("used"));tr.style.display=(ok&&(!q||tr.textContent.toLowerCase().includes(q)))?"":"none"}})}}</script></body></html>"""
+<script>document.addEventListener("DOMContentLoaded",()=>{{const p=document.body.innerText;const m=[...p.matchAll(/(DNS-Security-Audit-Score|SSL\/TLS-Audit-Score):\s*([A-F]\+?)\s*\((\d+\/100)/g)];if(m.length){{const bar=document.createElement("div");bar.className="audit-badge-bar";bar.style.cssText="display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;";m.forEach(x=>{{const c=document.createElement("div");const g=x[2];const col=g.startsWith("A")?"#10b981":g==="B"?"#3b82f6":g==="C"?"#f59e0b":"#ef4444";c.style.cssText="padding:10px 16px;border-radius:10px;background:"+col+"22;border:1px solid "+col+";font-weight:700;";c.textContent="🛡️ "+x[1]+": "+g+" ("+x[3]+" Punkte)";bar.appendChild(c);}});const h=document.querySelector("h1,header");if(h)h.after(bar);}}}});</script><div class="wrap"><div class="head"><div><h1>🌐 DomQuery.de – Domain-Verfügbarkeitsreport</h1><div class="sub">Abfrage: <code>{html.escape(cmd_str)}</code></div></div><div class="sub">{html.escape(ts)}</div></div><div class="kpis"><div class="kpi"><b>{len(rows)}</b><span>Geprüft gesamt</span></div><div class="kpi"><b style="color:#22c55e">{free_c}</b><span>Frei (verfügbar)</span></div><div class="kpi"><b style="color:#ef4444">{used_c}</b><span>Belegt</span></div><div class="kpi"><b style="color:#f59e0b">{warn_c}</b><span>Hinweise</span></div></div><div class="flt"><button type="button" class="fbtn act" onclick="dqFlt('all',this)">Alle ({len(rows)})</button><button type="button" class="fbtn" onclick="dqFlt('free',this)">✅ Nur Frei ({free_c})</button><button type="button" class="fbtn" onclick="dqFlt('used',this)">❌ Nur Belegt ({used_c})</button><input id="dqS" class="fsearch" type="search" placeholder="Filtern..." oninput="dqFlt(window._dqM||'all')"></div><table><thead><tr><th>Domain</th><th>Status</th><th>Details</th><th>Zeitstempel</th></tr></thead><tbody>{trs}</tbody></table><div class="foot">⚖️ {html.escape(disclaimer)}<br>Generiert mit <b>MKIT-DomQuery</b> (AI GENERATED · ohne Gewähr)</div></div><script>window._dqM="all";function dqFlt(m,b){{window._dqM=m;if(b){{document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("act"));b.classList.add("act")}}const q=(document.getElementById("dqS").value||"").toLowerCase();document.querySelectorAll("tbody tr").forEach(tr=>{{const c=tr.querySelector(".badge")?.className||"";const ok=(m==="all")||(m==="free"&&c.includes("free"))||(m==="used"&&c.includes("used"));tr.style.display=(ok&&(!q||tr.textContent.toLowerCase().includes(q)))?"":"none"}})}}</script></body></html>"""
     with open(outfile, "w", encoding="utf-8") as f:
         f.write(page)
 else:
@@ -897,10 +897,10 @@ _domq_uninstall_core() {
   else
     rm -rf "$HOME/.domquery" "$HOME/.domcheck"
     for rc in "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile"; do
-      [ -f "$rc" ] && sed -i.bak '/M1K3-DomQuery/d;/M1K3-DomCheck/d;/\.domquery/d;/domquery\./d' "$rc" 2>/dev/null && rm -f "${rc}.bak"
+      [ -f "$rc" ] && sed -i.bak '/MKIT-DomQuery/d;/M1K3-DomCheck/d;/\.domquery/d;/domquery\./d' "$rc" 2>/dev/null && rm -f "${rc}.bak"
     done
     [ "$purge_flag" = "--purge" ] && [ -d "$HOME/_/DomQuery" ] && rm -rf "$HOME/_/DomQuery"
-    echo "✅ M1K3-DomQuery wurde vollständig entfernt."
+    echo "✅ MKIT-DomQuery wurde vollständig entfernt."
   fi
   for _fn in domq-all domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-social domq-ssl domq-stats domq-typo domq-whois domq-price domq-release domq-rollback domq-set domq-test domq-th domq-uninstall domq-update domq-version; do
     unset -f "$_fn" 2>/dev/null || true
@@ -911,7 +911,7 @@ _domq_help_core() {
   local c="\033[1;36m" y="\033[0;33m" g="\033[1;32m" b="\033[1;34m" m="\033[1;35m" r="\033[0m"
   local v="v4.23.0"
   [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
-  printf "${b}🌐 M1K3-DomQuery (${v}) – BEFEHLE NACH KATEGORIEN (31 Befehle · AI GENERATED)${r}\n"
+  printf "${b}🌐 MKIT-DomQuery (${v}) – BEFEHLE NACH KATEGORIEN (31 Befehle · AI GENERATED)${r}\n"
   echo "======================================================================"
   printf "Globale Flags: ${g}--belegt${r} (BELEGT nur im Log ausblenden) · ${g}--nolog${r} · ${g}--json${r}\n"
   printf "\n${m}🌐  -> Domain-Checks (6)${r}\n"
@@ -1198,10 +1198,10 @@ _domq_release_core() {
 
   local ver="$1"
   local msg="${2:-Release $ver}"
-  local proj="$HOME/Developer/_M1K3-DomQuery"
+  local proj="$HOME/Developer/_MKIT-DomQuery"
   local nas_base="/Volumes/_M1K3"
-  local nas_live="${nas_base}/_M1K3-DomQuery"
-  local nas_rel="${nas_base}/_M1K3-DomQuery_Releases"
+  local nas_live="${nas_base}/_MKIT-DomQuery"
+  local nas_rel="${nas_base}/_MKIT-DomQuery_Releases"
   local today=$(/bin/date +"%Y-%m-%d")
 
   if [ ! -d "$proj/.git" ]; then
@@ -1233,11 +1233,11 @@ _domq_release_core() {
     mkdir -p "$nas_live" "$nas_rel"
     /usr/bin/rsync -a --delete --exclude='.git' --exclude='.DS_Store' "$proj/" "$nas_live/"
 
-    local zip_file="${nas_rel}/M1K3-DomQuery_${ver}_${today}.zip"
+    local zip_file="${nas_rel}/MKIT-DomQuery_${ver}_${today}.zip"
     rm -f "$zip_file"
     (
       cd "$nas_base" || exit 1
-      /usr/bin/zip -rq "$zip_file" "_M1K3-DomQuery" -x "*.DS_Store"
+      /usr/bin/zip -rq "$zip_file" "_MKIT-DomQuery" -x "*.DS_Store"
     )
     echo "📦 Versioniertes NAS-Archiv erstellt: $zip_file"
   else
@@ -1245,13 +1245,13 @@ _domq_release_core() {
   fi
 
   if command -v gh >/dev/null 2>&1; then
-    local gh_zip="/tmp/M1K3-DomQuery_${ver}.zip"
+    local gh_zip="/tmp/MKIT-DomQuery_${ver}.zip"
     rm -f "$gh_zip"
-    (cd "$HOME/Developer" && /usr/bin/zip -rq "$gh_zip" "_M1K3-DomQuery" -x "*_M1K3-DomQuery/.git/*" "*.DS_Store")
-    if gh release view "$ver" --repo Only4Demo/M1K3-DomQuery >/dev/null 2>&1; then
-      gh release upload "$ver" "$gh_zip" --clobber --repo Only4Demo/M1K3-DomQuery >/dev/null 2>&1 && echo "🚀 GitHub-Release-Asset aktualisiert: M1K3-DomQuery_${ver}.zip"
+    (cd "$HOME/Developer" && /usr/bin/zip -rq "$gh_zip" "_MKIT-DomQuery" -x "*_MKIT-DomQuery/.git/*" "*.DS_Store")
+    if gh release view "$ver" --repo Only4Demo/MKIT-DomQuery >/dev/null 2>&1; then
+      gh release upload "$ver" "$gh_zip" --clobber --repo Only4Demo/MKIT-DomQuery >/dev/null 2>&1 && echo "🚀 GitHub-Release-Asset aktualisiert: MKIT-DomQuery_${ver}.zip"
     else
-      gh release create "$ver" "$gh_zip" --title "M1K3-DomQuery $ver" --notes "$msg" --repo Only4Demo/M1K3-DomQuery >/dev/null 2>&1 && echo "🚀 GitHub-Release inkl. Download-Asset erstellt: M1K3-DomQuery_${ver}.zip"
+      gh release create "$ver" "$gh_zip" --title "MKIT-DomQuery $ver" --notes "$msg" --repo Only4Demo/MKIT-DomQuery >/dev/null 2>&1 && echo "🚀 GitHub-Release inkl. Download-Asset erstellt: MKIT-DomQuery_${ver}.zip"
     fi
     rm -f "$gh_zip"
   fi
@@ -1260,17 +1260,17 @@ _domq_release_core() {
 }
 
 _domq_stats_core() {
-  echo "📈 GitHub- & Nutzungs-Statistiken (Only4Demo/M1K3-DomQuery)"
+  echo "📈 GitHub- & Nutzungs-Statistiken (Only4Demo/MKIT-DomQuery)"
   echo "   (Zero-Tracking: reine passive GitHub-Repo- & Release-Metriken)"
   echo "======================================================================"
   python3 - <<'PYSTATS'
 import json, urllib.request, subprocess
 
-repo = "Only4Demo/M1K3-DomQuery"
-headers = {"Accept": "application/vnd.github+json", "User-Agent": "M1K3-DomQuery"}
+repo = "Only4Demo/MKIT-DomQuery"
+headers = {"Accept": "application/vnd.github+json", "User-Agent": "MKIT-DomQuery"}
 
 def gh_get(path):
-    req = urllib.request.Request(f"https://api.github.com/repos/Only4Demo/M1K3-DomQuery{path}", headers=headers)
+    req = urllib.request.Request(f"https://api.github.com/repos/Only4Demo/MKIT-DomQuery{path}", headers=headers)
     with urllib.request.urlopen(req, timeout=10) as r:
         return json.loads(r.read().decode("utf-8"))
 
@@ -1813,7 +1813,7 @@ local outdir="$HOME/_/DomQuery"
   mkdir -p "$outdir"
   local ts=$(/bin/date +"%Y-%m-%d_%H-%M-%S")
   local testlog="${outdir}/testlauf_test_${ts}.log"
-  echo "🧪 Starte M1K3-DomQuery Selbsttest (${ts} · Basis: ${base_name})..." | tee -a "$testlog"
+  echo "🧪 Starte MKIT-DomQuery Selbsttest (${ts} · Basis: ${base_name})..." | tee -a "$testlog"
   local ok=0 fail=0
 
   _run_t() {
@@ -1870,7 +1870,7 @@ local outdir="$HOME/_/DomQuery"
   echo "" | tee -a "$testlog"
   echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
   local tv="v2.9.2"; [[ -f "$HOME/.domquery/VERSION" ]] && tv="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
-  echo "🌐 M1K3-DomQuery ${tv} · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" >> "$testlog"
+  echo "🌐 MKIT-DomQuery ${tv} · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" >> "$testlog"
   echo "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md" >> "$testlog"
   _DOMQ_LAST_LOG="$testlog"
 }
@@ -1886,7 +1886,7 @@ _domq_check_update_hint() {
   [ -z "$last" ] && last=0
   if [ $((now - last)) -ge 86400 ]; then
     echo "$now" > "$stamp" 2>/dev/null || true
-    local rem; rem=$(/usr/bin/curl -fsSL --max-time 2 "https://raw.githubusercontent.com/Only4Demo/M1K3-DomQuery/main/VERSION" 2>/dev/null | tr -d '[:space:]')
+    local rem; rem=$(/usr/bin/curl -fsSL --max-time 2 "https://raw.githubusercontent.com/Only4Demo/MKIT-DomQuery/main/VERSION" 2>/dev/null | tr -d '[:space:]')
     [ -n "$rem" ] && echo "$rem" > "$cache" 2>/dev/null || true
   fi
   if [ -f "$cache" ]; then
@@ -1908,10 +1908,10 @@ _domq_footer() {
         printf "\033[0;90m📋 Protokoll-Vorschau (max. 20 Zeilen):\033[0m\n"
         head -n 20 "$_DOMQ_LAST_LOG"
         [ $(wc -l < "$_DOMQ_LAST_LOG") -gt 20 ] && printf "\033[0;90m... (gekürzt nach 20 Zeilen – vollständiges Log siehe unten)\033[0m\n"
-        printf "\033[0;90m📄 Protokoll: %s\n🌐 M1K3-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)\033[0m\n" "$_DOMQ_LAST_LOG" "$v"
+        printf "\033[0;90m📄 Protokoll: %s\n🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)\033[0m\n" "$_DOMQ_LAST_LOG" "$v"
         printf "\033[0;90m⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\033[0m\n"
     else
-        printf "\033[0;90m🌐 M1K3-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)\033[0m\n" "$v"
+        printf "\033[0;90m🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)\033[0m\n" "$v"
         printf "\033[0;90m⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\033[0m\n"
     fi
 }
@@ -2000,7 +2000,7 @@ PYJ
     if [ "$no_log" = false ] && [ -s "$logfile" ]; then
         local v="v2.9.2"
         [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
-        printf "🌐 M1K3-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)\n" "$v" >> "$logfile"
+        printf "🌐 MKIT-DomQuery %s · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)\n" "$v" >> "$logfile"
         printf "⚖️  Hinweise zu Markenrecht, Registry-Limits, Datenschutz & Lizenz: siehe README.md\n" >> "$logfile"
         _DOMQ_LAST_LOG="$logfile"
     fi
@@ -2254,7 +2254,7 @@ domq-ui() {
   while true; do
     echo ""
     printf "\033[36m╔══════════════════════════════════════════════════════════════════\033[0m\n"
-    printf "\033[36m║  🌐 M1K3-DomQuery (%s) – Hauptmenü (domq-ui)\033[0m\n" "$v"
+    printf "\033[36m║  🌐 MKIT-DomQuery (%s) – Hauptmenü (domq-ui)\033[0m\n" "$v"
     printf "\033[36m╠══════════════════════════════════════════════════════════════════\033[0m\n"
     echo "║  1) 🚀 Schnellstart & Kombi-Workflows (9 Workflows)"
     echo "║  2) 🌐 Domain-Checks (6 Befehle)"
@@ -2362,7 +2362,7 @@ domq-ui() {
            case "$sub" in
              1) domq-help ;;
              2) printf "Filter [Enter|--free|--open]: "; read -r arg; [[ -n "$arg" ]] && domq-history "$arg" || domq-history ;;
-             3) printf "Version (z.B. v4.24.0): "; read -r a1; printf "Notiz: "; read -r a2; [[ -n "$a1" ]] && domq-release "$a1" "${a2:-Release $a1}" ;;
+             3) printf "Version (z.B. v4.25.0): "; read -r a1; printf "Notiz: "; read -r a2; [[ -n "$a1" ]] && domq-release "$a1" "${a2:-Release $a1}" ;;
              4) printf "Version (Enter=Liste): "; read -r arg; [[ -n "$arg" ]] && domq-rollback "$arg" || domq-rollback ;;
              5) domq-stats ;;
              6) printf "Basisname [meinefirma]: "; read -r arg; domq-test "${arg:-meinefirma}" ;;
@@ -2566,7 +2566,7 @@ for dom in domains:
     note = ""
 
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "M1K3-DomQuery/4.23.0", "Accept": "application/rdap+json"})
+        req = urllib.request.Request(url, headers={"User-Agent": "MKIT-DomQuery/4.23.0", "Accept": "application/rdap+json"})
         with urllib.request.urlopen(req, timeout=8) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             for ev in data.get("events", []):
