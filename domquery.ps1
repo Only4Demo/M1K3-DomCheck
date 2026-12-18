@@ -1742,9 +1742,7 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
             $pref = $Matches[2]
             $hits = @($script:DomQMeta.Keys | Where-Object { $_ -like "$pref*" })
             if ($hits.Count -gt 1) {
-                $oldView = (Get-PSReadLineOption).PredictionViewStyle
-                try { Set-PSReadLineOption -PredictionViewStyle InlineView -ErrorAction SilentlyContinue } catch {}
-                [Console]::WriteLine("")
+                for ($i = 0; $i -lt 11; $i++) { [Console]::WriteLine("") }
                 [Console]::WriteLine("── 🌐 Domain-Checks (6) ──")
                 [Console]::WriteLine("  domq-all      domq-check    domq-de       domq-file     domq-matrix   domq-set")
                 [Console]::WriteLine("── 🛡️  Analyse & Sicherheit (8) ──")
@@ -1755,9 +1753,7 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
                 [Console]::WriteLine("  domq-diff     domq-expire   domq-export   domq-fav")
                 [Console]::WriteLine("── ⚙️  Verwaltung & System (10) ──")
                 [Console]::WriteLine("  domq-help     domq-history  domq-release  domq-rollback domq-stats    domq-test     domq-ui       domq-uninstall domq-update   domq-version")
-                for ($i = 0; $i -lt 11; $i++) { [Console]::WriteLine("") }
-                [Console]::SetCursorPosition(0, [Math]::Max(0, [Console]::CursorTop - 11))
-                if ($oldView) { try { Set-PSReadLineOption -PredictionViewStyle $oldView -ErrorAction SilentlyContinue } catch {} }
+                [Console]::WriteLine("")
                 [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
                 return
             }
