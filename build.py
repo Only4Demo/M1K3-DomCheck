@@ -56,7 +56,22 @@ def sync_landingpage():
         new_html = re.sub(r"(<span id=\"dqVer\">)[^<]+(</span>)", rf"\\g<1>{ver}\\g<2>", html)
         if new_html != html:
             lp.write_text(new_html, encoding="utf-8")
-            print(f"🌐 Landingpage-Fallback auf {ver} aktualisiert.")
+            print(f"🌐 Landingpage index.html auf {ver} aktualisiert.")
+
+    domq = ROOT / "landingpage_domquery" / "domq.html"
+    if domq.is_file():
+        d_html = domq.read_text(encoding="utf-8")
+        new_d = re.sub(r"M1K3-DomQuery v\d+\.\d+\.\d+", f"M1K3-DomQuery {ver}", d_html)
+        if new_d != d_html:
+            domq.write_text(new_d, encoding="utf-8")
+            print(f"🌐 Landingpage domq.html auf {ver} aktualisiert.")
+        m = re.search(r"<script>(.*?)</script>", new_d, flags=re.DOTALL)
+        if m and shutil.which("node"):
+            res = subprocess.run(["node", "--check"], input=m.group(1), capture_output=True, text=True)
+            if res.returncode != 0:
+                print(f"❌ JS-Syntaxfehler in domq.html:\n{res.stderr}", file=sys.stderr)
+                sys.exit(1)
+            print("✅ JS-Syntax-Check für landingpage_domquery/domq.html erfolgreich.")
 
 if __name__ == "__main__":
     build_unix()
