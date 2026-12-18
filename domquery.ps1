@@ -1742,7 +1742,7 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
             $pref = $Matches[2]
             $hits = @($script:DomQMeta.Keys | Where-Object { $_ -like "$pref*" })
             if ($hits.Count -gt 1) {
-                [Microsoft.PowerShell.PSConsoleReadLine]::Cancel()
+                [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
                 [Console]::WriteLine("")
                 [Console]::WriteLine("── 🌐 Domain-Checks (6) ──")
                 [Console]::WriteLine("  domq-all      domq-check    domq-de       domq-file     domq-matrix   domq-set")
