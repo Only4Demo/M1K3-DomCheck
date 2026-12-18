@@ -1742,7 +1742,8 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
             $pref = $Matches[2]
             $hits = @($script:DomQMeta.Keys | Where-Object { $_ -like "$pref*" })
             if ($hits.Count -gt 1) {
-                for ($i = 0; $i -lt 11; $i++) { [Console]::WriteLine("") }
+                [Microsoft.PowerShell.PSConsoleReadLine]::Cancel()
+                [Console]::WriteLine("")
                 [Console]::WriteLine("── 🌐 Domain-Checks (6) ──")
                 [Console]::WriteLine("  domq-all      domq-check    domq-de       domq-file     domq-matrix   domq-set")
                 [Console]::WriteLine("── 🛡️  Analyse & Sicherheit (8) ──")
@@ -1754,7 +1755,7 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
                 [Console]::WriteLine("── ⚙️  Verwaltung & System (10) ──")
                 [Console]::WriteLine("  domq-help     domq-history  domq-release  domq-rollback domq-stats    domq-test     domq-ui       domq-uninstall domq-update   domq-version")
                 [Console]::WriteLine("")
-                [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+                [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt(); [Microsoft.PowerShell.PSConsoleReadLine]::Insert($before)
                 return
             }
         }
