@@ -1799,7 +1799,6 @@ function global:TabExpansion2 {
             if ($list.Count -gt 0) {
                 return [System.Management.Automation.CommandCompletion]::new($list, -1, $startIdx, $pref.Length)
             }
-        }
         if (Test-Path Function:\DomQOrigTabExpansion2) { return DomQOrigTabExpansion2 -inputScript $inputScript -cursorColumn $cursorColumn -options $options }
     } else {
         if (Test-Path Function:\DomQOrigTabExpansion2) { return DomQOrigTabExpansion2 -ast $ast -tokens $tokens -positionOfCursor $positionOfCursor -options $options }
