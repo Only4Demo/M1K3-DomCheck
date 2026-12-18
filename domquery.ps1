@@ -1734,33 +1734,7 @@ function domq-ui {
 
 # PowerShell Tab-Completion für domq-Befehle (analog zu macOS Zsh / Linux Bash)
 if (Get-Module -ListAvailable -Name PSReadLine) {
-    Set-PSReadLineKeyHandler -Chord 'Tab' -ScriptBlock {
-        $line = $null; $cursor = $null
-        [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
-        $before = $line.Substring(0, $cursor)
-        if ($before -match '(^|[;&|\s])(domq-[a-z]*)$') {
-            $pref = $Matches[2]
-            $hits = @($script:DomQMeta.Keys | Where-Object { $_ -like "$pref*" })
-            if ($hits.Count -gt 1) {
-                [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
-                [Console]::WriteLine("")
-                [Console]::WriteLine("── 🌐 Domain-Checks (6) ──")
-                [Console]::WriteLine("  domq-all      domq-check    domq-de       domq-file     domq-matrix   domq-set")
-                [Console]::WriteLine("── 🛡️  Analyse & Sicherheit (8) ──")
-                [Console]::WriteLine("  domq-dns      domq-dpma     domq-info     domq-price    domq-social   domq-ssl      domq-typo     domq-whois")
-                [Console]::WriteLine("── 🧬 Generator & Serien (3) ──")
-                [Console]::WriteLine("  domq-combo    domq-gen      domq-th")
-                [Console]::WriteLine("── 👁️  Watchlist & Automation (4) ──")
-                [Console]::WriteLine("  domq-diff     domq-expire   domq-export   domq-fav")
-                [Console]::WriteLine("── ⚙️  Verwaltung & System (10) ──")
-                [Console]::WriteLine("  domq-help     domq-history  domq-release  domq-rollback domq-stats    domq-test     domq-ui       domq-uninstall domq-update   domq-version")
-                [Console]::WriteLine("")
-                [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt(); [Microsoft.PowerShell.PSConsoleReadLine]::Insert($before)
-                return
-            }
-        }
-        [Microsoft.PowerShell.PSConsoleReadLine]::MenuComplete()
-    } -ErrorAction SilentlyContinue
+    Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete -ErrorAction SilentlyContinue
 }
 
 $script:DomQMeta = @{
