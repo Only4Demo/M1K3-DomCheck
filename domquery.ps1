@@ -1739,22 +1739,23 @@ if (Get-Module -ListAvailable -Name PSReadLine) {
         $line = $null; $cursor = $null
         [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
         $before = $line.Substring(0, $cursor)
-        if ($before -match '(?:^|[;&|]\s*)(domq-[a-z]*)$') {
-            $pref = $Matches[1]
+        if ($before -match '(^|[;&|\s])(domq-[a-z]*)$') {
+            $pref = $Matches[2]
             $hits = @($script:DomQMeta.Keys | Where-Object { $_ -like "$pref*" })
             if ($hits.Count -gt 1) {
-                Write-Host ""
-                Write-Host "── 🌐 Domain-Checks (6) ──" -ForegroundColor Cyan
-                Write-Host "  domq-all      domq-check    domq-de       domq-file     domq-matrix   domq-set"
-                Write-Host "── 🛡️  Analyse & Sicherheit (8) ──" -ForegroundColor Cyan
-                Write-Host "  domq-dns      domq-dpma     domq-info     domq-price    domq-social   domq-ssl      domq-typo     domq-whois"
-                Write-Host "── 🧬 Generator & Serien (3) ──" -ForegroundColor Cyan
-                Write-Host "  domq-combo    domq-gen      domq-th"
-                Write-Host "── 👁️  Watchlist & Automation (4) ──" -ForegroundColor Cyan
-                Write-Host "  domq-diff     domq-expire   domq-export   domq-fav"
-                Write-Host "── ⚙️  Verwaltung & System (10) ──" -ForegroundColor Cyan
-                Write-Host "  domq-help     domq-history  domq-release  domq-rollback domq-stats    domq-test     domq-ui       domq-uninstall domq-update   domq-version"
+                [Console]::WriteLine("")
+                [Console]::WriteLine("── 🌐 Domain-Checks (6) ──")
+                [Console]::WriteLine("  domq-all      domq-check    domq-de       domq-file     domq-matrix   domq-set")
+                [Console]::WriteLine("── 🛡️  Analyse & Sicherheit (8) ──")
+                [Console]::WriteLine("  domq-dns      domq-dpma     domq-info     domq-price    domq-social   domq-ssl      domq-typo     domq-whois")
+                [Console]::WriteLine("── 🧬 Generator & Serien (3) ──")
+                [Console]::WriteLine("  domq-combo    domq-gen      domq-th")
+                [Console]::WriteLine("── 👁️  Watchlist & Automation (4) ──")
+                [Console]::WriteLine("  domq-diff     domq-expire   domq-export   domq-fav")
+                [Console]::WriteLine("── ⚙️  Verwaltung & System (10) ──")
+                [Console]::WriteLine("  domq-help     domq-history  domq-release  domq-rollback domq-stats    domq-test     domq-ui       domq-uninstall domq-update   domq-version")
                 [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+                return
             }
         }
         [Microsoft.PowerShell.PSConsoleReadLine]::MenuComplete()
