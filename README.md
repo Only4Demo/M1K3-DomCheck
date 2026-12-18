@@ -52,6 +52,10 @@ domq-update
 
 ---
 
+> **Upgrade von Vor-Rebrand-Versionen (`M1K3-DomQuery` < v4.25.0):** Ältere Installationen suchen beim GitHub-Update noch nach dem früheren Ordnernamen `M1K3-DomQuery-main`. Einmaliger Wechsel auf `MKIT-DomQuery`:
+> - **macOS & Linux:** `git clone https://github.com/Only4Demo/MKIT-DomQuery.git /tmp/MKIT-DomQuery && bash /tmp/MKIT-DomQuery/install.sh && rm -rf /tmp/MKIT-DomQuery && source ~/.zshrc`
+> - **Windows (PowerShell):** `$u="https://github.com/Only4Demo/MKIT-DomQuery/archive/refs/heads/main.zip";$z="$env:TEMP\mkit_dq.zip";$d="$env:TEMP\mkit_dq";Invoke-WebRequest $u -OutFile $z;Expand-Archive $z $d -Force;& "$d\MKIT-DomQuery-main\install.ps1";Remove-Item $z,$d -Recurse -Force;. $PROFILE`
+
 ## 🧹 Deinstallation (domq-uninstall)
 
 - **Über das Toolkit (alle Plattformen):** `domq-uninstall` entfernt `~/.domquery/` sowie alle Profil-Einträge (deine Protokolle & Exports unter `~/_/DomQuery/` bleiben erhalten). Mit `domq-uninstall --purge` (Windows: `domq-uninstall -Purge`) werden auch die Logdateien gelöscht.
