@@ -16,5 +16,6 @@ Installers:
     NestedInstallerFiles:
       - RelativeFilePath: MKIT-DomQuery-4.26.0/install.ps1
         PortableCommandAlias: domquery-setup
-    InstallerUrl: https://github.com
-    InstallerSha256: UPDATE_ON_RELEASE
+    InstallerUrl: https://github.com/Only4Demo/MKIT-DomQuery/archive/refs/tags/v4.26.0.zip
+
+    InstallerSha256: 22D5FBA8A0552070E7CF59F70F226BB4605071094DD186B3347FCAC5BD5B0EA1
