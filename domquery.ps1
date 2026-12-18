@@ -810,7 +810,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-stats" -ForegroundColor Yellow
     Write-Host (" 27. ") -NoNewline; Write-Host "domq-test" -ForegroundColor Cyan -NoNewline; Write-Host " [basisname]"
     Write-Host "     Beispiel: domq-test meinprojekt" -ForegroundColor Yellow
-    Write-Host (" 28. ") -NoNewline; Write-Host "domq-ui" -ForegroundColor Cyan -NoNewline; Write-Host ""
+    Write-Host (" 28. ") -NoNewline; Write-Host "domq-ui (2-Ebenen-Menü: 9 Workflows + 31 Befehle | Tipp: domq- + [Tab] zeigt Kategorie-Badges)" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-ui" -ForegroundColor Yellow
     Write-Host (" 29. ") -NoNewline; Write-Host "domq-uninstall" -ForegroundColor Cyan -NoNewline; Write-Host " [-Purge | --purge]"
     Write-Host "     Beispiel: domq-uninstall" -ForegroundColor Yellow
@@ -1388,7 +1388,8 @@ $outDir = Join-Path $env:USERPROFILE "_\DomQuery"
     Invoke-SingleTest "domq-history" { Invoke-domqhistoryCore 5 }
     Invoke-SingleTest "domq-matrix ($baseName & demo)" { Invoke-domqmatrixCore $baseName "m1k3domqdemo99" -Tlds "de,com" }
     Invoke-SingleTest "domq-stats" { Invoke-domqstatsCore }
-    Invoke-SingleTest "domq-help" { Invoke-domqhelpCore }
+    Invoke-SingleTest "domq-help" { Invoke-domqhelpCore
+    if ($script:DomQMeta.Count -lt 31) { throw "DomQMeta unvollstaendig ($($script:DomQMeta.Count)/31)" } }
 
     Write-TestLog ""; Write-TestLog "🟢 Selbsttest abgeschlossen: $($script:TestOk) erfolgreich, $($script:TestFail) fehlgeschlagen."
     Add-Content -Path $testLog -Value "🌐 M1K3-DomQuery $(Get-DomQVersion) · Abfrageergebnisse unter Vorbehalt! (AI-unterstützte Software gem. EU AI Act Art. 50)" -Encoding UTF8
@@ -1590,35 +1591,143 @@ function domq-release {
 function domq-ui {
     param([string]$Choice = '')
     if ($script:DomQNested -and -not $Choice) { $Choice = '0' }
+    $v = Get-DomQVersion
     while ($true) {
         Write-Host ""
         Write-Host "╔══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
-        Write-Host "║  🌐 M1K3-DomQuery v4.21.1 – Interaktives Menü (domq-ui)" -ForegroundColor Cyan
+        Write-Host "║  🌐 M1K3-DomQuery ($v) – Hauptmenü (domq-ui)" -ForegroundColor Cyan
         Write-Host "╠══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
-        Write-Host "║  1) 🔎 All-in-One Schnell-Check (domq-check)"
-        Write-Host "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set -Dach)"
-        Write-Host "║  3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)"
-        Write-Host "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)"
-        Write-Host "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)"
-        Write-Host "║  6) ⚖️  Marken- & Register-Check (domq-dpma -All)"
-        Write-Host "║  7) 🔍 Typosquatting-Schutz-Check (domq-typo)"
-        Write-Host "║  8) 📱 Social-Media-Handle-Check (domq-social)"
-        Write-Host "║  9) 📊 Namens- & Wettbewerbs-Matrix (domq-matrix)"
+        Write-Host "║  1) 🚀 Schnellstart & Kombi-Workflows (9 Workflows)"
+        Write-Host "║  2) 🌐 Domain-Checks (6 Befehle)"
+        Write-Host "║  3) 🛡️  Analyse & Sicherheit (8 Befehle)"
+        Write-Host "║  4) 🧬 Generator & Serien (3 Befehle)"
+        Write-Host "║  5) 👁️  Watchlist & Automation (4 Befehle)"
+        Write-Host "║  6) ⚙️  Verwaltung & System (10 Befehle)"
         Write-Host "║  0) 🚪 Beenden"
         Write-Host "╚══════════════════════════════════════════════════════════════════" -ForegroundColor Cyan
-        $ch = if ($Choice -ne '') { $c = $Choice; $Choice = ''; $c } else { Read-Host "Auswahl [0-9]" }
+        $ch = if ($Choice -ne '') { $c = $Choice; $Choice = ''; $c } else { Read-Host "Kategorie [0-6]" }
         switch ($ch) {
-            "1" { $q = Read-Host "Wunschname (ohne TLD)"; if ($q) { domq-check $q -Full } }
-            "2" { $q = Read-Host "Wunschname (ohne TLD)"; if ($q) { domq-set -Dach $q } }
-            "3" { $q = Read-Host "Domain (z.B. domquery.de)"; if ($q) { domq-dns $q } }
-            "4" { $q = Read-Host "Wunschname für DACH HTML-Report"; if ($q) { domq-export html { domq-set -Dach $q } } }
-            "5" { domq-fav watch }
-            "6" { $q = Read-Host "Marken-/Projektname"; if ($q) { domq-dpma $q -All } }
-            "7" { $q = Read-Host "Domain (z.B. domquery.de)"; if ($q) { domq-typo $q } }
-            "8" { $q = Read-Host "Name oder @Handle"; if ($q) { domq-social $q } }
-            "9" { $q = Read-Host "Namen (Leerzeichen-getrennt)"; if ($q) { domq-matrix @($q -split "\s+") } }
+            "1" { while ($true) {
+                Write-Host "`n┌── 🚀 Schnellstart & Kombi-Workflows ─────────────────────────────" -ForegroundColor Magenta
+                Write-Host "│ 1) 🔎 All-in-One Schnell-Check (domq-check -Full)"
+                Write-Host "│ 2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set -Dach)"
+                Write-Host "│ 3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)"
+                Write-Host "│ 4) 📄 HTML Pitch-Report erstellen (domq-export html)"
+                Write-Host "│ 5) 👁️  Favoriten Watch-Check (domq-fav watch)"
+                Write-Host "│ 6) ⚖️  Marken- & Register-Check (domq-dpma -All)"
+                Write-Host "│ 7) 🔍 Typosquatting-Schutz-Check (domq-typo)"
+                Write-Host "│ 8) 📱 Social-Media-Handle-Check (domq-social)"
+                Write-Host "│ 9) 📊 Namens- & Wettbewerbs-Matrix (domq-matrix)"
+                Write-Host "│ 0) ↩️  Zurück zum Hauptmenü"
+                Write-Host "└──────────────────────────────────────────────────────────────────" -ForegroundColor Magenta
+                $sub = Read-Host "Auswahl [0-9]"
+                switch ($sub) {
+                    "1" { $q = Read-Host "Wunschname (ohne TLD)"; if ($q) { domq-check $q -Full } }
+                    "2" { $q = Read-Host "Wunschname (ohne TLD)"; if ($q) { domq-set -Dach $q } }
+                    "3" { $q = Read-Host "Domain (z.B. domquery.de)"; if ($q) { domq-dns $q } }
+                    "4" { $q = Read-Host "Wunschname für DACH HTML-Report"; if ($q) { domq-export html { domq-set -Dach $q } } }
+                    "5" { domq-fav watch }
+                    "6" { $q = Read-Host "Marken-/Projektname"; if ($q) { domq-dpma $q -All } }
+                    "7" { $q = Read-Host "Domain (z.B. domquery.de)"; if ($q) { domq-typo $q } }
+                    "8" { $q = Read-Host "Name oder @Handle"; if ($q) { domq-social $q } }
+                    "9" { $q = Read-Host "Namen (Leerzeichen-getrennt)"; if ($q) { domq-matrix @($q -split "\s+") } }
+                    { $_ -in @("0","") } { break }
+                    default { Write-Host "⚠️ Ungültig." -ForegroundColor Yellow }
+                }
+                if ($sub -in @("0","")) { break }
+            } }
+            "2" { while ($true) {
+                Write-Host "`n┌── 🌐 Domain-Checks ──────────────────────────────────────────────" -ForegroundColor Magenta
+                Write-Host "│ 1) domq-all   2) domq-check  3) domq-de"
+                Write-Host "│ 4) domq-file  5) domq-matrix 6) domq-set   0) ↩️ Zurück"
+                Write-Host "└──────────────────────────────────────────────────────────────────" -ForegroundColor Magenta
+                $sub = Read-Host "Auswahl [0-6]"
+                switch ($sub) {
+                    "1" { $q = Read-Host "Domain(s)"; if ($q) { domq-all @($q -split "\s+") } }
+                    "2" { $q = Read-Host "Wunschname"; if ($q) { domq-check $q -Full } }
+                    "3" { $q = Read-Host "Name(n) für .de"; if ($q) { domq-de @($q -split "\s+") } }
+                    "4" { $q = Read-Host "Dateipfad"; if ($q) { domq-file $q } }
+                    "5" { $q = Read-Host "Namen"; if ($q) { domq-matrix @($q -split "\s+") -Social } }
+                    "6" { $q = Read-Host "Wunschname"; if ($q) { $x = Read-Host "Set [1=Std 2=DACH 3=Tech 4=Biz 5=Short 6=All]"; switch ($x) { "2" { domq-set -Dach $q } "3" { domq-set -Tech $q } "4" { domq-set -Biz $q } "5" { domq-set -Short $q } "6" { domq-set -All $q } default { domq-set $q } } } }
+                    { $_ -in @("0","") } { break }
+                    default { Write-Host "⚠️ Ungültig." -ForegroundColor Yellow }
+                }
+                if ($sub -in @("0","")) { break }
+            } }
+            "3" { while ($true) {
+                Write-Host "`n┌── 🛡️ Analyse & Sicherheit ───────────────────────────────────────" -ForegroundColor Magenta
+                Write-Host "│ 1) domq-dns    2) domq-dpma   3) domq-info   4) domq-price"
+                Write-Host "│ 5) domq-social 6) domq-ssl    7) domq-typo   8) domq-whois  0) ↩️ Zurück"
+                Write-Host "└──────────────────────────────────────────────────────────────────" -ForegroundColor Magenta
+                $sub = Read-Host "Auswahl [0-8]"
+                switch ($sub) {
+                    "1" { $q = Read-Host "Domain"; if ($q) { domq-dns $q } }
+                    "2" { $q = Read-Host "Markenname"; if ($q) { domq-dpma $q -All } }
+                    "3" { $q = Read-Host "Domain"; if ($q) { domq-info $q } }
+                    "4" { $q = Read-Host "TLDs (z.B. de com -Dach)"; if ($q) { domq-price @($q -split "\s+") } }
+                    "5" { $q = Read-Host "Name/@Handle"; if ($q) { domq-social $q } }
+                    "6" { $q = Read-Host "Domain"; if ($q) { domq-ssl $q } }
+                    "7" { $q = Read-Host "Domain"; if ($q) { domq-typo $q } }
+                    "8" { $q = Read-Host "Domain"; if ($q) { domq-whois $q } }
+                    { $_ -in @("0","") } { break }
+                    default { Write-Host "⚠️ Ungültig." -ForegroundColor Yellow }
+                }
+                if ($sub -in @("0","")) { break }
+            } }
+            "4" { while ($true) {
+                Write-Host "`n┌── 🧬 Generator & Serien ─────────────────────────────────────────" -ForegroundColor Magenta
+                Write-Host "│ 1) domq-combo   2) domq-gen   3) domq-th   0) ↩️ Zurück"
+                Write-Host "└──────────────────────────────────────────────────────────────────" -ForegroundColor Magenta
+                $sub = Read-Host "Auswahl [0-3]"
+                switch ($sub) {
+                    "1" { $a1 = Read-Host "Liste 1 (a,b)"; $a2 = Read-Host "Liste 2 (c,d)"; $a3 = Read-Host "TLD [de]"; if (-not $a3) { $a3 = "de" }; if ($a1 -and $a2) { domq-combo $a1 $a2 $a3 } }
+                    "2" { $m = Read-Host "Modus [1=Wortstamm 2=Kunstwort 3=ICAO]"; switch ($m) { "1" { $w = Read-Host "Stamm"; if ($w) { domq-gen -Word $w -Count 15 } } "3" { $l = Read-Host "Länge [5]"; if (-not $l) { $l = "5" }; domq-gen -Icao -Length ([int]$l) -Count 15 } default { $l = Read-Host "Länge [6]"; if (-not $l) { $l = "6" }; domq-gen -Length ([int]$l) -Count 15 } } }
+                    "3" { $a1 = Read-Host "Präfix ({a..z})"; $a2 = Read-Host "Suffix"; $a3 = Read-Host "TLD [de]"; if (-not $a3) { $a3 = "de" }; if ($a1) { domq-th $a1 $a2 $a3 } }
+                    { $_ -in @("0","") } { break }
+                    default { Write-Host "⚠️ Ungültig." -ForegroundColor Yellow }
+                }
+                if ($sub -in @("0","")) { break }
+            } }
+            "5" { while ($true) {
+                Write-Host "`n┌── 👁️ Watchlist & Automation ─────────────────────────────────────" -ForegroundColor Magenta
+                Write-Host "│ 1) domq-diff  2) domq-expire  3) domq-export  4) domq-fav  0) ↩️ Zurück"
+                Write-Host "└──────────────────────────────────────────────────────────────────" -ForegroundColor Magenta
+                $sub = Read-Host "Auswahl [0-4]"
+                switch ($sub) {
+                    "1" { $q = Read-Host "Domain (Enter=-Watch)"; if ($q) { domq-diff -Domain $q } else { domq-diff -Watch } }
+                    "2" { domq-expire -All }
+                    "3" { $f = Read-Host "Format [html|csv|json|md]"; if (-not $f) { $f = "html" }; $q = Read-Host "Wunschname"; if ($q) { domq-export $f { domq-set -Dach $q } } }
+                    "4" { $a = Read-Host "Aktion [list|add|del|check|watch|schedule|unschedule]"; if (-not $a) { $a = "list" }; if ($a -in @("add","del")) { $q = Read-Host "Domain(s)"; if ($q) { domq-fav $a @($q -split "\s+") } } else { domq-fav $a } }
+                    { $_ -in @("0","") } { break }
+                    default { Write-Host "⚠️ Ungültig." -ForegroundColor Yellow }
+                }
+                if ($sub -in @("0","")) { break }
+            } }
+            "6" { while ($true) {
+                Write-Host "`n┌── ⚙️ Verwaltung & System ────────────────────────────────────────" -ForegroundColor Magenta
+                Write-Host "│ 1) domq-help      2) domq-history   3) domq-release   4) domq-rollback"
+                Write-Host "│ 5) domq-stats     6) domq-test      7) domq-ui        8) domq-uninstall"
+                Write-Host "│ 9) domq-update   10) domq-version   0) ↩️ Zurück"
+                Write-Host "└──────────────────────────────────────────────────────────────────" -ForegroundColor Magenta
+                $sub = Read-Host "Auswahl [0-10]"
+                switch ($sub) {
+                    "1" { domq-help }
+                    "2" { $q = Read-Host "Filter [Enter|-Free|-Open]"; if ($q) { domq-history $q } else { domq-history } }
+                    "3" { domq-release }
+                    "4" { $q = Read-Host "Version (Enter=Liste)"; if ($q) { domq-rollback $q } else { domq-rollback } }
+                    "5" { domq-stats }
+                    "6" { $q = Read-Host "Basisname [meinefirma]"; if (-not $q) { $q = "meinefirma" }; domq-test $q }
+                    "7" { break }
+                    "8" { domq-uninstall; return }
+                    "9" { domq-update }
+                    "10" { domq-version }
+                    { $_ -in @("0","") } { break }
+                    default { Write-Host "⚠️ Ungültig." -ForegroundColor Yellow }
+                }
+                if ($sub -in @("0","7","")) { break }
+            } }
             { $_ -in @("0","q","exit","") } { Write-Host "👋 domq-ui beendet."; return }
-            default { Write-Host "⚠️  Ungültige Auswahl." -ForegroundColor Yellow }
+            default { Write-Host "⚠️ Ungültig." -ForegroundColor Yellow }
         }
     }
 }
@@ -1627,6 +1736,46 @@ function domq-ui {
 if (Get-Module -ListAvailable -Name PSReadLine) {
     Set-PSReadLineOption -EditMode Windows -ErrorAction SilentlyContinue
     Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete -ErrorAction SilentlyContinue
+}
+
+$script:DomQMeta = @{
+    "domq-all"       = "[🌐 Domain-Checks] Universal-Check (.com, .eu, .ai, ...)"
+    "domq-check"     = "[🌐 Domain-Checks] All-in-One Schnell-Check (-Full)"
+    "domq-de"        = "[🌐 Domain-Checks] DENIC .de Schnell-Check"
+    "domq-file"      = "[🌐 Domain-Checks] Domains aus Textdatei prüfen"
+    "domq-matrix"    = "[🌐 Domain-Checks] Namens- & Wettbewerbs-Matrix"
+    "domq-set"       = "[🌐 Domain-Checks] TLD-Paket prüfen (-Dach/-Tech/-Biz/-All)"
+    "domq-dns"       = "[🛡️ Analyse & Sicherheit] DNS-, Mail- & Header-Check"
+    "domq-dpma"      = "[🛡️ Analyse & Sicherheit] Marken- & Register-Check (DPMA/EUIPO/WIPO/HR)"
+    "domq-info"      = "[🛡️ Analyse & Sicherheit] RDAP-Status & Nameserver-Details"
+    "domq-price"     = "[🛡️ Analyse & Sicherheit] TLD-Preisvergleich (DE/EU/USD)"
+    "domq-social"    = "[🛡️ Analyse & Sicherheit] Social-Media-Handle-Check (7 Plattformen)"
+    "domq-ssl"       = "[🛡️ Analyse & Sicherheit] SSL/TLS-Zertifikat & HTTP-Redirect-Inspektor"
+    "domq-typo"      = "[🛡️ Analyse & Sicherheit] Typosquatting- & Phishing-Schutz-Check"
+    "domq-whois"     = "[🛡️ Analyse & Sicherheit] Klassischer Port-43 WHOIS-Lookup"
+    "domq-combo"     = "[🧬 Generator & Serien] Zwei Wortlisten kombinieren & prüfen"
+    "domq-gen"       = "[🧬 Generator & Serien] Kunstwort-, Wortstamm- & ICAO/DIN-Generator"
+    "domq-th"        = "[🧬 Generator & Serien] Präfix-/Suffix-Serie prüfen (z.B. {a..z})"
+    "domq-diff"      = "[👁️ Watchlist & Automation] DNS/SSL-Snapshot vergleichen (-Watch)"
+    "domq-expire"    = "[👁️ Watchlist & Automation] Domain-Ablauf-Radar (Watchlist <= 60 Tage)"
+    "domq-export"    = "[👁️ Watchlist & Automation] Pitch-Report exportieren (HTML/CSV/JSON/MD)"
+    "domq-fav"       = "[👁️ Watchlist & Automation] Favoriten verwalten & überwachen"
+    "domq-help"      = "[⚙️ Verwaltung & System] Alle 31 Befehle & Beispiele anzeigen"
+    "domq-history"   = "[⚙️ Verwaltung & System] Verlauf & gefundene freie Domains (-Free)"
+    "domq-release"   = "[⚙️ Verwaltung & System] Hinweis zu macOS-Release-Automatisierung"
+    "domq-rollback"  = "[⚙️ Verwaltung & System] Auf frühere Version zurücksetzen"
+    "domq-stats"     = "[⚙️ Verwaltung & System] GitHub- & Download-Statistiken"
+    "domq-test"      = "[⚙️ Verwaltung & System] Automatisierten Selbsttest starten"
+    "domq-ui"        = "[⚙️ Verwaltung & System] Interaktives 2-Ebenen-Menü starten"
+    "domq-uninstall" = "[⚙️ Verwaltung & System] Toolkit deinstallieren"
+    "domq-update"    = "[⚙️ Verwaltung & System] Auf neueste Version aktualisieren"
+    "domq-version"   = "[⚙️ Verwaltung & System] Installierte Version anzeigen"
+}
+Register-ArgumentCompleter -CommandName @($script:DomQMeta.Keys) -ScriptBlock {
+    param($cmd, $param, $wordToComplete, $ast, $fakeBound)
+    @("-Dach","-Tech","-Biz","-Short","-All","-Full","-Social","-Typo","-Watch","-Json","-Belegt","-NoLog","-Free","-Open") |
+        Where-Object { $_ -like "$wordToComplete*" } |
+        ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', "$($script:DomQMeta[$cmd]) | Parameter $_") }
 }
 
 

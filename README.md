@@ -111,7 +111,7 @@ domq-update
 | **25** | **`domq-rollback`** `[version]`<br>Listet GitHub-Tags auf oder setzt auf eine frühere Version zurück | `domq-rollback v3.9.1` |
 | **26** | **`domq-stats`** `[--export|--reset]`<br>Zeigt lokale Nutzungs-, Treffer- & Befehlsstatistiken aus den Protokollen | `domq-stats` |
 | **27** | **`domq-test`** `[basisname]`<br>Führt Selbsttest aller Befehle inkl. Fehler-Detailausgabe aus | `domq-test meinprojekt` |
-| **28** | **`domq-ui`**<br>Interaktives Terminal-Menü für Checks, Pitch-Reports & Watchlist | `domq-ui` |
+| **28** | **`domq-ui` (verschachteltes 2-Ebenen-Menü mit 9 Kombi-Workflows & allen 31 Befehlen in 5 Kategorien; Tipp: `domq-` + `Tab` gruppiert alle Befehle nach Kategorien)**<br>Interaktives Terminal-Menü für Checks, Pitch-Reports & Watchlist | `domq-ui` |
 | **29** | **`domq-uninstall`** `[-Purge | --purge]`<br>Entfernt ~/.domquery/ & Profil-Einträge (mit --purge auch Logs) | `domq-uninstall` |
 | **30** | **`domq-update`** `[/pfad | --github | -Github]`<br>Aktualisiert ~/.domquery/ vom NAS/lokal (mit automatischem GitHub-Fallback) | `domq-update` |
 | **31** | **`domq-version`**<br>Zeigt die installierte Toolkit-Version an | `domq-version` |

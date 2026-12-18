@@ -946,7 +946,7 @@ _domq_help_core() {
   printf " 25. ${c}domq-rollback${r} [version]\n     Beispiel: ${y}domq-rollback v3.9.1${r}\n"
   printf " 26. ${c}domq-stats${r} [--export|--reset]\n     Beispiel: ${y}domq-stats${r}\n"
   printf " 27. ${c}domq-test${r} [basisname]\n     Beispiel: ${y}domq-test meinprojekt${r}\n"
-  printf " 28. ${c}domq-ui${r}\n     Beispiel: ${y}domq-ui${r}\n"
+  printf " 28. ${c}domq-ui${r} [1-6]\n     Interaktives 2-Ebenen-Menü (9 Kombi-Workflows + 31 Befehle in 5 Kategorien)\n     Tipp: ${y}domq-${r} + ${y}[Tab]${r} zeigt alle 31 Befehle nach 5 Kategorien gruppiert an.\n"
   printf " 29. ${c}domq-uninstall${r} [-Purge | --purge]\n     Beispiel: ${y}domq-uninstall${r}\n"
   printf " 30. ${c}domq-update${r} [/pfad | --github | -Github]\n     Beispiel: ${y}domq-update${r}\n"
   printf " 31. ${c}domq-version${r}\n     Beispiel: ${y}domq-version${r}\n"
@@ -1865,6 +1865,7 @@ local outdir="$HOME/_/DomQuery"
   _run_t "domq-whois (--expiry)" _domq_whois_core --expiry ${base_name}.de
   _run_t "domq-matrix (--sort score)" _domq_matrix_core ${base_name} m1k3domqdemo99 --tlds de --sort score
   _run_t "domq-help" _domq_help_core
+  _run_t "domq-completion (31 Befehle / 5 Gruppen)" bash -c 'grep -q "domq-1-check" "$HOME/.domquery/domquery_linux.bash" && [[ $(grep -c "domq-[a-z]*:" "$HOME/.domquery/domquery_linux.bash") -ge 31 ]]' 
 
   echo "" | tee -a "$testlog"
   echo "🟢 Selbsttest abgeschlossen: ${ok} erfolgreich, ${fail} fehlgeschlagen." | tee -a "$testlog"
@@ -2247,63 +2248,133 @@ domq-check() {
 
 
 domq-ui() {
-  local choice="$1" arg extra
+  local choice="${1:-}" sub="" arg="" a1="" a2="" a3=""
+  local v="v4.23.0"
+  [[ -f "$HOME/.domquery/VERSION" ]] && v="$(tr -d '[:space:]' < "$HOME/.domquery/VERSION")"
   while true; do
     echo ""
     printf "\033[36m╔══════════════════════════════════════════════════════════════════\033[0m\n"
-    printf "\033[36m║  🌐 M1K3-DomQuery v4.21.1 – Interaktives Menü (domq-ui)\033[0m\n"
+    printf "\033[36m║  🌐 M1K3-DomQuery (%s) – Hauptmenü (domq-ui)\033[0m\n" "$v"
     printf "\033[36m╠══════════════════════════════════════════════════════════════════\033[0m\n"
-    echo "║  1) 🔎 All-in-One Schnell-Check (domq-check)"
-    echo "║  2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set --dach)"
-    echo "║  3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)"
-    echo "║  4) 📄 HTML Pitch-Report erstellen (domq-export html)"
-    echo "║  5) 👁️  Favoriten Watch-Check (domq-fav watch)"
-    echo "║  6) ⚖️  Marken- & Register-Check (domq-dpma --all)"
-    echo "║  7) 🔍 Typosquatting-Schutz-Check (domq-typo)"
-    echo "║  8) 📱 Social-Media-Handle-Check (domq-social)"
-    echo "║  9) 📊 Namens- & Wettbewerbs-Matrix (domq-matrix)"
+    echo "║  1) 🚀 Schnellstart & Kombi-Workflows (9 Workflows)"
+    echo "║  2) 🌐 Domain-Checks (6 Befehle)"
+    echo "║  3) 🛡️  Analyse & Sicherheit (8 Befehle)"
+    echo "║  4) 🧬 Generator & Serien (3 Befehle)"
+    echo "║  5) 👁️  Watchlist & Automation (4 Befehle)"
+    echo "║  6) ⚙️  Verwaltung & System (10 Befehle)"
     echo "║  0) 🚪 Beenden"
     printf "\033[36m╚══════════════════════════════════════════════════════════════════\033[0m\n"
-    if [[ -n "$choice" ]]; then
-      :
-    else
-      printf "Auswahl [0-9]: "
-      read -r choice
-    fi
+    [[ -z "$choice" ]] && { printf "Kategorie [0-6]: "; read -r choice; }
     case "$choice" in
-      1)
-        printf "Wunschname (ohne TLD): "; read -r arg
-        [[ -n "$arg" ]] && domq-check "$arg" --full ;;
-      2)
-        printf "Wunschname (ohne TLD): "; read -r arg
-        [[ -n "$arg" ]] && domq-set --dach "$arg" ;;
-      3)
-        printf "Domain (z.B. domquery.de): "; read -r arg
-        [[ -n "$arg" ]] && domq-dns "$arg" ;;
-      4)
-        printf "Wunschname für DACH HTML-Report: "; read -r arg
-        [[ -n "$arg" ]] && domq-export html domq-set --dach "$arg" ;;
-      5)
-        domq-fav watch ;;
-      6)
-        printf "Marken-/Projektname: "; read -r arg
-        [[ -n "$arg" ]] && domq-dpma "$arg" --all ;;
-      7)
-        printf "Domain (z.B. domquery.de): "; read -r arg
-        [[ -n "$arg" ]] && domq-typo "$arg" ;;
-      8)
-        printf "Name oder @Handle: "; read -r arg
-        [[ -n "$arg" ]] && domq-social "$arg" ;;
-      9)
-        printf "Namen (Leerzeichen-getrennt): "; read -r arg
-        if [[ -n "$arg" ]]; then
-          if [[ -n "$ZSH_VERSION" ]]; then domq-matrix ${=arg}; else domq-matrix $arg; fi
-        fi ;;
-      0|q|exit|"")
-        echo "👋 domq-ui beendet."
-        break ;;
-      *)
-        printf "\033[33m⚠️  Ungültige Auswahl.\033[0m\n" ;;
+      1) while true; do
+           echo ""; printf "\033[35m┌── 🚀 Schnellstart & Kombi-Workflows ─────────────────────────────\033[0m\n"
+           echo "│ 1) 🔎 All-in-One Schnell-Check (domq-check --full)"
+           echo "│ 2) 🌍 DACH-Check .de/.at/.ch/.li/.eu (domq-set --dach)"
+           echo "│ 3) 🛡️  DNS, SPF/DMARC/DKIM & SSL-Check (domq-dns)"
+           echo "│ 4) 📄 HTML Pitch-Report erstellen (domq-export html)"
+           echo "│ 5) 👁️  Favoriten Watch-Check (domq-fav watch)"
+           echo "│ 6) ⚖️  Marken- & Register-Check (domq-dpma --all)"
+           echo "│ 7) 🔍 Typosquatting-Schutz-Check (domq-typo)"
+           echo "│ 8) 📱 Social-Media-Handle-Check (domq-social)"
+           echo "│ 9) 📊 Namens- & Wettbewerbs-Matrix (domq-matrix)"
+           echo "│ 0) ↩️  Zurück zum Hauptmenü"
+           printf "\033[35m└──────────────────────────────────────────────────────────────────\033[0m\n"
+           printf "Auswahl [0-9]: "; read -r sub
+           case "$sub" in
+             1) printf "Wunschname (ohne TLD): "; read -r arg; [[ -n "$arg" ]] && domq-check "$arg" --full ;;
+             2) printf "Wunschname (ohne TLD): "; read -r arg; [[ -n "$arg" ]] && domq-set --dach "$arg" ;;
+             3) printf "Domain (z.B. domquery.de): "; read -r arg; [[ -n "$arg" ]] && domq-dns "$arg" ;;
+             4) printf "Wunschname für DACH HTML-Report: "; read -r arg; [[ -n "$arg" ]] && domq-export html domq-set --dach "$arg" ;;
+             5) domq-fav watch ;;
+             6) printf "Marken-/Projektname: "; read -r arg; [[ -n "$arg" ]] && domq-dpma "$arg" --all ;;
+             7) printf "Domain (z.B. domquery.de): "; read -r arg; [[ -n "$arg" ]] && domq-typo "$arg" ;;
+             8) printf "Name oder @Handle: "; read -r arg; [[ -n "$arg" ]] && domq-social "$arg" ;;
+             9) printf "Namen (Leerzeichen-getrennt): "; read -r arg; [[ -n "$arg" ]] && { [[ -n "$ZSH_VERSION" ]] && domq-matrix ${=arg} || domq-matrix $arg; } ;;
+             0|"") break ;; *) printf "\033[33m⚠️ Ungültig.\033[0m\n" ;;
+           esac
+         done ;;
+      2) while true; do
+           echo ""; printf "\033[35m┌── 🌐 Domain-Checks ──────────────────────────────────────────────\033[0m\n"
+           echo "│ 1) domq-all   2) domq-check  3) domq-de"
+           echo "│ 4) domq-file  5) domq-matrix 6) domq-set   0) ↩️ Zurück"
+           printf "\033[35m└──────────────────────────────────────────────────────────────────\033[0m\n"
+           printf "Auswahl [0-6]: "; read -r sub
+           case "$sub" in
+             1) printf "Domain(s): "; read -r arg; [[ -n "$arg" ]] && { [[ -n "$ZSH_VERSION" ]] && domq-all ${=arg} || domq-all $arg; } ;;
+             2) printf "Wunschname: "; read -r arg; [[ -n "$arg" ]] && domq-check "$arg" --full ;;
+             3) printf "Name(n) für .de: "; read -r arg; [[ -n "$arg" ]] && { [[ -n "$ZSH_VERSION" ]] && domq-de ${=arg} || domq-de $arg; } ;;
+             4) printf "Dateipfad: "; read -r arg; [[ -n "$arg" ]] && domq-file "$arg" ;;
+             5) printf "Namen: "; read -r arg; [[ -n "$arg" ]] && { [[ -n "$ZSH_VERSION" ]] && domq-matrix ${=arg} --social || domq-matrix $arg --social; } ;;
+             6) printf "Wunschname: "; read -r arg; [[ -n "$arg" ]] && { printf "Set [1=Std 2=DACH 3=Tech 4=Biz 5=Short 6=All]: "; read -r a1; case "$a1" in 2) domq-set --dach "$arg";; 3) domq-set --tech "$arg";; 4) domq-set --biz "$arg";; 5) domq-set --short "$arg";; 6) domq-set --all "$arg";; *) domq-set "$arg";; esac; } ;;
+             0|"") break ;; *) printf "\033[33m⚠️ Ungültig.\033[0m\n" ;;
+           esac
+         done ;;
+      3) while true; do
+           echo ""; printf "\033[35m┌── 🛡️ Analyse & Sicherheit ───────────────────────────────────────\033[0m\n"
+           echo "│ 1) domq-dns    2) domq-dpma   3) domq-info   4) domq-price"
+           echo "│ 5) domq-social 6) domq-ssl    7) domq-typo   8) domq-whois  0) ↩️ Zurück"
+           printf "\033[35m└──────────────────────────────────────────────────────────────────\033[0m\n"
+           printf "Auswahl [0-8]: "; read -r sub
+           case "$sub" in
+             1) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-dns "$arg" ;;
+             2) printf "Markenname: "; read -r arg; [[ -n "$arg" ]] && domq-dpma "$arg" --all ;;
+             3) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-info "$arg" ;;
+             4) printf "TLDs (z.B. de com --dach): "; read -r arg; [[ -n "$arg" ]] && { [[ -n "$ZSH_VERSION" ]] && domq-price ${=arg} || domq-price $arg; } ;;
+             5) printf "Name/@Handle: "; read -r arg; [[ -n "$arg" ]] && domq-social "$arg" ;;
+             6) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-ssl "$arg" --audit ;;
+             7) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-typo "$arg" ;;
+             8) printf "Domain: "; read -r arg; [[ -n "$arg" ]] && domq-whois "$arg" ;;
+             0|"") break ;; *) printf "\033[33m⚠️ Ungültig.\033[0m\n" ;;
+           esac
+         done ;;
+      4) while true; do
+           echo ""; printf "\033[35m┌── 🧬 Generator & Serien ─────────────────────────────────────────\033[0m\n"
+           echo "│ 1) domq-combo   2) domq-gen   3) domq-th   0) ↩️ Zurück"
+           printf "\033[35m└──────────────────────────────────────────────────────────────────\033[0m\n"
+           printf "Auswahl [0-3]: "; read -r sub
+           case "$sub" in
+             1) printf "Liste 1 (a,b): "; read -r a1; printf "Liste 2 (c,d): "; read -r a2; printf "TLD [de]: "; read -r a3; [[ -n "$a1" && -n "$a2" ]] && domq-combo "$a1" "$a2" "${a3:-de}" ;;
+             2) printf "Modus [1=Wortstamm 2=Kunstwort 3=ICAO]: "; read -r a1; case "$a1" in 1) printf "Stamm: "; read -r a2; [[ -n "$a2" ]] && domq-gen --word "$a2" 15;; 3) printf "Länge: "; read -r a2; domq-gen --icao "${a2:-5}" 15;; *) printf "Länge: "; read -r a2; domq-gen "${a2:-6}" 15;; esac ;;
+             3) printf "Präfix ({a..z}): "; read -r a1; printf "Suffix: "; read -r a2; printf "TLD [de]: "; read -r a3; [[ -n "$a1" ]] && domq-th "$a1" "$a2" "${a3:-de}" ;;
+             0|"") break ;; *) printf "\033[33m⚠️ Ungültig.\033[0m\n" ;;
+           esac
+         done ;;
+      5) while true; do
+           echo ""; printf "\033[35m┌── 👁️ Watchlist & Automation ─────────────────────────────────────\033[0m\n"
+           echo "│ 1) domq-diff  2) domq-expire  3) domq-export  4) domq-fav  0) ↩️ Zurück"
+           printf "\033[35m└──────────────────────────────────────────────────────────────────\033[0m\n"
+           printf "Auswahl [0-4]: "; read -r sub
+           case "$sub" in
+             1) printf "Domain (Enter=--watch): "; read -r arg; [[ -n "$arg" ]] && domq-diff "$arg" || domq-diff --watch ;;
+             2) domq-expire --all ;;
+             3) printf "Format [html|csv|json|md]: "; read -r a1; printf "Wunschname: "; read -r a2; [[ -n "$a2" ]] && domq-export "${a1:-html}" domq-set --dach "$a2" ;;
+             4) printf "Aktion [list|add|del|check|watch|schedule|unschedule]: "; read -r a1; case "$a1" in add|del) printf "Domain(s): "; read -r a2; [[ -n "$a2" ]] && { [[ -n "$ZSH_VERSION" ]] && domq-fav "$a1" ${=a2} || domq-fav "$a1" $a2; };; *) domq-fav "${a1:-list}";; esac ;;
+             0|"") break ;; *) printf "\033[33m⚠️ Ungültig.\033[0m\n" ;;
+           esac
+         done ;;
+      6) while true; do
+           echo ""; printf "\033[35m┌── ⚙️ Verwaltung & System ────────────────────────────────────────\033[0m\n"
+           echo "│ 1) domq-help      2) domq-history   3) domq-release   4) domq-rollback"
+           echo "│ 5) domq-stats     6) domq-test      7) domq-ui        8) domq-uninstall"
+           echo "│ 9) domq-update   10) domq-version   0) ↩️ Zurück"
+           printf "\033[35m└──────────────────────────────────────────────────────────────────\033[0m\n"
+           printf "Auswahl [0-10]: "; read -r sub
+           case "$sub" in
+             1) domq-help ;;
+             2) printf "Filter [Enter|--free|--open]: "; read -r arg; [[ -n "$arg" ]] && domq-history "$arg" || domq-history ;;
+             3) printf "Version (z.B. v4.24.0): "; read -r a1; printf "Notiz: "; read -r a2; [[ -n "$a1" ]] && domq-release "$a1" "${a2:-Release $a1}" ;;
+             4) printf "Version (Enter=Liste): "; read -r arg; [[ -n "$arg" ]] && domq-rollback "$arg" || domq-rollback ;;
+             5) domq-stats ;;
+             6) printf "Basisname [meinefirma]: "; read -r arg; domq-test "${arg:-meinefirma}" ;;
+             7) break ;;
+             8) domq-uninstall; return 0 ;;
+             9) domq-update ;;
+             10) domq-version ;;
+             0|"") break ;; *) printf "\033[33m⚠️ Ungültig.\033[0m\n" ;;
+           esac
+         done ;;
+      0|q|exit|"") echo "👋 domq-ui beendet."; break ;;
+      *) printf "\033[33m⚠️ Ungültig.\033[0m\n" ;;
     esac
     choice=""
   done
@@ -2311,23 +2382,104 @@ domq-ui() {
 }
 
 if [[ -n "${ZSH_VERSION:-}" ]]; then
-  _domq_zsh_complete() {
-    local -a cmds flags
-    cmds=(domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois)
-    flags=(--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --word --real --check --github --purge)
-    if (( CURRENT == 2 )); then
-      compadd -a cmds
-    else
-      compadd -a flags
+  _domq_zsh_args() {
+    local -a flags
+    flags=(
+      '--dach:DACH-Set (.de .at .ch .li .eu)'
+      '--tech:Tech-Set (.io .ai .dev .app .tech .cloud)'
+      '--biz:Business-Set (.com .net .org .biz .co .gmbh)'
+      '--short:Kurz-TLDs (.de .io .ai .co .me .tv .in)'
+      '--all:Alle 35 TLDs / alle Register prüfen'
+      '--full:Komplett-Audit inkl. Social, DPMA & Typo'
+      '--audit:Erweiterter Sicherheits- & DNS/SSL-Audit'
+      '--social:Social-Media-Handles mitprüfen'
+      '--typo:Typosquatting-Varianten mitprüfen'
+      '--watch:Alle Favoriten überwachen'
+      '--json:Strukturierte JSON-Ausgabe (EU AI Act Art. 50)'
+      '--belegt:Auch belegte Domains anzeigen'
+      '--nolog:Keine Protokolldatei schreiben'
+      '--free:Nur freie Treffer aus Verlauf filtern'
+      '--open:Report-Ordner öffnen'
+      '--word:Wortstamm-Generator'
+      '--icao:ICAO/DIN-5009 Buchstabier-Generator'
+    )
+    _describe -t domq-flags '⚙️  Optionen & Flags' flags
+  }
+  _domq_zsh_commands() {
+    if [[ "${PREFIX}${words[CURRENT]}" == domq-* ]]; then
+      local -a g_check g_sec g_gen g_watch g_sys
+      g_check=(
+        'domq-all:Universal-Check (.com, .eu, .ai, ...)'
+        'domq-check:All-in-One Schnell-Check (--full)'
+        'domq-de:DENIC .de Schnell-Check'
+        'domq-file:Domains aus Textdatei prüfen'
+        'domq-matrix:Namens- & Wettbewerbs-Matrix'
+        'domq-set:TLD-Paket prüfen (--dach/--tech/--biz/--all)'
+      )
+      g_sec=(
+        'domq-dns:DNS-, Mail- (SPF/DMARC/DKIM) & Header-Check'
+        'domq-dpma:Marken- & Register-Check (DPMA/EUIPO/WIPO/HR)'
+        'domq-info:RDAP-Status & Nameserver-Details'
+        'domq-price:TLD-Preisvergleich (DE/EU/USD-Richtwerte)'
+        'domq-social:Social-Media-Handle-Check (7 Plattformen)'
+        'domq-ssl:SSL/TLS-Zertifikat & HTTP-Redirect-Inspektor'
+        'domq-typo:Typosquatting- & Phishing-Schutz-Check'
+        'domq-whois:Klassischer Port-43 WHOIS-Lookup'
+      )
+      g_gen=(
+        'domq-combo:Zwei Wortlisten kombinieren & prüfen'
+        'domq-gen:Kunstwort-, Wortstamm- & ICAO/DIN-Generator'
+        'domq-th:Präfix-/Suffix-Serie prüfen (z.B. {a..z})'
+      )
+      g_watch=(
+        'domq-diff:DNS/SSL-Snapshot vergleichen (--watch)'
+        'domq-expire:Domain-Ablauf-Radar (Watchlist <= 60 Tage)'
+        'domq-export:Pitch-Report exportieren (HTML/CSV/JSON/MD)'
+        'domq-fav:Favoriten verwalten & überwachen'
+      )
+      g_sys=(
+        'domq-help:Alle 31 Befehle & Beispiele anzeigen'
+        'domq-history:Verlauf & gefundene freie Domains (--free)'
+        'domq-release:Neues Release bauen & auf GitHub/NAS pushen'
+        'domq-rollback:Auf frühere Version zurücksetzen'
+        'domq-stats:GitHub- & Download-Statistiken'
+        'domq-test:Automatisierten Selbsttest starten'
+        'domq-ui:Interaktives 2-Ebenen-Menü starten'
+        'domq-uninstall:Toolkit deinstallieren'
+        'domq-update:Auf neueste Version aktualisieren'
+        'domq-version:Installierte Version anzeigen'
+      )
+      _describe -t domq-1-check '🌐 Domain-Checks (6)' g_check
+      _describe -t domq-2-sec   '🛡️  Analyse & Sicherheit (8)' g_sec
+      _describe -t domq-3-gen   '🧬 Generator & Serien (3)' g_gen
+      _describe -t domq-4-watch '👁️  Watchlist & Automation (4)' g_watch
+      _describe -t domq-5-sys   '⚙️  Verwaltung & System (10)' g_sys
+      return 0
+    fi
+    _command_names -e
+  }
+  _domq_register_zsh_comp() {
+    if ! (( $+functions[compdef] )); then
+      autoload -Uz compinit 2>/dev/null && compinit -C 2>/dev/null || true
+    fi
+    if (( $+functions[compdef] )); then
+      zstyle ':completion:*:*:-command-:*' group-name ''
+      zstyle ':completion:*:*:-command-:*' group-order domq-1-check domq-2-sec domq-3-gen domq-4-watch domq-5-sys
+      zstyle ':completion:*:*:-command-:*:descriptions' format '%F{cyan}── %d ──%f'
+      zstyle ':completion:*:*:domq-*:*' group-name ''
+      zstyle ':completion:*:*:domq-*:*:descriptions' format '%F{magenta}── %d ──%f'
+      compdef _domq_zsh_commands -command- 2>/dev/null || true
+      compdef _domq_zsh_args domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
     fi
   }
-  (( $+functions[compdef] )) && compdef _domq_zsh_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null || true
+  _domq_register_zsh_comp
+  autoload -Uz add-zsh-hook 2>/dev/null && add-zsh-hook precmd _domq_register_zsh_comp 2>/dev/null || true
 elif [[ -n "${BASH_VERSION:-}" ]]; then
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
-    COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --word --real --check --github --purge" -- "$cur"))
+    COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --audit --watch --word --icao --real --check --github --purge" -- "$cur"))
   }
-  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
+  complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
 
 # ------------------------------------------------------------------------------
