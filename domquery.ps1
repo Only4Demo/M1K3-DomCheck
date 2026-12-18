@@ -1735,7 +1735,30 @@ function domq-ui {
 # PowerShell Tab-Completion für domq-Befehle (analog zu macOS Zsh / Linux Bash)
 if (Get-Module -ListAvailable -Name PSReadLine) {
     Set-PSReadLineOption -EditMode Windows -ErrorAction SilentlyContinue
-    Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete -ErrorAction SilentlyContinue
+    Set-PSReadLineKeyHandler -Key Tab -ScriptBlock {
+        $line = $null; $cursor = $null
+        [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+        $before = $line.Substring(0, $cursor)
+        if ($before -match '(?:^|[;&|]\s*)(domq-[a-z]*)$') {
+            $pref = $Matches[1]
+            $hits = @($script:DomQMeta.Keys | Where-Object { $_ -like "$pref*" })
+            if ($hits.Count -gt 1) {
+                Write-Host ""
+                Write-Host "── 🌐 Domain-Checks (6) ──" -ForegroundColor Cyan
+                Write-Host "  domq-all      domq-check    domq-de       domq-file     domq-matrix   domq-set"
+                Write-Host "── 🛡️  Analyse & Sicherheit (8) ──" -ForegroundColor Cyan
+                Write-Host "  domq-dns      domq-dpma     domq-info     domq-price    domq-social   domq-ssl      domq-typo     domq-whois"
+                Write-Host "── 🧬 Generator & Serien (3) ──" -ForegroundColor Cyan
+                Write-Host "  domq-combo    domq-gen      domq-th"
+                Write-Host "── 👁️  Watchlist & Automation (4) ──" -ForegroundColor Cyan
+                Write-Host "  domq-diff     domq-expire   domq-export   domq-fav"
+                Write-Host "── ⚙️  Verwaltung & System (10) ──" -ForegroundColor Cyan
+                Write-Host "  domq-help     domq-history  domq-release  domq-rollback domq-stats    domq-test     domq-ui       domq-uninstall domq-update   domq-version"
+                [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+            }
+        }
+        [Microsoft.PowerShell.PSConsoleReadLine]::MenuComplete()
+    } -ErrorAction SilentlyContinue
 }
 
 $script:DomQMeta = @{

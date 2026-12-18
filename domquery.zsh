@@ -2475,10 +2475,37 @@ if [[ -n "${ZSH_VERSION:-}" ]]; then
   _domq_register_zsh_comp
   autoload -Uz add-zsh-hook 2>/dev/null && add-zsh-hook precmd _domq_register_zsh_comp 2>/dev/null || true
 elif [[ -n "${BASH_VERSION:-}" ]]; then
+  _domq_bash_show_groups() {
+    printf "\n\033[36m── 🌐 Domain-Checks (6) ──\033[0m\n"
+    printf "  domq-all      domq-check    domq-de       domq-file     domq-matrix   domq-set\n"
+    printf "\033[36m── 🛡️  Analyse & Sicherheit (8) ──\033[0m\n"
+    printf "  domq-dns      domq-dpma     domq-info     domq-price    domq-social   domq-ssl      domq-typo     domq-whois\n"
+    printf "\033[36m── 🧬 Generator & Serien (3) ──\033[0m\n"
+    printf "  domq-combo    domq-gen      domq-th\n"
+    printf "\033[36m── 👁️  Watchlist & Automation (4) ──\033[0m\n"
+    printf "  domq-diff     domq-expire   domq-export   domq-fav\n"
+    printf "\033[36m── ⚙️  Verwaltung & System (10) ──\033[0m\n"
+    printf "  domq-help     domq-history  domq-release  domq-rollback domq-stats    domq-test     domq-ui       domq-uninstall domq-update   domq-version\n"
+  }
+  _domq_bash_cmd_complete() {
+    local cur="${COMP_WORDS[COMP_CWORD]}"
+    if [[ "$cur" == domq-* ]]; then
+      local -a matches=($(compgen -W "domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois" -- "$cur"))
+      if (( ${#matches[@]} > 1 )); then
+        _domq_bash_show_groups
+        COMPREPLY=("${matches[@]}")
+        return 0
+      fi
+      COMPREPLY=("${matches[@]}")
+      return 0
+    fi
+    COMPREPLY=($(compgen -c -- "$cur"))
+  }
   _domq_bash_complete() {
     local cur="${COMP_WORDS[COMP_CWORD]}"
     COMPREPLY=($(compgen -W "--dach --tech --biz --short --all --de --eu --ir --hr --open --json --belegt --nolog --free --limit --raw --social --typo --full --audit --watch --word --icao --real --check --github --purge" -- "$cur"))
   }
+  complete -I -F _domq_bash_cmd_complete 2>/dev/null || true
   complete -F _domq_bash_complete domq-all domq-check domq-combo domq-de domq-diff domq-dns domq-dpma domq-expire domq-export domq-fav domq-file domq-gen domq-help domq-history domq-info domq-matrix domq-price domq-release domq-rollback domq-set domq-social domq-ssl domq-stats domq-test domq-th domq-typo domq-uninstall domq-ui domq-update domq-version domq-whois 2>/dev/null
 fi
 
