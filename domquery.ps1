@@ -1734,8 +1734,8 @@ function domq-ui {
 
 # PowerShell Tab-Completion für domq-Befehle (analog zu macOS Zsh / Linux Bash)
 if (Get-Module -ListAvailable -Name PSReadLine) {
-    Set-PSReadLineOption -EditMode Windows -ErrorAction SilentlyContinue
-    Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete -ErrorAction SilentlyContinue
+    Set-PSReadLineKeyHandler -Chord 'Tab' -Function MenuComplete -ErrorAction SilentlyContinue
+    Set-PSReadLineKeyHandler -Chord 'Ctrl+Spacebar' -Function MenuComplete -ErrorAction SilentlyContinue
 }
 $script:DomQOrdered = @(
     @{ Name = "domq-all";       Cat = "🌐 Domain-Checks";        Desc = "Universal-Check (.com, .eu, .ai, ...)" }
@@ -1797,7 +1797,7 @@ function global:TabExpansion2 {
                 }
             }
             if ($list.Count -gt 0) {
-                return [System.Management.Automation.CommandCompletion]::new($list, -1, $startIdx, $pref.Length)
+                return [System.Management.Automation.CommandCompletion]::new($list, 0, $startIdx, $pref.Length)
             }
         if (Test-Path Function:\DomQOrigTabExpansion2) { return DomQOrigTabExpansion2 -inputScript $inputScript -cursorColumn $cursorColumn -options $options }
     } else {
