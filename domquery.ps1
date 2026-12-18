@@ -1734,76 +1734,34 @@ function domq-ui {
 
 # PowerShell Tab-Completion für domq-Befehle (analog zu macOS Zsh / Linux Bash)
 if (Get-Module -ListAvailable -Name PSReadLine) {
-    Set-PSReadLineKeyHandler -Chord 'Tab' -Function MenuComplete -ErrorAction SilentlyContinue
-    Set-PSReadLineKeyHandler -Chord 'Ctrl+Spacebar' -Function MenuComplete -ErrorAction SilentlyContinue
-}
-$script:DomQOrdered = @(
-    @{ Name = "domq-all";       Cat = "🌐 Domain-Checks";        Desc = "Universal-Check (.com, .eu, .ai, ...)" }
-    @{ Name = "domq-check";     Cat = "🌐 Domain-Checks";        Desc = "All-in-One Schnell-Check (-Full)" }
-    @{ Name = "domq-de";        Cat = "🌐 Domain-Checks";        Desc = "DENIC .de Schnell-Check" }
-    @{ Name = "domq-file";      Cat = "🌐 Domain-Checks";        Desc = "Domains aus Textdatei prüfen" }
-    @{ Name = "domq-matrix";    Cat = "🌐 Domain-Checks";        Desc = "Namens- & Wettbewerbs-Matrix" }
-    @{ Name = "domq-set";       Cat = "🌐 Domain-Checks";        Desc = "TLD-Paket prüfen (-Dach/-Tech/-Biz/-All)" }
-    @{ Name = "domq-dns";       Cat = "🛡️ Analyse & Sicherheit"; Desc = "DNS-, Mail- & Header-Check" }
-    @{ Name = "domq-dpma";      Cat = "🛡️ Analyse & Sicherheit"; Desc = "Marken- & Register-Check (DPMA/EUIPO/WIPO/HR)" }
-    @{ Name = "domq-info";      Cat = "🛡️ Analyse & Sicherheit"; Desc = "RDAP-Status & Nameserver-Details" }
-    @{ Name = "domq-price";     Cat = "🛡️ Analyse & Sicherheit"; Desc = "TLD-Preisvergleich (DE/EU/USD)" }
-    @{ Name = "domq-social";    Cat = "🛡️ Analyse & Sicherheit"; Desc = "Social-Media-Handle-Check (7 Plattformen)" }
-    @{ Name = "domq-ssl";       Cat = "🛡️ Analyse & Sicherheit"; Desc = "SSL/TLS-Zertifikat & HTTP-Redirect-Inspektor" }
-    @{ Name = "domq-typo";      Cat = "🛡️ Analyse & Sicherheit"; Desc = "Typosquatting- & Phishing-Schutz-Check" }
-    @{ Name = "domq-whois";     Cat = "🛡️ Analyse & Sicherheit"; Desc = "Klassischer Port-43 WHOIS-Lookup" }
-    @{ Name = "domq-combo";     Cat = "🧬 Generator & Serien";   Desc = "Zwei Wortlisten kombinieren & prüfen" }
-    @{ Name = "domq-gen";       Cat = "🧬 Generator & Serien";   Desc = "Kunstwort-, Wortstamm- & ICAO/DIN-Generator" }
-    @{ Name = "domq-th";        Cat = "🧬 Generator & Serien";   Desc = "Präfix-/Suffix-Serie prüfen (z.B. {a..z})" }
-    @{ Name = "domq-diff";      Cat = "👁️ Watchlist & Auto";     Desc = "DNS/SSL-Snapshot vergleichen (-Watch)" }
-    @{ Name = "domq-expire";    Cat = "👁️ Watchlist & Auto";     Desc = "Domain-Ablauf-Radar (Watchlist <= 60 Tage)" }
-    @{ Name = "domq-export";    Cat = "👁️ Watchlist & Auto";     Desc = "Pitch-Report exportieren (HTML/CSV/JSON/MD)" }
-    @{ Name = "domq-fav";       Cat = "👁️ Watchlist & Auto";     Desc = "Favoriten verwalten & überwachen" }
-    @{ Name = "domq-help";      Cat = "⚙️ Verwaltung & System";  Desc = "Alle 31 Befehle & Beispiele anzeigen" }
-    @{ Name = "domq-history";   Cat = "⚙️ Verwaltung & System";  Desc = "Verlauf & gefundene freie Domains (-Free)" }
-    @{ Name = "domq-release";   Cat = "⚙️ Verwaltung & System";  Desc = "Hinweis zu macOS-Release-Automatisierung" }
-    @{ Name = "domq-rollback";  Cat = "⚙️ Verwaltung & System";  Desc = "Auf frühere Version zurücksetzen" }
-    @{ Name = "domq-stats";     Cat = "⚙️ Verwaltung & System";  Desc = "GitHub- & Download-Statistiken" }
-    @{ Name = "domq-test";      Cat = "⚙️ Verwaltung & System";  Desc = "Automatisierten Selbsttest starten" }
-    @{ Name = "domq-ui";        Cat = "⚙️ Verwaltung & System";  Desc = "Interaktives 2-Ebenen-Menü starten" }
-    @{ Name = "domq-uninstall"; Cat = "⚙️ Verwaltung & System";  Desc = "Toolkit deinstallieren" }
-    @{ Name = "domq-update";    Cat = "⚙️ Verwaltung & System";  Desc = "Auf neueste Version aktualisieren" }
-    @{ Name = "domq-version";   Cat = "⚙️ Verwaltung & System";  Desc = "Installierte Version anzeigen" }
-)
-if (-not (Test-Path Function:\DomQOrigTabExpansion2) -and (Test-Path Function:\TabExpansion2)) {
-    Copy-Item Function:\TabExpansion2 Function:\DomQOrigTabExpansion2 -Force
-}
-function global:TabExpansion2 {
-    [CmdletBinding(DefaultParameterSetName = 'ScriptInputSet')]
-    param(
-        [Parameter(ParameterSetName = 'ScriptInputSet', Mandatory = $true, Position = 0)][string]$inputScript,
-        [Parameter(ParameterSetName = 'ScriptInputSet', Mandatory = $true, Position = 1)][int]$cursorColumn,
-        [Parameter(ParameterSetName = 'AstInputSet', Mandatory = $true, Position = 0)][System.Management.Automation.Language.Ast]$ast,
-        [Parameter(ParameterSetName = 'AstInputSet', Mandatory = $true, Position = 1)][System.Management.Automation.Language.Token[]]$tokens,
-        [Parameter(ParameterSetName = 'AstInputSet', Mandatory = $true, Position = 2)][System.Management.Automation.Language.IScriptPosition]$positionOfCursor,
-        [Parameter(ParameterSetName = 'ScriptInputSet')][Parameter(ParameterSetName = 'AstInputSet')][System.Collections.Hashtable]$options = $null
-    )
-    if ($PSCmdlet.ParameterSetName -eq 'ScriptInputSet') {
-        $sub = $inputScript.Substring(0, [Math]::Min($cursorColumn, $inputScript.Length))
-        if ($sub -match '(^|[;&|\s])(domq-[a-z]*)$') {
+    Set-PSReadLineKeyHandler -Chord 'Tab' -ScriptBlock {
+        $line = $null; $cursor = $null
+        [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+        $before = $line.Substring(0, $cursor)
+        if ($before -match '(^|[;&|\s])(domq-[a-z]*)$') {
             $pref = $Matches[2]
-            $startIdx = $cursorColumn - $pref.Length
-            $list = [System.Collections.Generic.List[System.Management.Automation.CompletionResult]]::new()
-            foreach ($item in $script:DomQOrdered) {
-                if ($item.Name -like "$pref*") {
-                    $label = "$($item.Name)  [$($item.Cat)]"
-                    $tip = "[$($item.Cat)] $($item.Desc)"
-                    $list.Add([System.Management.Automation.CompletionResult]::new($item.Name, $label, 'Command', $tip))
-                }
+            $hits = @($script:DomQMeta.Keys | Where-Object { $_ -like "$pref*" })
+            if ($hits.Count -gt 1) {
+                $oldView = (Get-PSReadLineOption).PredictionViewStyle
+                try { Set-PSReadLineOption -PredictionViewStyle InlineView -ErrorAction SilentlyContinue } catch {}
+                [Console]::WriteLine("")
+                [Console]::WriteLine("── 🌐 Domain-Checks (6) ──")
+                [Console]::WriteLine("  domq-all      domq-check    domq-de       domq-file     domq-matrix   domq-set")
+                [Console]::WriteLine("── 🛡️  Analyse & Sicherheit (8) ──")
+                [Console]::WriteLine("  domq-dns      domq-dpma     domq-info     domq-price    domq-social   domq-ssl      domq-typo     domq-whois")
+                [Console]::WriteLine("── 🧬 Generator & Serien (3) ──")
+                [Console]::WriteLine("  domq-combo    domq-gen      domq-th")
+                [Console]::WriteLine("── 👁️  Watchlist & Automation (4) ──")
+                [Console]::WriteLine("  domq-diff     domq-expire   domq-export   domq-fav")
+                [Console]::WriteLine("── ⚙️  Verwaltung & System (10) ──")
+                [Console]::WriteLine("  domq-help     domq-history  domq-release  domq-rollback domq-stats    domq-test     domq-ui       domq-uninstall domq-update   domq-version")
+                [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+                if ($oldView) { try { Set-PSReadLineOption -PredictionViewStyle $oldView -ErrorAction SilentlyContinue } catch {} }
+                return
             }
-            if ($list.Count -gt 0) {
-                return [System.Management.Automation.CommandCompletion]::new($list, 0, $startIdx, $pref.Length)
-            }
-        if (Test-Path Function:\DomQOrigTabExpansion2) { return DomQOrigTabExpansion2 -inputScript $inputScript -cursorColumn $cursorColumn -options $options }
-    } else {
-        if (Test-Path Function:\DomQOrigTabExpansion2) { return DomQOrigTabExpansion2 -ast $ast -tokens $tokens -positionOfCursor $positionOfCursor -options $options }
-    }
-}
+        }
+        [Microsoft.PowerShell.PSConsoleReadLine]::MenuComplete()
+    } -ErrorAction SilentlyContinue
 }
 
 $script:DomQMeta = @{
