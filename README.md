@@ -60,7 +60,7 @@ domq-update
 ## 🛠 Befehlsübersicht nach Kategorien (31 Befehle)
 
 
-### 🌐 Domain-Checks (6)
+### 🌐  -> Domain-Checks (6)
 
 | Nr. | Befehl & Funktion | Beispiel-Aufruf |
 | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ domq-update
 | **5** | **`domq-matrix`** `<name1> <name2> [name3 ...] [--tlds de,com,eu,io,ai] [--social]`<br>Vergleicht mehrere Wunschnamen als kompakte Verfügbarkeits- & Social-Matrix | `domq-matrix novapulse cloudwerk --social` |
 | **6** | **`domq-set`** `[--dach|--tech|--biz|--short|--all] <name1> [name2 ...]`<br>Prüft TLD-Sets (Standard, DACH, Tech, Business, Short, All = 35 TLDs) | `domq-set --dach meinefirma` |
 
-### 🛡️ Analyse & Sicherheit (8)
+### 🛡️  -> Analyse & Sicherheit (8)
 
 | Nr. | Befehl & Funktion | Beispiel-Aufruf |
 | :--- | :--- | :--- |
@@ -84,7 +84,7 @@ domq-update
 | **13** | **`domq-typo`** `<domain1.tld> [domain2 ...] [--limit <n>]`<br>Prüft Typosquatting- & Phishing-Varianten (Dreher, Auslassungen, Tastatur-Nachbarn) | `domq-typo domquery.de --limit 25` |
 | **14** | **`domq-whois`** `<domain1.tld> [domain2 ...] [--raw]`<br>Klassischer Port-43-WHOIS-Lookup (inkl. Registrar, DNSSEC & RDAP-Fallback) | `domq-whois domquery.de github.com` |
 
-### 🧬 Generator & Serien (3)
+### 🧬  -> Generator & Serien (3)
 
 | Nr. | Befehl & Funktion | Beispiel-Aufruf |
 | :--- | :--- | :--- |
@@ -92,7 +92,7 @@ domq-update
 | **16** | **`domq-gen`** `<länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]`<br>Generiert deutsche Kunstwörter oder Wortergänzungen & prüft sie | `domq-gen --word dom 10 de --check` |
 | **17** | **`domq-th`** `"<präfix>" "<suffix>" "<tld>" [--all] [--delay <sek>]`<br>Serienabfrage mit Fortschritt und Export nach ~/_/DomQuery | `domq-th "{{a..z},{0..9}}" "th" "de"` |
 
-### 👁️ Watchlist & Automation (4)
+### 👁️  -> Watchlist & Automation (4)
 
 | Nr. | Befehl & Funktion | Beispiel-Aufruf |
 | :--- | :--- | :--- |
@@ -101,7 +101,7 @@ domq-update
 | **20** | **`domq-export`** `<csv|json|md|html> <domq-befehl ...>`<br>Speichert Prüfergebnisse als CSV, JSON, Markdown oder interaktiven HTML-Pitch-Report (inkl. Frei/Belegt-Filter) nach ~/_/DomQuery | `domq-export html domq-set meinefirma` |
 | **21** | **`domq-fav`** `<add|list|check|watch|schedule|unschedule|del|clear> [domain ...]`<br>Verwaltet & prüft deine dauerhafte Domain-Merkliste (favorites.txt) | `domq-fav add wunschname.de && domq-fav check` |
 
-### ⚙️ Verwaltung & System (10)
+### ⚙️  -> Verwaltung & System (10)
 
 | Nr. | Befehl & Funktion | Beispiel-Aufruf |
 | :--- | :--- | :--- |
@@ -127,7 +127,7 @@ domq-update
 
 **⏱ Hinweis zu Watchlist, Scheduler & Register-Links:** Automatisierte Prüfungen (`domq-fav watch` / `schedule`) respektieren Registry-Rate-Limits und bieten **keine Reservierungs- oder Dropcatching-Garantie**. Recherchen über `domq-dpma` öffnen öffentliche Register-Links und ersetzen keine anwaltliche Ähnlichkeitsrecherche (Phonetik, Waren-/Dienstleistungsklassen). Auch HTML-Pitch-Reports (`domq-export html`) unterliegen der Transparenzpflicht gemäß **EU AI Act (Art. 50)**.
 
-### ⚙️ Multi-OS-Build, GitHub Actions CI & SHA256-Integrität (ab v4.17.0)
+### ⚙️  -> Multi-OS-Build, GitHub Actions CI & SHA256-Integrität (ab v4.17.0)
 
 - **Single-Source-Build (`build.py`):** Erzeugt aus `domquery.zsh` automatisch die kompatiblen Varianten für macOS Bash 3.2 (`domquery.bash`) und Linux (`domquery_linux.bash`) inkl. Syntax-Check.
 - **Automatisierte CI-Matrix:** Prüft jeden Push über GitHub Actions parallel auf **macOS**, **Ubuntu Linux** und **Windows PowerShell** (31 Befehle plattformübergreifend).

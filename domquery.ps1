@@ -751,7 +751,7 @@ function Invoke-domqhelpCore {
     Write-Host "🌐 M1K3-DomQuery ($v) – BEFEHLE NACH KATEGORIEN (31 Befehle · AI GENERATED)" -ForegroundColor White
     Write-Host "======================================================================" -ForegroundColor DarkGray
     Write-Host "Globale Flags: -Belegt (BELEGT nur im Log ausblenden) | -NoLog | -Json" -ForegroundColor Green
-    Write-Host "`n🌐 Domain-Checks (6)" -ForegroundColor Magenta
+    Write-Host "`n🌐  -> Domain-Checks (6)" -ForegroundColor Magenta
     Write-Host ("  1. ") -NoNewline; Write-Host "domq-all" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
     Write-Host "     Beispiel: domq-all meinefirma.com meinefirma.eu meinefirma.ai" -ForegroundColor Yellow
     Write-Host ("  2. ") -NoNewline; Write-Host "domq-check" -ForegroundColor Cyan -NoNewline; Write-Host " <name> [--social] [--typo] [--full]"
@@ -764,7 +764,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-matrix novapulse cloudwerk --social" -ForegroundColor Yellow
     Write-Host ("  6. ") -NoNewline; Write-Host "domq-set" -ForegroundColor Cyan -NoNewline; Write-Host " [--dach|--tech|--biz|--short|--all] <name1> [name2 ...]"
     Write-Host "     Beispiel: domq-set --dach meinefirma" -ForegroundColor Yellow
-    Write-Host "`n🛡️ Analyse & Sicherheit (8)" -ForegroundColor Magenta
+    Write-Host "`n🛡️  -> Analyse & Sicherheit (8)" -ForegroundColor Magenta
     Write-Host ("  7. ") -NoNewline; Write-Host "domq-dns" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...]"
     Write-Host "     Beispiel: domq-dns domquery.de" -ForegroundColor Yellow
     Write-Host ("  8. ") -NoNewline; Write-Host "domq-dpma" -ForegroundColor Cyan -NoNewline; Write-Host " <marke1> [marke2 ...] [--open]"
@@ -781,14 +781,14 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-typo domquery.de --limit 25" -ForegroundColor Yellow
     Write-Host (" 14. ") -NoNewline; Write-Host "domq-whois" -ForegroundColor Cyan -NoNewline; Write-Host " <domain1.tld> [domain2 ...] [--raw]"
     Write-Host "     Beispiel: domq-whois domquery.de github.com" -ForegroundColor Yellow
-    Write-Host "`n🧬 Generator & Serien (3)" -ForegroundColor Magenta
+    Write-Host "`n🧬  -> Generator & Serien (3)" -ForegroundColor Magenta
     Write-Host (" 15. ") -NoNewline; Write-Host "domq-combo" -ForegroundColor Cyan -NoNewline; Write-Host " `"<w1,w2>`" `"<w3,w4>`" `"<tld>`" [--all] [--delay <sek>]"
     Write-Host "     Beispiel: domq-combo `"smart,cloud,pro`" `"app,hub,lab`" `"de`"" -ForegroundColor Yellow
     Write-Host (" 16. ") -NoNewline; Write-Host "domq-gen" -ForegroundColor Cyan -NoNewline; Write-Host " <länge> [anzahl] [tld] [--word <stamm>] [--real] [--check]"
     Write-Host "     Beispiel: domq-gen --word dom 10 de --check" -ForegroundColor Yellow
     Write-Host (" 17. ") -NoNewline; Write-Host "domq-th" -ForegroundColor Cyan -NoNewline; Write-Host " `"<präfix>`" `"<suffix>`" `"<tld>`" [--all] [--delay <sek>]"
     Write-Host "     Beispiel: domq-th `"{{a..z},{0..9}}`" `"th`" `"de`"" -ForegroundColor Yellow
-    Write-Host "`n👁️ Watchlist & Automation (4)" -ForegroundColor Magenta
+    Write-Host "`n👁️  -> Watchlist & Automation (4)" -ForegroundColor Magenta
     Write-Host (" 18. ") -NoNewline; Write-Host "domq-diff" -ForegroundColor Cyan -NoNewline; Write-Host " [--watch|--reset] [name1 ...]"
     Write-Host "     Beispiel: domq-diff --watch" -ForegroundColor Yellow
     Write-Host (" 19. ") -NoNewline; Write-Host "domq-expire" -ForegroundColor Cyan -NoNewline; Write-Host " [TAGE] [--all] [--json]"
@@ -797,7 +797,7 @@ function Invoke-domqhelpCore {
     Write-Host "     Beispiel: domq-export html domq-set meinefirma" -ForegroundColor Yellow
     Write-Host (" 21. ") -NoNewline; Write-Host "domq-fav" -ForegroundColor Cyan -NoNewline; Write-Host " <add|list|check|watch|schedule|unschedule|del|clear> [domain ...]"
     Write-Host "     Beispiel: domq-fav add wunschname.de && domq-fav check" -ForegroundColor Yellow
-    Write-Host "`n⚙️ Verwaltung & System (10)" -ForegroundColor Magenta
+    Write-Host "`n⚙️  -> Verwaltung & System (10)" -ForegroundColor Magenta
     Write-Host (" 22. ") -NoNewline; Write-Host "domq-help" -ForegroundColor Cyan -NoNewline; Write-Host ""
     Write-Host "     Beispiel: domq-help" -ForegroundColor Yellow
     Write-Host (" 23. ") -NoNewline; Write-Host "domq-history" -ForegroundColor Cyan -NoNewline; Write-Host " [suchbegriff|--free|--open]"
